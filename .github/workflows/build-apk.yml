@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build BETRO APK
@@ -40,10 +43,34 @@ jobs:
           cd android
           ./gradlew assembleDebug --no-daemon
 
-      - name: Upload Debug APK
+      - name: Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BETRO-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - name: Create or Update GitHub Release with APK
+        uses: softprops/action-gh-release@v2
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        with:
+          tag_name: v1.0.0-apk
+          name: "BETRO v1.0.0 Android APK"
+          body: |
+            ### 🎧 BETRO — 100% Offline Music Player
+            **Feel every beat. YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.**
+
+            #### ✨ Features in this Build:
+            - 📁 **100% Offline Playback**: MediaStore local scanning with folder exclusion
+            - 🎛️ **5-Band Equalizer**: Bass Boost, 3D Virtualizer, and 9 curated audio presets
+            - 🎨 **Premium Dark UI**: Electric purple (#8B5CF6) and cyan accents (#38BDF8)
+            - 🌙 **Sleep Timer**: Auto-fadeout and timer countdown
+            - 📱 **Background & Lock-Screen Audio**: Notification controls and Bluetooth support
+
+            #### 📲 Installation:
+            1. Download `app-debug.apk` below.
+            2. Tap the file on your Android phone and select **Install**.
+            3. If prompted, allow "Install from this source".
+          files: android/app/build/outputs/apk/debug/app-debug.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
