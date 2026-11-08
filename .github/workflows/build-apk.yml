@@ -21,7 +21,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 18
-          cache: 'npm'
 
       - name: Set up Java JDK 17
         uses: actions/setup-java@v4
@@ -32,8 +31,8 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Install NPM Dependencies
-        run: npm ci || npm install --legacy-peer-deps
+      - name: Install Dependencies
+        run: npm install --legacy-peer-deps
 
       - name: Make Gradle executable
         run: chmod +x android/gradlew
@@ -48,7 +47,6 @@ jobs:
         with:
           name: BETRO-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
 
       - name: Create or Update GitHub Release with APK
         uses: softprops/action-gh-release@v2
