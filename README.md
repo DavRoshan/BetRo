@@ -2,224 +2,51 @@
 
 # 🎧 BETRO
 ### *Feel every beat.*
-**YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.**
+**100% Offline • Zero Streaming • Zero Tracking • Pure Audiophile Sound**
 
-[![Build APK](https://github.com/DavRoshan/B-Rosh-/actions/workflows/build-apk.yml/badge.svg)](https://github.com/DavRoshan/B-Rosh-/actions/workflows/build-apk.yml)
-[![Download APK](https://img.shields.io/badge/Download-Android%20APK-8B5CF6?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DavRoshan/B-Rosh-/releases)
-[![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-38BDF8?style=for-the-badge)](https://github.com/DavRoshan/B-Rosh-)
-[![License](https://img.shields.io/badge/Offline-100%25%20No%20Accounts-10B981?style=for-the-badge)](https://github.com/DavRoshan/B-Rosh-)
+[![Download APK](https://img.shields.io/badge/⬇️_Direct_Download-Android_APK-8B5CF6?style=for-the-badge&logo=android&logoColor=white)](https://github.com/DavRoshan/B-Rosh-/releases/latest/download/app-debug.apk)
+[![Releases](https://img.shields.io/badge/GitHub-Releases_Page-38BDF8?style=for-the-badge&logo=github&logoColor=white)](https://github.com/DavRoshan/B-Rosh-/releases)
 
-<p align="center">
-  A premium, high-performance offline music player built for true audiophiles. <br/>
-  <b>Zero streaming APIs. Zero tracking. Zero accounts. 100% local audio playback.</b>
-</p>
+<br/>
 
-[📲 **Download Latest APK**](https://github.com/DavRoshan/B-Rosh-/releases) • [🎨 **UI Design System**](#-ui--design-system) • [⚡ **Features**](#-features) • [📲 **Installation Guide**](#-how-to-install-apk-on-android) • [🏗️ **Architecture**](#-project-architecture)
+## 📲 [👉 Click Here to Download `app-debug.apk` 👈](https://github.com/DavRoshan/B-Rosh-/releases/latest/download/app-debug.apk)
+
+*(Direct 1-click download for your Android phone)*
 
 ---
 
 </div>
 
-## 📲 How to Install APK on Android
+## 🚀 Quick Install on Android
 
-<div align="center">
+1. **Download**: Tap the [**Download `app-debug.apk`**](https://github.com/DavRoshan/B-Rosh-/releases/latest/download/app-debug.apk) button above on your Android phone.
+2. **Allow Installation**: Tap the downloaded file. If prompted, go to *Settings* and toggle **"Allow from this source"** to **ON**.
+3. **Open & Enjoy**: Tap **Install**, grant audio storage permissions, and enjoy your offline music!
 
-### 👉 [Click Here to Download `app-debug.apk`](https://github.com/DavRoshan/B-Rosh-/releases) 👈
-*(Or go to the [Releases](https://github.com/DavRoshan/B-Rosh-/releases) tab on this repository)*
-
-</div>
-
-### 3-Step Phone Installation:
-1. **Download**: Download the `app-debug.apk` file on your Android phone using your browser (Chrome, Firefox, etc.) or transfer it from your PC via USB cable.
-2. **Open & Allow Unknown Sources**:
-   - Tap the downloaded file in your notification bar or **Files / Downloads** app.
-   - If prompted: *“For your security, your phone is not allowed to install unknown apps from this source”*, tap **Settings** and toggle **Allow from this source** to **ON**.
-3. **Install & Enjoy**:
-   - Tap **Install**. Once finished, open **BETRO**, grant audio storage permissions, and start enjoying pure offline sound!
-
-### Developer CLI Install (ADB):
-If your Android phone is connected to your PC with USB debugging enabled:
-```powershell
-adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-```
+> **Developer USB Install (ADB):**
+> ```bash
+> adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+> ```
 
 ---
 
-## 🎨 UI & Design System
+## ✨ Key Features
 
-BETRO is crafted around a **sleek cyberpunk dark aesthetic**, featuring deep midnight pitch-blacks, electric purple glows, and vibrant cyan accents designed for OLED displays.
-
-### 🌈 Color Palette
-
-| Color Role | Hex Code | Visual Sample | Description |
-|:---|:---:|:---:|:---|
-| **Pitch Background** | `#0A0A0F` | ![#0A0A0F](https://via.placeholder.com/20/0A0A0F/0A0A0F.png) | Battery-efficient deep OLED background |
-| **Surface Elevated** | `#171720` | ![#171720](https://via.placeholder.com/20/171720/171720.png) | Minimalist card and container surface |
-| **Surface Card** | `#161622` | ![#161622](https://via.placeholder.com/20/161622/161622.png) | High-contrast elevated borders |
-| **Primary Purple** | `#8B5CF6` | ![#8B5CF6](https://via.placeholder.com/20/8B5CF6/8B5CF6.png) | Dynamic primary CTA buttons & active state |
-| **Electric Cyan** | `#38BDF8` | ![#38BDF8](https://via.placeholder.com/20/38BDF8/38BDF8.png) | Scrubbers, badges, EQ visualizers |
-| **Text Primary** | `#FFFFFF` | ![#FFFFFF](https://via.placeholder.com/20/FFFFFF/FFFFFF.png) | Crisp typography & song titles |
-| **Text Secondary** | `#94A3B8` | ![#94A3B8](https://via.placeholder.com/20/94A3B8/94A3B8.png) | Artist names, durations, folder paths |
-| **Rose Accent** | `#F43F5E` | ![#F43F5E](https://via.placeholder.com/20/F43F5E/F43F5E.png) | Favorited hearts & danger actions |
+- 📁 **100% Offline Music Engine**: Scans device storage instantly. Zero accounts, zero ads, zero telemetry.
+- 🎛️ **5-Band Hardware Equalizer**: Bass Boost, 3D Virtualizer, and 9 curated audio presets.
+- 🎨 **OLED Cyberpunk Dark UI**: Deep pitch-black background (`#0A0A0F`) with neon purple & cyan accents.
+- 🔒 **Background & Lock Screen**: Full notification playback controls, bluetooth disconnect pause, and audio ducking.
+- 🌙 **Sleep Timer**: Auto-fadeout and countdown timer (15m to 90m).
+- 💾 **Local SQLite Storage**: Fast searching, custom playlists, favourites, and playback resume.
 
 ---
 
-### 📱 UI Preview & Screen Layouts
+## 🛠️ Tech Stack
 
-```
-┌───────────────────────────────┐  ┌───────────────────────────────┐
-│  BETRO           Feel every beat│  │  PLAYING FROM    Cyber Echoes │
-├───────────────────────────────┤  ├───────────────────────────────┤
-│ ┌───────────────────────────┐ │  │                               │
-│ │ ⚡ Your Local Music        │ │  │      ┌─────────────────┐      │
-│ │ 240 songs • 100% Offline  │ │  │      │                 │      │
-│ │        [ 🔀 SHUFFLE ALL ] │ │  │      │   LARGE ALBUM   │      │
-│ └───────────────────────────┘ │  │      │     ARTWORK     │      │
-│                               │  │      │   (300 x 300)   │      │
-│ Favourites           Play All │  │      │                 │      │
-│ ♫ Midnight Resonance   3:45 ♥ │  │      └─────────────────┘      │
-│ ♫ Neon Horizon         4:12 ♥ │  │                               │
-│                               │  │  Midnight Resonance        ♥  │
-│ Top Albums                    │  │  BETRO Studio                 │
-│ ┌─────┐ ┌─────┐ ┌─────┐       │  │                               │
-│ │Disc1│ │Disc2│ │Disc3│       │  │  01:24 ━━━━━━●───────── 03:45 │
-│ └─────┘ └─────┘ └─────┘       │  │                               │
-├───────────────────────────────┤  │     🔀   ⏮   ▶   ⏭   🔁    │
-│ ♫ Midnight Resonance • BETRO  │  │                               │
-│ ━━━━●──────────────────────── │  │       [Equalizer]  [Queue]    │
-└───────────────────────────────┘  └───────────────────────────────┘
-          [HOME SCREEN]                      [PLAYER SCREEN]
-```
-
-```
-┌───────────────────────────────┐  ┌───────────────────────────────┐
-│ Equalizer               (ON)  │  │ Music Library       240 files │
-├───────────────────────────────┤  ├───────────────────────────────┤
-│ Presets:                      │  │ [Songs] [Albums] [Artists] [Dir│
-│ [Flat] [Bass+] [Rock] [Pop]   │  ├───────────────────────────────┤
-│                               │  │ 🔍 Search local tracks...     │
-│  +10 ──   ──   ──   ──   ──   │  │                               │
-│      ||   ||   ||   ||   ||   │  │ ♫ Cyber Echoes        03:22   │
-│   0 ──   ──   ──   ──   ──   │  │ ♫ Deep Purple Drift   04:10   │
-│      ||   ||   ||   ||   ||   │  │ ♫ Velvet Dreams       02:58   │
-│  -10 ──   ──   ──   ──   ──   │  │ ♫ Sub-Bass Odyssey    03:45   │
-│     60Hz 230Hz 910Hz 3.6k 14k │  │                               │
-│                               │  │ 📁 Folders:                   │
-│ Bass Boost:  [=======   ] 70% │  │   /storage/emulated/0/Music   │
-│ Virtualizer: [====      ] 40% │  │   /storage/emulated/0/Download│
-└───────────────────────────────┘  └───────────────────────────────┘
-        [EQUALIZER SCREEN]                  [LIBRARY BROWSER]
-```
-
----
-
-## ⚡ Features
-
-- 🎧 **Pure Offline Engine**: No internet, streaming, or subscription required. Scans storage instantly.
-- 🎛️ **5-Band Hardware Equalizer**:
-  - `60Hz` (Sub-Bass), `230Hz` (Bass), `910Hz` (Mids), `3.6kHz` (Vocals), and `14kHz` (Air/Treble)
-  - 9 Curated Presets: *Flat, Bass Boost, Rock, Pop, Electronic, Hip-Hop, Jazz, Acoustic, Treble Boost*
-  - Independent **Bass Boost** and **3D Virtualizer** knobs.
-- 🔒 **Background & Lock Screen Controls**:
-  - Full notification banner with artwork, play/pause, skip, and scrubber.
-  - Headphone unplug detection (automatically pauses when disconnecting Bluetooth or aux cable).
-  - Audio focus ducking during incoming phone calls and navigation directions.
-- 🌙 **Smart Sleep Timer**:
-  - Set playback to stop after 15m, 30m, 45m, 60m, or 90m with live countdown.
-- 📁 **Smart Folder & Unwanted Audio Filter**:
-  - Automatically filters out WhatsApp voice notes, call recordings, ringtones, and notification sounds.
-  - Browse music folder-by-folder straight from storage directories.
-- 💾 **SQLite Local Database**:
-  - Fast relational indexes for songs, artists, albums, custom playlists, play counts, and history.
-  - Remembers your exact track and second position when resuming playback.
-
----
-
-## 🗄️ SQLite Database Schema
-
-BETRO relies on 9 optimized local SQLite tables:
-
-```sql
--- 1. Songs table
-CREATE TABLE songs (
-  id TEXT PRIMARY KEY, title TEXT NOT NULL, artist TEXT NOT NULL,
-  album TEXT NOT NULL, duration REAL NOT NULL, uri TEXT NOT NULL,
-  file_path TEXT NOT NULL UNIQUE, artwork_uri TEXT, folder_path TEXT,
-  size REAL, date_added REAL, is_favorite INTEGER DEFAULT 0
-);
-
--- 2. Playlists & Ordered Tracks
-CREATE TABLE playlists (id TEXT PRIMARY KEY, name TEXT NOT NULL UNIQUE, created_at REAL);
-CREATE TABLE playlist_songs (playlist_id TEXT, song_id TEXT, order_index INTEGER, PRIMARY KEY (playlist_id, song_id));
-
--- 3. Favourites & History
-CREATE TABLE favourites (song_id TEXT PRIMARY KEY, added_at REAL);
-CREATE TABLE play_history (id TEXT PRIMARY KEY, song_id TEXT, played_at REAL, play_count INTEGER DEFAULT 1);
-
--- 4. Playback State Persistence
-CREATE TABLE playback_state (id INTEGER PRIMARY KEY CHECK (id = 1), song_id TEXT, position_ms REAL, queue_json TEXT, shuffle INTEGER, repeat_mode TEXT);
-```
-
----
-
-## 🏗️ Project Architecture
-
-```
-BETRO/
-├── .github/workflows/
-│   └── build-apk.yml               # Automated Cloud CI/CD APK builder
-├── android/                        # Android Native Project
-│   ├── app/src/main/
-│   │   ├── AndroidManifest.xml     # Audio & Foreground service permissions
-│   │   └── java/com/betro/
-│   │       ├── MainActivity.kt
-│   │       ├── MainApplication.kt
-│   │       └── music/
-│   │           ├── MediaStoreScannerModule.kt   # Fast native MediaStore scanner
-│   │           └── MediaStorePackage.kt
-│   ├── build.gradle & settings.gradle
-│   └── gradlew & gradlew.bat
-├── ios/                            # iOS Native Project
-│   ├── BETRO/Info.plist            # Media library & background audio
-│   └── AppleMusicScanner/
-│       ├── AppleMusicScannerModule.swift        # MPMediaQuery & sandbox importer
-│       └── AppleMusicScannerBridge.m
-├── src/
-│   ├── app/navigation/             # MainTabs (with MiniPlayer) & RootNavigator
-│   ├── components/                 # Song cards, album cards, player controls, modals
-│   ├── database/                   # SQLite database service & schema
-│   ├── features/
-│   │   ├── audio/                  # AudioService & TrackPlayer background handler
-│   │   ├── equalizer/              # 5-Band EQ DSP controller & 9 presets
-│   │   └── musicScanner/           # MediaStore & FileImporter services
-│   ├── screens/                    # Splash, Home, Library, Search, Playlists, Player, Queue, EQ, Settings
-│   ├── store/                      # Redux Toolkit slices (player, library, playlists, equalizer)
-│   └── theme/                      # Pitch dark color palette & styling tokens
-├── App.tsx
-├── index.js
-└── package.json
-```
-
----
-
-## 🛠️ Local Development & Build
-
-### Prerequisites
-- Node.js $\ge$ 18
-- Java JDK 17
-- Android Studio / Android SDK 34
-
-```bash
-# 1. Install dependencies
-npm install
-
-# 2. Build Debug APK locally
-cd android
-./gradlew assembleDebug
-
-# Output APK path:
-# android/app/build/outputs/apk/debug/app-debug.apk
-```
+- **Framework**: React Native 0.76 (TypeScript)
+- **State Management**: Redux Toolkit
+- **Audio Engine**: `react-native-track-player`
+- **Database**: SQLite & MMKV Storage
 
 ---
 
