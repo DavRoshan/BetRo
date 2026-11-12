@@ -143,7 +143,9 @@ export const SettingsScreen = ({ navigation }: any) => {
             </View>
             <Switch
               value={autoScanOnStart}
-              onValueChange={val => dispatch(setAutoScanOnStart(val))}
+              onValueChange={val => {
+                dispatch(setAutoScanOnStart(val));
+              }}
               trackColor={{ false: colors.surfaceHighlight, true: colors.primary }}
               thumbColor={autoScanOnStart ? '#FFFFFF' : colors.textMuted}
             />
@@ -165,9 +167,9 @@ export const SettingsScreen = ({ navigation }: any) => {
             </View>
             <Switch
               value={pauseOnDisconnect}
-              onValueChange={val =>
-                dispatch(setPauseOnHeadphoneDisconnect(val))
-              }
+              onValueChange={val => {
+                dispatch(setPauseOnHeadphoneDisconnect(val));
+              }}
               trackColor={{ false: colors.surfaceHighlight, true: colors.primary }}
               thumbColor={pauseOnDisconnect ? '#FFFFFF' : colors.textMuted}
             />
@@ -187,7 +189,9 @@ export const SettingsScreen = ({ navigation }: any) => {
             </View>
             <Switch
               value={gapless}
-              onValueChange={val => dispatch(setGaplessPlayback(val))}
+              onValueChange={val => {
+                dispatch(setGaplessPlayback(val));
+              }}
               trackColor={{ false: colors.surfaceHighlight, true: colors.primary }}
               thumbColor={gapless ? '#FFFFFF' : colors.textMuted}
             />
