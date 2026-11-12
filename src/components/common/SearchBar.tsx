@@ -34,7 +34,7 @@ export const SearchBar: React.FC<SearchBarProps> = ({
           activeOpacity={0.7}
           onPress={() => {
             onChangeText('');
-            if (onClear) onClear();
+            if (onClear) {onClear();}
           }}
           style={styles.clearButton}
         >

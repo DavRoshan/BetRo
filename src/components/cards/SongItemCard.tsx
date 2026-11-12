@@ -22,7 +22,7 @@ interface SongItemCardProps {
 export const SongItemCard: React.FC<SongItemCardProps> = ({
   song,
   isActive = false,
-  isPlaying = false,
+  isPlaying: _isPlaying = false,
   onPress,
   onFavoritePress,
   onOptionsPress,

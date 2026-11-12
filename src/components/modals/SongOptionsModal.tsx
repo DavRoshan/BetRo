@@ -44,7 +44,7 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
   onGoToAlbum,
   onGoToArtist,
 }) => {
-  if (!song) return null;
+  if (!song) {return null;}
 
   return (
     <Modal

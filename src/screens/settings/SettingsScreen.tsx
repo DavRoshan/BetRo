@@ -13,7 +13,6 @@ import {
   FolderDown,
   Shield,
   Headphones,
-  Sliders,
   FolderMinus,
   Sparkles,
 } from 'lucide-react-native';
@@ -30,7 +29,7 @@ import databaseService from '../../database/databaseService';
 import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
 import Header from '../../components/common/Header';
 
-export const SettingsScreen = ({ navigation }: any) => {
+export const SettingsScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
   const autoScanOnStart = useAppSelector(state => state.settings.autoScanOnStart);
   const pauseOnDisconnect = useAppSelector(
@@ -38,7 +37,6 @@ export const SettingsScreen = ({ navigation }: any) => {
   );
   const gapless = useAppSelector(state => state.settings.gaplessPlayback);
   const excludedFolders = useAppSelector(state => state.settings.excludedFolders);
-  const isScanning = useAppSelector(state => state.library.isScanning);
 
   const handleManualScan = async () => {
     dispatch(setScanning(true));
@@ -201,7 +199,7 @@ export const SettingsScreen = ({ navigation }: any) => {
         {/* Section: Filtered Folders */}
         <Text style={styles.sectionHeader}>EXCLUDED FOLDERS</Text>
         <View style={styles.card}>
-          {excludedFolders.map((folder, index) => (
+          {excludedFolders.map((folder) => (
             <View key={folder} style={styles.folderRow}>
               <FolderMinus size={18} color={colors.accentRose} />
               <Text style={styles.folderPath} numberOfLines={1}>

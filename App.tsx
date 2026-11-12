@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { StatusBar } from 'react-native';
-import TrackPlayer, { Event, State, usePlaybackState, useProgress } from 'react-native-track-player';
+import TrackPlayer, { State } from 'react-native-track-player';
 import AppProviders from './src/app/providers/AppProviders';
 import RootNavigator from './src/app/navigation/RootNavigator';
 import { useAppDispatch } from './src/store';

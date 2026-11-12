@@ -37,7 +37,7 @@ class EqualizerService {
 
   public applyPreset(presetId: string): EqualizerBand[] {
     const preset = EQUALIZER_PRESETS.find(p => p.id === presetId);
-    if (!preset) return this.bands;
+    if (!preset) {return this.bands;}
 
     this.currentPresetId = presetId;
     this.bands = this.bands.map((band, idx) => ({

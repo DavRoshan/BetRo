@@ -16,7 +16,7 @@ export class FileImporterService {
         copyTo: 'cachesDirectory',
       });
 
-      if (!results || results.length === 0) return [];
+      if (!results || results.length === 0) {return [];}
 
       const targetDir = `${RNFS.DocumentDirectoryPath}/ImportedMusic`;
       const dirExists = await RNFS.exists(targetDir);

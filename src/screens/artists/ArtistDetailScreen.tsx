@@ -49,7 +49,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
   };
 
   const handleShuffle = async () => {
-    if (artistSongs.length === 0) return;
+    if (artistSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * artistSongs.length);
     await audioService.toggleShuffle();
     await handlePlaySong(artistSongs[randomIndex]);

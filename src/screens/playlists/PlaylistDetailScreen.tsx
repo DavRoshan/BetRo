@@ -47,7 +47,7 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   };
 
   const handleShuffle = async () => {
-    if (playlistSongs.length === 0) return;
+    if (playlistSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * playlistSongs.length);
     await audioService.toggleShuffle();
     await handlePlaySong(playlistSongs[randomIndex]);
@@ -57,11 +57,6 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
     await databaseService.deletePlaylist(playlistId);
     dispatch(removePlaylist(playlistId));
     navigation.goBack();
-  };
-
-  const handleRemoveSong = async (songId: string) => {
-    await databaseService.removeSongFromPlaylist(playlistId, songId);
-    setPlaylistSongs(prev => prev.filter(s => s.id !== songId));
   };
 
   return (

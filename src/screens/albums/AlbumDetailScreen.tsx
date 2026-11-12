@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Play, Shuffle, Disc3 } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
-import { Song, Album } from '../../types';
+import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -49,7 +49,7 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
   };
 
   const handleShuffle = async () => {
-    if (albumSongs.length === 0) return;
+    if (albumSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * albumSongs.length);
     await audioService.toggleShuffle();
     await handlePlaySong(albumSongs[randomIndex]);

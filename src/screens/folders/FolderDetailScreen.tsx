@@ -48,7 +48,7 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
   };
 
   const handleShuffle = async () => {
-    if (folderSongs.length === 0) return;
+    if (folderSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * folderSongs.length);
     await audioService.toggleShuffle();
     await handlePlaySong(folderSongs[randomIndex]);

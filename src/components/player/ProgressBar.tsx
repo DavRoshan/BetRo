@@ -20,11 +20,15 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
   };
 
+  const [barWidth, setBarWidth] = React.useState(0);
   const progressPercent = duration > 0 ? Math.min(100, Math.max(0, (position / duration) * 100)) : 0;
 
   const handleBarPress = (event: any) => {
-    const { locationX } = event.nativeEvent;
-    // We can calculate from bar width if available, or approximate
+    if (barWidth > 0 && duration > 0) {
+      const { locationX } = event.nativeEvent;
+      const ratio = Math.max(0, Math.min(1, locationX / barWidth));
+      onSeek(ratio * duration);
+    }
   };
 
   return (
@@ -32,6 +36,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       <TouchableOpacity
         activeOpacity={1}
         onPress={handleBarPress}
+        onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={styles.touchArea}
       >
         <View style={styles.track}>

@@ -1,4 +1,4 @@
-import { Song, Artist, Album, Folder, Playlist, PlayHistoryItem, PlaybackStatePersisted, RepeatMode } from '../types';
+import { Song, Artist, Album, Folder, Playlist, PlayHistoryItem, PlaybackStatePersisted } from '../types';
 
 /**
  * High-performance offline database service for BETRO.
@@ -17,7 +17,7 @@ class DatabaseService {
   private isInitialized = false;
 
   public async initialize(): Promise<void> {
-    if (this.isInitialized) return;
+    if (this.isInitialized) {return;}
     this.isInitialized = true;
   }
 
@@ -72,7 +72,7 @@ class DatabaseService {
 
   public async getSongById(id: string): Promise<Song | null> {
     const song = this.songsMap.get(id);
-    if (!song) return null;
+    if (!song) {return null;}
     return {
       ...song,
       isFavorite: this.favouritesSet.has(id),
@@ -81,7 +81,7 @@ class DatabaseService {
 
   public async searchSongs(query: string): Promise<Song[]> {
     const lower = query.toLowerCase().trim();
-    if (!lower) return [];
+    if (!lower) {return [];}
     return Array.from(this.songsMap.values()).filter(
       s =>
         s.title.toLowerCase().includes(lower) ||
@@ -222,7 +222,7 @@ class DatabaseService {
     const songs: Song[] = [];
     for (const id of songIds) {
       const song = this.songsMap.get(id);
-      if (song) songs.push(song);
+      if (song) {songs.push(song);}
     }
     return songs;
   }
@@ -272,7 +272,7 @@ class DatabaseService {
     const songs: Song[] = [];
     for (const item of sorted) {
       const song = this.songsMap.get(item.songId);
-      if (song) songs.push(song);
+      if (song) {songs.push(song);}
     }
     return songs;
   }
@@ -285,7 +285,7 @@ class DatabaseService {
     const songs: Song[] = [];
     for (const item of sorted) {
       const song = this.songsMap.get(item.songId);
-      if (song) songs.push(song);
+      if (song) {songs.push(song);}
     }
     return songs;
   }

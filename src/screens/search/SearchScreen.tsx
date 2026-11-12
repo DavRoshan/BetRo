@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   StatusBar,
@@ -21,7 +20,7 @@ import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 
-export const SearchScreen = ({ navigation }: any) => {
+export const SearchScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
   const allSongs = useAppSelector(state => state.library.songs);
   const currentSong = useAppSelector(state => state.player.currentSong);

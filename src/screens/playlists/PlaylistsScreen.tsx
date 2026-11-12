@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
@@ -10,9 +9,8 @@ import {
 import { Plus, ListMusic } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { Playlist } from '../../types';
 import databaseService from '../../database/databaseService';
-import { setPlaylists, addPlaylist } from '../../store/slices/playlistSlice';
+import { addPlaylist } from '../../store/slices/playlistSlice';
 import Header from '../../components/common/Header';
 import PlaylistCard from '../../components/cards/PlaylistCard';
 import EmptyState from '../../components/common/EmptyState';

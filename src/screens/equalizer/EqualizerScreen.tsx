@@ -8,7 +8,6 @@ import {
   Switch,
   StatusBar,
 } from 'react-native';
-import { Sparkles, Sliders } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
@@ -44,7 +43,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
   const handleGainAdjust = (bandIndex: number, delta: number) => {
     const currentGain = bands[bandIndex]?.gain || 0;
     const newGain = Math.max(-10, Math.min(10, currentGain + delta));
-    const updated = equalizerService.setBandGain(bandIndex, newGain);
+    equalizerService.setBandGain(bandIndex, newGain);
     dispatch(setBandGainAction({ bandIndex, gain: newGain }));
   };
 

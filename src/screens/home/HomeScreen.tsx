@@ -8,10 +8,10 @@ import {
   FlatList,
   StatusBar,
 } from 'react-native';
-import { Play, Shuffle, Heart, Disc3, Mic2, Sparkles, Folder } from 'lucide-react-native';
+import { Shuffle, Sparkles } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { Song, Album, Artist } from '../../types';
+import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
@@ -47,7 +47,7 @@ export const HomeScreen = ({ navigation }: any) => {
   };
 
   const handleShuffleAll = async () => {
-    if (songs.length === 0) return;
+    if (songs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * songs.length);
     const firstSong = songs[randomIndex];
     await audioService.toggleShuffle();

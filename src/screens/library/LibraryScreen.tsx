@@ -11,7 +11,6 @@ import {
 import {
   RefreshCw,
   FolderDown,
-  ArrowUpDown,
   Music,
   Disc3,
   Mic2,
@@ -19,7 +18,7 @@ import {
 } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { Song, Album, Artist, Folder } from '../../types';
+import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import scannerService from '../../features/musicScanner/scannerService';
 import { FileImporterService } from '../../features/musicScanner/fileImporterService';

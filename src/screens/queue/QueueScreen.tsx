@@ -1,13 +1,12 @@
 import React from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   TouchableOpacity,
   FlatList,
   StatusBar,
 } from 'react-native';
-import { Trash2, Music, X } from 'lucide-react-native';
+import { Music, X } from 'lucide-react-native';
 import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
@@ -27,7 +26,7 @@ export const QueueScreen = ({ navigation }: any) => {
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
 
-  const handlePlayFromQueue = async (song: Song, index: number) => {
+  const handlePlayFromQueue = async (song: Song, _index: number) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
     await audioService.playSong(song, queue);

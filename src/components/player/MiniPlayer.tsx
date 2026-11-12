@@ -23,7 +23,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   const position = useAppSelector(state => state.player.position);
   const duration = useAppSelector(state => state.player.duration) || 1;
 
-  if (!currentSong) return null;
+  if (!currentSong) {return null;}
 
   const progressPercent = Math.min(100, Math.max(0, (position / duration) * 100));
 

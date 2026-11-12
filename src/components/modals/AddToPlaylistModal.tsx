@@ -29,7 +29,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   onSelectPlaylist,
   onCreateNewPlaylist,
 }) => {
-  if (!song) return null;
+  if (!song) {return null;}
 
   return (
     <Modal

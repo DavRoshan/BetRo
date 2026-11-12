@@ -2,7 +2,6 @@ import TrackPlayer, {
   AppKilledPlaybackBehavior,
   Capability,
   RepeatMode as TrackPlayerRepeatMode,
-  State,
 } from 'react-native-track-player';
 import { Song, RepeatMode } from '../../types';
 import databaseService from '../../database/databaseService';
@@ -18,7 +17,7 @@ class AudioService {
   private sleepTimerIntervalId: any = null;
 
   public async setup(): Promise<boolean> {
-    if (this.isPlayerReady) return true;
+    if (this.isPlayerReady) {return true;}
 
     try {
       await TrackPlayer.setupPlayer({
@@ -67,7 +66,7 @@ class AudioService {
     this.originalQueue = [...fullQueue];
     this.currentQueue = this.isShuffled ? this.shuffleArray([...fullQueue], song) : [...fullQueue];
     this.currentSongIndex = this.currentQueue.findIndex(s => s.id === song.id);
-    if (this.currentSongIndex < 0) this.currentSongIndex = 0;
+    if (this.currentSongIndex < 0) {this.currentSongIndex = 0;}
 
     const tracks = this.currentQueue.map(s => ({
       id: s.id,
@@ -100,7 +99,7 @@ class AudioService {
   }
 
   public async skipToNext(): Promise<void> {
-    if (this.currentQueue.length === 0) return;
+    if (this.currentQueue.length === 0) {return;}
 
     if (this.currentSongIndex < this.currentQueue.length - 1) {
       this.currentSongIndex += 1;
@@ -120,7 +119,7 @@ class AudioService {
   }
 
   public async skipToPrevious(): Promise<void> {
-    if (this.currentQueue.length === 0) return;
+    if (this.currentQueue.length === 0) {return;}
 
     const progress = await TrackPlayer.getProgress();
     if (progress.position > 3) {
@@ -156,7 +155,7 @@ class AudioService {
     }
 
     this.currentSongIndex = this.currentQueue.findIndex(s => s.id === currentSong?.id);
-    if (this.currentSongIndex < 0) this.currentSongIndex = 0;
+    if (this.currentSongIndex < 0) {this.currentSongIndex = 0;}
 
     return this.isShuffled;
   }
@@ -203,7 +202,7 @@ class AudioService {
   }
 
   public async removeFromQueue(index: number): Promise<void> {
-    if (index === this.currentSongIndex) return; // Cannot remove currently playing track
+    if (index === this.currentSongIndex) {return;} // Cannot remove currently playing track
     this.currentQueue.splice(index, 1);
     await TrackPlayer.remove(index);
     if (index < this.currentSongIndex) {
@@ -212,7 +211,7 @@ class AudioService {
   }
 
   public getCurrentSong(): Song | null {
-    if (this.currentQueue.length === 0) return null;
+    if (this.currentQueue.length === 0) {return null;}
     return this.currentQueue[this.currentSongIndex] || null;
   }
 
@@ -230,16 +229,16 @@ class AudioService {
     this.clearSleepTimer();
 
     let totalSeconds = minutes * 60;
-    if (onTick) onTick(totalSeconds);
+    if (onTick) {onTick(totalSeconds);}
 
     this.sleepTimerIntervalId = setInterval(() => {
       totalSeconds -= 1;
-      if (onTick) onTick(totalSeconds);
+      if (onTick) {onTick(totalSeconds);}
 
       if (totalSeconds <= 0) {
         this.clearSleepTimer();
         this.pause();
-        if (onComplete) onComplete();
+        if (onComplete) {onComplete();}
       }
     }, 1000);
   }
@@ -269,7 +268,7 @@ class AudioService {
 
   private async saveCurrentState(): Promise<void> {
     const song = this.getCurrentSong();
-    if (!song) return;
+    if (!song) {return;}
 
     try {
       const progress = await TrackPlayer.getProgress();
