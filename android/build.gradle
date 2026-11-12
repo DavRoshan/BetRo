@@ -4,7 +4,11 @@ buildscript {
         minSdkVersion = 24
         compileSdkVersion = 34
         targetSdkVersion = 34
-        ndkVersion = "27.1.12297006"
+        ndkVersion = System.getenv("ANDROID_NDK_VERSION") ?: {
+            def ndkDir = file("${System.getenv("ANDROID_HOME") ?: "${System.getProperty("user.home")}/Library/Android/sdk"}/ndk")
+            def list = ndkDir.exists() ? ndkDir.list().findAll { !it.startsWith(".") } : []
+            return list ? list.sort().last() : "26.1.10909125"
+        }()
         kotlinVersion = "1.9.24"
     }
     repositories {
