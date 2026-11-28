@@ -207,19 +207,20 @@ export const SearchScreen = ({ navigation }: any) => {
             <SectionHeader title="Browse Categories" />
             <View style={styles.catGrid}>
               {browseCategories.map(cat => (
-                <WaterButton
-                  key={cat.label}
-                  onPress={cat.onPress}
-                  style={[
-                    styles.catCard,
-                    { backgroundColor: cat.tint, borderColor: cat.border },
-                  ]}
-                >
-                  {cat.icon}
-                  <Text style={[styles.catLabel, { color: colors.textPrimary }]}>
-                    {cat.label}
-                  </Text>
-                </WaterButton>
+                <View key={cat.label} style={styles.catCell}>
+                  <WaterButton
+                    onPress={cat.onPress}
+                    style={[
+                      styles.catCard,
+                      { backgroundColor: cat.tint, borderColor: cat.border },
+                    ]}
+                  >
+                    {cat.icon}
+                    <Text style={[styles.catLabel, { color: colors.textPrimary }]}>
+                      {cat.label}
+                    </Text>
+                  </WaterButton>
+                </View>
               ))}
             </View>
           </View>
@@ -367,10 +368,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     paddingHorizontal: 16,
+    justifyContent: 'space-between',
     gap: 10,
   },
-  catCard: {
+  catCell: {
     width: '48%',
+  },
+  catCard: {
+    width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     padding: 16,
