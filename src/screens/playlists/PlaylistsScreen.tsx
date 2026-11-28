@@ -31,6 +31,8 @@ export const PlaylistsScreen = ({ navigation }: any) => {
       <Header
         title="Playlists"
         subtitle={`${playlists.length} custom playlists`}
+        showBack={navigation.canGoBack()}
+        onBack={() => navigation.goBack()}
         rightAction={
           <WaterButton
             onPress={() => setCreateModalVisible(true)}

@@ -231,6 +231,55 @@ class AudioService {
     }
   }
 
+  public async moveInQueue(fromIndex: number, toIndex: number): Promise<void> {
+    if (
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= this.currentQueue.length ||
+      toIndex >= this.currentQueue.length ||
+      fromIndex === toIndex
+    ) {
+      return;
+    }
+    const [moved] = this.currentQueue.splice(fromIndex, 1);
+    this.currentQueue.splice(toIndex, 0, moved);
+    if (this.currentSongIndex === fromIndex) {
+      this.currentSongIndex = toIndex;
+    } else if (fromIndex < this.currentSongIndex && toIndex >= this.currentSongIndex) {
+      this.currentSongIndex -= 1;
+    } else if (fromIndex > this.currentSongIndex && toIndex <= this.currentSongIndex) {
+      this.currentSongIndex += 1;
+    }
+    try {
+      await TrackPlayer.move(fromIndex, toIndex);
+    } catch (_e) {}
+  }
+
+  public async clearUpcomingQueue(): Promise<void> {
+    const current = this.getCurrentSong();
+    this.currentQueue = current ? [current] : [];
+    this.originalQueue = current ? [current] : [];
+    this.currentSongIndex = 0;
+    try {
+      await TrackPlayer.removeUpcomingTracks();
+    } catch (_e) {}
+  }
+
+  public async setVolume(volume: number): Promise<void> {
+    const clamped = Math.max(0, Math.min(1, volume));
+    try {
+      await TrackPlayer.setVolume(clamped);
+    } catch (_e) {}
+  }
+
+  public async getVolume(): Promise<number> {
+    try {
+      return await TrackPlayer.getVolume();
+    } catch (_e) {
+      return 1;
+    }
+  }
+
   public getCurrentSong(): Song | null {
     if (this.currentQueue.length === 0) {return null;}
     return this.currentQueue[this.currentSongIndex] || null;

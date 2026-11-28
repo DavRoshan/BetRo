@@ -71,6 +71,33 @@ export const playerSlice = createSlice({
         state.queueIndex -= 1;
       }
     },
+    moveInQueueAction: (
+      state,
+      action: PayloadAction<{ fromIndex: number; toIndex: number }>
+    ) => {
+      const { fromIndex, toIndex } = action.payload;
+      if (
+        fromIndex < 0 ||
+        toIndex < 0 ||
+        fromIndex >= state.queue.length ||
+        toIndex >= state.queue.length
+      ) {
+        return;
+      }
+      const [moved] = state.queue.splice(fromIndex, 1);
+      state.queue.splice(toIndex, 0, moved);
+      if (state.queueIndex === fromIndex) {
+        state.queueIndex = toIndex;
+      } else if (fromIndex < state.queueIndex && toIndex >= state.queueIndex) {
+        state.queueIndex -= 1;
+      } else if (fromIndex > state.queueIndex && toIndex <= state.queueIndex) {
+        state.queueIndex += 1;
+      }
+    },
+    clearQueueAction: (state) => {
+      state.queue = state.currentSong ? [state.currentSong] : [];
+      state.queueIndex = 0;
+    },
     setShuffle: (state, action: PayloadAction<boolean>) => {
       state.shuffle = action.payload;
     },
@@ -100,6 +127,8 @@ export const {
   addToQueueAction,
   playNextAction,
   removeFromQueueAction,
+  moveInQueueAction,
+  clearQueueAction,
   setShuffle,
   setRepeatModeAction,
   setSleepTimerAction,

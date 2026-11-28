@@ -101,7 +101,9 @@ export type RootStackParamList = {
   MainTabs: undefined;
   Player: undefined;
   Queue: undefined;
+  Lyrics: undefined;
   Equalizer: undefined;
+  Playlists: undefined;
   AlbumDetail: { albumId: string; title: string };
   ArtistDetail: { artistId: string; name: string };
   FolderDetail: { folderPath: string; folderName: string };
@@ -112,9 +114,8 @@ export type RootStackParamList = {
 
 export type MainTabParamList = {
   HomeTab: undefined;
-  LibraryTab: undefined;
   SearchTab: undefined;
-  PlaylistsTab: undefined;
+  LibraryTab: undefined;
   SettingsTab: undefined;
 };
 

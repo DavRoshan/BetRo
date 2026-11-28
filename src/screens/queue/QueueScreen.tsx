@@ -1,20 +1,23 @@
 import React from 'react';
 import {
   View,
+  Text,
   StyleSheet,
   FlatList,
 } from 'react-native';
-import { Music, X } from 'lucide-react-native';
+import { Music, X, ChevronUp, ChevronDown, Trash2 } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import {
   removeFromQueueAction,
+  moveInQueueAction,
+  clearQueueAction,
   setCurrentSong,
   setIsPlaying,
 } from '../../store/slices/playerSlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -38,13 +41,40 @@ export const QueueScreen = ({ navigation }: any) => {
     dispatch(removeFromQueueAction(index));
   };
 
+  const handleMoveTrack = async (fromIndex: number, toIndex: number) => {
+    await audioService.moveInQueue(fromIndex, toIndex);
+    dispatch(moveInQueueAction({ fromIndex, toIndex }));
+  };
+
+  const handleClearUpcoming = async () => {
+    await audioService.clearUpcomingQueue();
+    dispatch(clearQueueAction());
+  };
+
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       <Header
-        title="Playing Queue"
+        title="Up Next"
         subtitle={`${queue.length} songs in queue`}
         showBack
         onBack={() => navigation.goBack()}
+        rightAction={
+          queue.length > 1 ? (
+            <WaterButton
+              onPress={handleClearUpcoming}
+              style={[
+                styles.clearBtn,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <Trash2 size={15} color={colors.accentRose} />
+              <Text style={[styles.clearText, { color: colors.accentRose }]}>Clear</Text>
+            </WaterButton>
+          ) : undefined
+        }
       />
 
       <FlatList
@@ -65,18 +95,48 @@ export const QueueScreen = ({ navigation }: any) => {
                 />
               </View>
               {!isCurrent && (
-                <WaterButton
-                  onPress={() => handleRemoveTrack(index)}
-                  style={[
-                    styles.removeBtn,
-                    {
-                      backgroundColor: colors.glassBackground,
-                      borderColor: colors.glassBorder,
-                    },
-                  ]}
-                >
-                  <X size={18} color={colors.textMuted} />
-                </WaterButton>
+                <View style={styles.rowActions}>
+                  {index > 0 && (
+                    <WaterButton
+                      onPress={() => handleMoveTrack(index, index - 1)}
+                      style={[
+                        styles.ctrlBtn,
+                        {
+                          backgroundColor: colors.glassBackground,
+                          borderColor: colors.glassBorder,
+                        },
+                      ]}
+                    >
+                      <ChevronUp size={16} color={colors.textSecondary} />
+                    </WaterButton>
+                  )}
+                  {index < queue.length - 1 && (
+                    <WaterButton
+                      onPress={() => handleMoveTrack(index, index + 1)}
+                      style={[
+                        styles.ctrlBtn,
+                        {
+                          backgroundColor: colors.glassBackground,
+                          borderColor: colors.glassBorder,
+                        },
+                      ]}
+                    >
+                      <ChevronDown size={16} color={colors.textSecondary} />
+                    </WaterButton>
+                  )}
+                  <WaterButton
+                    onPress={() => handleRemoveTrack(index)}
+                    style={[
+                      styles.ctrlBtn,
+                      {
+                        backgroundColor: colors.glassBackground,
+                        borderColor: colors.glassBorder,
+                      },
+                    ]}
+                  >
+                    <X size={16} color={colors.textMuted} />
+                  </WaterButton>
+                </View>
               )}
             </View>
           );
@@ -89,13 +149,26 @@ export const QueueScreen = ({ navigation }: any) => {
           />
         }
       />
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  clearBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: 18,
+    borderWidth: 1,
+    gap: 5,
+  },
+  clearText: {
+    fontSize: 12,
+    fontWeight: '700',
   },
   listContent: {
     paddingBottom: 40,
@@ -104,14 +177,19 @@ const styles = StyleSheet.create({
   queueItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: 14,
+    paddingRight: 12,
   },
   songCardWrapper: {
     flex: 1,
   },
-  removeBtn: {
-    padding: 8,
-    borderRadius: 16,
+  rowActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  ctrlBtn: {
+    padding: 7,
+    borderRadius: 14,
     borderWidth: 1,
   },
 });

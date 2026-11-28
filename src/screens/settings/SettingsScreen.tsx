@@ -23,6 +23,9 @@ import {
   SkipBack,
   SkipForward,
   Music,
+  Sliders,
+  ChevronRight,
+  HardDrive,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -45,9 +48,10 @@ import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
 
 const { width } = Dimensions.get('window');
 
-export const SettingsScreen = ({ navigation: _navigation }: any) => {
+export const SettingsScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, themeMode } = useTheme();
+  const songs = useAppSelector(state => state.library.songs);
   const autoScanOnStart = useAppSelector(state => state.settings.autoScanOnStart);
   const pauseOnDisconnect = useAppSelector(
     state => state.settings.pauseOnHeadphoneDisconnect
@@ -400,7 +404,7 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
 
         {/* Section: Audio Playback */}
         <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
-          AUDIO PLAYBACK ENGINE
+          AUDIO QUALITY & EQUALIZER
         </Text>
         <View
           style={[
@@ -411,6 +415,26 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
             },
           ]}
         >
+          <WaterButton
+            onPress={() => navigation.navigate('Equalizer')}
+            style={styles.rowItem}
+          >
+            <View style={styles.rowLeft}>
+              <Sliders size={20} color={colors.primary} />
+              <View style={styles.textContainer}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  5-Band Equalizer & DSP
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
+                  Bass Boost, 3D Virtualizer & 9 audio presets
+                </Text>
+              </View>
+            </View>
+            <ChevronRight size={18} color={colors.textMuted} />
+          </WaterButton>
+
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
+
           <View style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <Headphones size={20} color={colors.secondary} />
@@ -455,6 +479,37 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
               trackColor={{ false: colors.surfaceHighlight, true: colors.primary }}
               thumbColor={gapless ? '#FFFFFF' : colors.textMuted}
             />
+          </View>
+        </View>
+
+        {/* Section: Storage Management */}
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          STORAGE MANAGEMENT
+        </Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <View style={styles.rowItem}>
+            <View style={styles.rowLeft}>
+              <HardDrive size={20} color={colors.secondary} />
+              <View style={styles.textContainer}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Indexed Offline Library
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
+                  {songs.length} local tracks • {(
+                    songs.reduce((acc, s) => acc + (s.size || 0), 0) /
+                    (1024 * 1024)
+                  ).toFixed(1)} MB
+                </Text>
+              </View>
+            </View>
           </View>
         </View>
 

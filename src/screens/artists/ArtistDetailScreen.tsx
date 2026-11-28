@@ -14,7 +14,7 @@ import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -65,7 +65,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
   const firstArtwork = artistSongs.find(s => s.artworkUri)?.artworkUri;
 
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={firstArtwork} style={styles.container}>
       <Header title="" showBack onBack={() => navigation.goBack()} />
 
       <FlatList
@@ -161,7 +161,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
         }}
         onCreateNewPlaylist={() => {}}
       />
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 
