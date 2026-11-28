@@ -8,6 +8,9 @@ react {
     // reactNativeDir = file("../node_modules/react-native")
     // codegenDir = file("../node_modules/@react-native/codegen")
     // cliPath = file("../node_modules/react-native/cli.js")
+
+    /* Autolinking */
+    autolinkLibrariesWithApp()
 }
 
 def jscFlavor = 'org.webkit:android-jsc:+'
