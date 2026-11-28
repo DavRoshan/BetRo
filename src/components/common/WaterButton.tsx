@@ -4,6 +4,7 @@ import {
   Pressable,
   StyleProp,
   StyleSheet,
+  View,
   ViewStyle,
   Insets,
   GestureResponderEvent,
@@ -21,11 +22,12 @@ interface WaterButtonProps {
   hitSlop?: Insets;
   scaleTo?: number;
   haptic?: boolean;
+  glossy?: boolean;
 }
 
 /**
- * Liquid Glass interactive button with spring squish, expanding water ripple,
- * subtle brightness press feedback, and optional light haptic tap.
+ * Liquid Glass interactive button with 3D top specular sheen, spring squish,
+ * expanding water ripple, and optional light haptic tap.
  */
 export const WaterButton: React.FC<WaterButtonProps> = ({
   children,
@@ -36,8 +38,9 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
   hitSlop,
   scaleTo = glassTokens.pressScale,
   haptic = false,
+  glossy = false,
 }) => {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, isDark, reduceMotion } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const rippleScale = useRef(new Animated.Value(0.2)).current;
@@ -121,6 +124,15 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
           },
         ]}
       >
+        {glossy && (
+          <View
+            pointerEvents="none"
+            style={[
+              styles.glossOverlay,
+              isDark ? styles.glossDark : styles.glossLight,
+            ]}
+          />
+        )}
         <Animated.View
           pointerEvents="none"
           style={[
@@ -142,6 +154,19 @@ const styles = StyleSheet.create({
   wrapper: {
     overflow: 'hidden',
     position: 'relative',
+  },
+  glossOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '46%',
+  },
+  glossDark: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+  },
+  glossLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.35)',
   },
   ripple: {
     ...StyleSheet.absoluteFillObject,

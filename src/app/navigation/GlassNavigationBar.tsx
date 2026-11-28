@@ -1,5 +1,5 @@
-import React from 'react';
-import { Animated, Text, StyleSheet } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Text, StyleSheet, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Search, Library, Settings } from 'lucide-react-native';
@@ -15,26 +15,51 @@ const TAB_META: Record<string, { label: string; Icon: any }> = {
 };
 
 /**
- * Floating Apple Music-inspired Liquid Glass bottom navigation bar.
- * Hides smoothly on scroll down and reappears on scroll up.
+ * Floating iOS 26 Liquid Glass dock navigation bar with an animated sliding
+ * glass pill indicator and hide-on-scroll-down / show-on-scroll-up behavior.
  */
 export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   state,
   navigation,
 }) => {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, isDark, reduceMotion } = useTheme();
   const scrollNav = useScrollNav();
   const insets = useSafeAreaInsets();
   const bottomMargin = Math.max(10, insets.bottom + 4);
+  const [barWidth, setBarWidth] = useState(0);
+  const indicatorX = useRef(new Animated.Value(0)).current;
+
+  const tabCount = state.routes.length || 4;
+  const innerWidth = Math.max(0, barWidth - 12);
+  const pillWidth = innerWidth / tabCount;
+
+  useEffect(() => {
+    if (pillWidth <= 0) {return;}
+    const targetX = state.index * pillWidth;
+    if (reduceMotion) {
+      indicatorX.setValue(targetX);
+    } else {
+      Animated.spring(indicatorX, {
+        toValue: targetX,
+        useNativeDriver: true,
+        tension: 240,
+        friction: 20,
+      }).start();
+    }
+  }, [state.index, pillWidth, reduceMotion, indicatorX]);
 
   return (
     <Animated.View
+      onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
       style={[
         styles.outerBar,
         {
           bottom: bottomMargin,
           backgroundColor: colors.glassStrong,
-          borderColor: colors.glassBorder,
+          borderTopColor: colors.glassBorderTop,
+          borderLeftColor: colors.glassBorderTop,
+          borderRightColor: colors.glassBorderBottom,
+          borderBottomColor: colors.glassBorderBottom,
           shadowColor: colors.shadowColor,
           transform: [
             {
@@ -45,6 +70,31 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
         },
       ]}
     >
+      {/* Top specular glass sheen */}
+      <View
+        pointerEvents="none"
+        style={[
+          styles.topSheen,
+          isDark ? styles.topSheenDark : styles.topSheenLight,
+        ]}
+      />
+
+      {/* Sliding Liquid Glass Pill Indicator */}
+      {pillWidth > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.slidingPill,
+            {
+              width: pillWidth,
+              backgroundColor: colors.primaryGlow,
+              borderColor: colors.glassBorderTop,
+              transform: [{ translateX: indicatorX }],
+            },
+          ]}
+        />
+      )}
+
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
         const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
@@ -67,15 +117,13 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
             key={route.key}
             onPress={onPress}
             scaleTo={0.93}
-            style={[
-              styles.tabItem,
-              isFocused && { backgroundColor: colors.primaryGlow },
-            ]}
+            haptic
+            style={styles.tabItem}
           >
             <Icon
               size={20}
               color={isFocused ? colors.activeTabIcon : colors.inactiveTabIcon}
-              strokeWidth={isFocused ? 2.4 : 1.9}
+              strokeWidth={isFocused ? 2.4 : 1.8}
             />
             <Text
               style={[
@@ -99,26 +147,46 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
 const styles = StyleSheet.create({
   outerBar: {
     position: 'absolute',
-    left: 12,
-    right: 12,
+    left: 14,
+    right: 14,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
-    borderRadius: 32,
+    borderRadius: 34,
     borderWidth: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 6,
+    padding: 6,
+    overflow: 'hidden',
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    elevation: 12,
+    shadowOpacity: 0.28,
+    shadowRadius: 20,
+    elevation: 14,
+  },
+  topSheen: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '45%',
+  },
+  topSheenDark: {
+    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+  },
+  topSheenLight: {
+    backgroundColor: 'rgba(255, 255, 255, 0.45)',
+  },
+  slidingPill: {
+    position: 'absolute',
+    top: 6,
+    bottom: 6,
+    left: 6,
+    borderRadius: 28,
+    borderWidth: 1,
   },
   tabItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 7,
-    borderRadius: 24,
+    paddingVertical: 8,
+    borderRadius: 28,
   },
   tabLabel: {
     fontSize: 11,

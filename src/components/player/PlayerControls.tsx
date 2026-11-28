@@ -38,96 +38,121 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Shuffle Button */}
+      {/* Shuffle Glass Capsule */}
       <WaterButton
         onPress={onToggleShuffle}
+        glossy
+        haptic
         style={[
           styles.auxButton,
           {
-            backgroundColor: isShuffle ? colors.secondaryGlow : colors.glassBackground,
-            borderColor: isShuffle ? colors.secondary : colors.glassBorder,
+            backgroundColor: isShuffle ? colors.primaryGlow : colors.glassBackground,
+            borderTopColor: isShuffle ? colors.primary : colors.glassBorderTop,
+            borderLeftColor: isShuffle ? colors.primary : colors.glassBorderTop,
+            borderRightColor: isShuffle ? colors.primary : colors.glassBorderBottom,
+            borderBottomColor: isShuffle ? colors.primary : colors.glassBorderBottom,
           },
         ]}
       >
         <Shuffle
-          size={20}
-          color={isShuffle ? colors.secondary : colors.textMuted}
+          size={19}
+          color={isShuffle ? colors.primary : colors.textMuted}
         />
         {isShuffle && (
-          <View style={[styles.activeDot, { backgroundColor: colors.secondary }]} />
+          <View style={[styles.activeDot, { backgroundColor: colors.primary }]} />
         )}
       </WaterButton>
 
-      {/* Previous Button */}
+      {/* Previous 3D Liquid Glass Squircle */}
       <WaterButton
         onPress={onPrevious}
+        glossy
+        haptic
         style={[
           styles.mainControl,
           {
             backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
+            borderTopColor: colors.glassBorderTop,
+            borderLeftColor: colors.glassBorderTop,
+            borderRightColor: colors.glassBorderBottom,
+            borderBottomColor: colors.glassBorderBottom,
           },
         ]}
       >
-        <SkipBack size={26} color={colors.textPrimary} />
+        <SkipBack size={25} color={colors.textPrimary} />
       </WaterButton>
 
-      {/* Main Play / Pause Water-Drop Glass Button */}
+      {/* Main Play / Pause 3D Liquid Glass Orb */}
       <WaterButton
         onPress={onPlayPause}
-        rippleColor="rgba(255, 255, 255, 0.5)"
-        scaleTo={0.88}
+        glossy
+        haptic
+        rippleColor="rgba(255, 255, 255, 0.52)"
+        scaleTo={0.89}
         style={[
           styles.playPauseButton,
           {
             backgroundColor: colors.primary,
-            borderColor: colors.glassSpecular,
+            borderTopColor: colors.glassSpecular,
+            borderLeftColor: colors.glassSpecular,
+            borderRightColor: colors.primaryDark,
+            borderBottomColor: colors.primaryDark,
             shadowColor: colors.primary,
           },
         ]}
       >
         {isPlaying ? (
-          <Pause size={32} color="#FFFFFF" fill="#FFFFFF" />
+          <Pause size={30} color="#FFFFFF" fill="#FFFFFF" />
         ) : (
-          <Play size={32} color="#FFFFFF" fill="#FFFFFF" style={styles.playIcon} />
+          <Play size={30} color="#FFFFFF" fill="#FFFFFF" style={styles.playIcon} />
         )}
       </WaterButton>
 
-      {/* Next Button */}
+      {/* Next 3D Liquid Glass Squircle */}
       <WaterButton
         onPress={onNext}
+        glossy
+        haptic
         style={[
           styles.mainControl,
           {
             backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
+            borderTopColor: colors.glassBorderTop,
+            borderLeftColor: colors.glassBorderTop,
+            borderRightColor: colors.glassBorderBottom,
+            borderBottomColor: colors.glassBorderBottom,
           },
         ]}
       >
-        <SkipForward size={26} color={colors.textPrimary} />
+        <SkipForward size={25} color={colors.textPrimary} />
       </WaterButton>
 
-      {/* Repeat Button */}
+      {/* Repeat Glass Capsule */}
       <WaterButton
         onPress={onCycleRepeat}
+        glossy
+        haptic
         style={[
           styles.auxButton,
           {
-            backgroundColor: repeatMode !== 'off' ? colors.secondaryGlow : colors.glassBackground,
-            borderColor: repeatMode !== 'off' ? colors.secondary : colors.glassBorder,
+            backgroundColor: repeatMode !== 'off' ? colors.primaryGlow : colors.glassBackground,
+            borderTopColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderTop,
+            borderLeftColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderTop,
+            borderRightColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderBottom,
+            borderBottomColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderBottom,
           },
         ]}
       >
         {repeatMode === 'one' ? (
-          <Repeat1 size={20} color={colors.secondary} />
+          <Repeat1 size={19} color={colors.primary} />
         ) : (
           <Repeat
-            size={20}
-            color={repeatMode === 'all' ? colors.secondary : colors.textMuted}
+            size={19}
+            color={repeatMode === 'all' ? colors.primary : colors.textMuted}
           />
         )}
         {repeatMode !== 'off' && (
-          <View style={[styles.activeDot, { backgroundColor: colors.secondary }]} />
+          <View style={[styles.activeDot, { backgroundColor: colors.primary }]} />
         )}
       </WaterButton>
     </View>
@@ -139,14 +164,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 26,
-    marginVertical: 14,
+    paddingHorizontal: 22,
+    marginVertical: 12,
     width: '100%',
   },
   auxButton: {
     width: 44,
     height: 44,
-    borderRadius: 22,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -160,17 +185,17 @@ const styles = StyleSheet.create({
     borderRadius: 2,
   },
   mainControl: {
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    width: 56,
+    height: 52,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
   playPauseButton: {
-    width: 74,
-    height: 74,
-    borderRadius: 37,
+    width: 76,
+    height: 76,
+    borderRadius: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,

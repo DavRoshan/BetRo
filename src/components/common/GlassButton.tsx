@@ -13,7 +13,7 @@ interface GlassButtonProps {
 }
 
 /**
- * Liquid Glass interactive button with water-drop ripple and spring squish.
+ * 3D Liquid Glass interactive button with specular top-left rim and water-drop ripple.
  */
 export const GlassButton: React.FC<GlassButtonProps> = ({
   children,
@@ -31,12 +31,17 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
+      glossy
+      haptic
       rippleColor={isAccent ? 'rgba(255, 255, 255, 0.45)' : undefined}
       style={[
         styles.base,
         {
           backgroundColor: isAccent ? colors.primary : colors.glassBackground,
-          borderColor: isAccent ? colors.primary : colors.glassBorder,
+          borderTopColor: isAccent ? colors.glassSpecular : colors.glassBorderTop,
+          borderLeftColor: isAccent ? colors.glassSpecular : colors.glassBorderTop,
+          borderRightColor: isAccent ? colors.primaryDark : colors.glassBorderBottom,
+          borderBottomColor: isAccent ? colors.primaryDark : colors.glassBorderBottom,
           shadowColor: isAccent ? colors.primary : colors.shadowColor,
         },
         disabled && styles.disabled,
@@ -53,14 +58,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 24,
+    borderRadius: 26,
     borderWidth: 1,
-    paddingHorizontal: 18,
-    paddingVertical: 11,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
     shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.2,
+    shadowOpacity: 0.22,
     shadowRadius: 12,
-    elevation: 5,
+    elevation: 6,
   },
   disabled: {
     opacity: 0.45,
