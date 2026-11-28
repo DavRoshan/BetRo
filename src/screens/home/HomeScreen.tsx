@@ -13,8 +13,9 @@ import { colors } from '../../theme/colors';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
-import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
+import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import { addPlaylist } from '../../store/slices/playlistSlice';
 import databaseService from '../../database/databaseService';
 import Header from '../../components/common/Header';
 import SectionHeader from '../../components/common/SectionHeader';
@@ -50,7 +51,8 @@ export const HomeScreen = ({ navigation }: any) => {
     if (songs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * songs.length);
     const firstSong = songs[randomIndex];
-    await audioService.toggleShuffle();
+    await audioService.setShuffleEnabled(true);
+    dispatch(setShuffle(true));
     await handlePlaySong(firstSong, songs);
   };
 
@@ -67,6 +69,7 @@ export const HomeScreen = ({ navigation }: any) => {
 
   const handleCreatePlaylist = async (name: string) => {
     const pl = await databaseService.createPlaylist(name);
+    dispatch(addPlaylist(pl));
     if (selectedSong) {
       await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
     }

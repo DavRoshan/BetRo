@@ -29,6 +29,7 @@ import {
   toggleSongFavoriteInState,
 } from '../../store/slices/librarySlice';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
+import { addPlaylist } from '../../store/slices/playlistSlice';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import AlbumCard from '../../components/cards/AlbumCard';
@@ -325,6 +326,7 @@ export const LibraryScreen = ({ navigation }: any) => {
         onClose={() => setCreatePlaylistModalVisible(false)}
         onCreate={async name => {
           const pl = await databaseService.createPlaylist(name);
+          dispatch(addPlaylist(pl));
           if (selectedSong) {
             await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
           }

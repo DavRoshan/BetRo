@@ -1,8 +1,8 @@
 buildscript {
     ext {
-        buildToolsVersion = "34.0.0"
+        buildToolsVersion = "35.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 34
+        compileSdkVersion = 35
         targetSdkVersion = 34
         ndkVersion = "26.1.10909125"
         kotlinVersion = "1.9.24"
@@ -24,6 +24,23 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        maven { url 'https://www.jitpack.io' }
+    }
+}
+
+// Provide fallback Android namespace for older RN libraries (e.g. react-native-fs) under AGP 8+
+subprojects { subproject ->
+    subproject.plugins.withId("com.android.library") {
+        def androidExt = subproject.extensions.findByName("android")
+        if (androidExt != null && androidExt.namespace == null) {
+            def manifestFile = subproject.file("src/main/AndroidManifest.xml")
+            if (manifestFile.exists()) {
+                def matcher = (manifestFile.text =~ /package\s*=\s*"([^"]+)"/)
+                if (matcher.find()) {
+                    androidExt.namespace = matcher.group(1)
+                }
+            }
+        }
     }
 }
 

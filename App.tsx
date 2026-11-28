@@ -3,18 +3,23 @@ import { StatusBar } from 'react-native';
 import TrackPlayer, { State } from 'react-native-track-player';
 import AppProviders from './src/app/providers/AppProviders';
 import RootNavigator from './src/app/navigation/RootNavigator';
-import { useAppDispatch } from './src/store';
-import { setProgress, setIsPlaying } from './src/store/slices/playerSlice';
+import { useAppDispatch, useAppSelector } from './src/store';
+import { setProgress, setIsPlaying, setCurrentSong } from './src/store/slices/playerSlice';
+import audioService from './src/features/audio/audioService';
 
 const PlaybackSync = () => {
   const dispatch = useAppDispatch();
+  const currentSongId = useAppSelector(state => state.player.currentSong?.id);
 
   useEffect(() => {
-    // Poll progress safely
+    // Poll progress and active track safely
     const interval = setInterval(async () => {
       try {
-        const progress = await TrackPlayer.getProgress();
-        const state = await TrackPlayer.getPlaybackState();
+        const [progress, state, activeIndex] = await Promise.all([
+          TrackPlayer.getProgress(),
+          TrackPlayer.getPlaybackState(),
+          TrackPlayer.getActiveTrackIndex(),
+        ]);
         dispatch(
           setProgress({
             position: progress.position,
@@ -22,11 +27,18 @@ const PlaybackSync = () => {
           })
         );
         dispatch(setIsPlaying(state.state === State.Playing));
+
+        if (typeof activeIndex === 'number') {
+          const activeSong = audioService.syncActiveTrackIndex(activeIndex);
+          if (activeSong && activeSong.id !== currentSongId) {
+            dispatch(setCurrentSong(activeSong));
+          }
+        }
       } catch (_e) {}
     }, 500);
 
     return () => clearInterval(interval);
-  }, [dispatch]);
+  }, [dispatch, currentSongId]);
 
   return <RootNavigator />;
 };

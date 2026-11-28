@@ -26,14 +26,31 @@ class DatabaseService {
   public async saveSongs(songs: Song[]): Promise<void> {
     for (const song of songs) {
       // Check if previously marked as favorite
-      const isFav = this.favouritesSet.has(song.id);
+      const isFav = this.favouritesSet.has(song.id) || Boolean(song.isFavorite);
+      if (isFav) {
+        this.favouritesSet.add(song.id);
+      }
       this.songsMap.set(song.id, {
         ...song,
         isFavorite: isFav,
       });
+    }
 
-      // Aggregate Artists
+    // Rebuild Artist and Album aggregations cleanly to avoid duplicate counts on rescan
+    this.artistsMap.clear();
+    this.albumsMap.clear();
+    const artistAlbumsMap = new Map<string, Set<string>>();
+
+    for (const song of this.songsMap.values()) {
       const artistName = song.artist || 'Unknown Artist';
+      const albumTitle = song.album || 'Unknown Album';
+      const albumKey = `${albumTitle}___${artistName}`;
+
+      if (!artistAlbumsMap.has(artistName)) {
+        artistAlbumsMap.set(artistName, new Set());
+      }
+      artistAlbumsMap.get(artistName)!.add(albumKey);
+
       const existingArtist = this.artistsMap.get(artistName) || {
         id: song.artistId || artistName,
         name: artistName,
@@ -42,11 +59,12 @@ class DatabaseService {
         artworkUri: song.artworkUri,
       };
       existingArtist.songCount += 1;
+      existingArtist.albumCount = artistAlbumsMap.get(artistName)!.size;
+      if (!existingArtist.artworkUri && song.artworkUri) {
+        existingArtist.artworkUri = song.artworkUri;
+      }
       this.artistsMap.set(artistName, existingArtist);
 
-      // Aggregate Albums
-      const albumTitle = song.album || 'Unknown Album';
-      const albumKey = `${albumTitle}___${artistName}`;
       const existingAlbum = this.albumsMap.get(albumKey) || {
         id: song.albumId || albumKey,
         title: albumTitle,

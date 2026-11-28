@@ -145,7 +145,11 @@ class AudioService {
   }
 
   public async toggleShuffle(): Promise<boolean> {
-    this.isShuffled = !this.isShuffled;
+    return this.setShuffleEnabled(!this.isShuffled);
+  }
+
+  public async setShuffleEnabled(enabled: boolean): Promise<boolean> {
+    this.isShuffled = enabled;
     const currentSong = this.currentQueue[this.currentSongIndex];
 
     if (this.isShuffled) {
@@ -158,6 +162,14 @@ class AudioService {
     if (this.currentSongIndex < 0) {this.currentSongIndex = 0;}
 
     return this.isShuffled;
+  }
+
+  public syncActiveTrackIndex(index: number): Song | null {
+    if (index >= 0 && index < this.currentQueue.length) {
+      this.currentSongIndex = index;
+      return this.currentQueue[index];
+    }
+    return null;
   }
 
   public async setRepeatMode(mode: RepeatMode): Promise<void> {
