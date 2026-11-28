@@ -186,10 +186,10 @@ export const PlayerScreen = ({ navigation }: any) => {
             onPress={() => setOutputSheetVisible(true)}
             style={[
               styles.iconCircle,
+              styles.outputBtnSpacing,
               {
                 backgroundColor: colors.glassBackground,
                 borderColor: colors.glassBorder,
-                marginRight: 8,
               },
             ]}
           >
@@ -235,6 +235,7 @@ export const PlayerScreen = ({ navigation }: any) => {
             <Image
               source={{ uri: currentSong.artworkUri }}
               style={styles.artworkImage}
+              resizeMode="contain"
             />
           ) : (
             <View
@@ -485,6 +486,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+  },
+  outputBtnSpacing: {
+    marginRight: 8,
   },
   artworkSection: {
     alignItems: 'center',

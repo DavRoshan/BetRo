@@ -8,7 +8,7 @@ import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import databaseService from '../../database/databaseService';
 import { addPlaylist } from '../../store/slices/playlistSlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import PlaylistCard from '../../components/cards/PlaylistCard';
@@ -19,6 +19,7 @@ export const PlaylistsScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
   const playlists = useAppSelector(state => state.playlists.playlists);
+  const currentSong = useAppSelector(state => state.player.currentSong);
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
   const handleCreatePlaylist = async (name: string) => {
@@ -27,7 +28,7 @@ export const PlaylistsScreen = ({ navigation }: any) => {
   };
 
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       <Header
         title="Playlists"
         subtitle={`${playlists.length} custom playlists`}
@@ -82,7 +83,7 @@ export const PlaylistsScreen = ({ navigation }: any) => {
         onClose={() => setCreateModalVisible(false)}
         onCreate={handleCreatePlaylist}
       />
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 

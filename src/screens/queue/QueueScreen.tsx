@@ -19,6 +19,7 @@ import {
 } from '../../store/slices/playerSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
+import GlassCard from '../../components/common/GlassCard';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
@@ -82,6 +83,21 @@ export const QueueScreen = ({ navigation }: any) => {
         keyExtractor={(item, index) => `${item.id}_${index}`}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          currentSong ? (
+            <GlassCard style={styles.nowPlayingBanner}>
+              <Text style={[styles.nowPlayingLabel, { color: colors.primary }]}>
+                NOW PLAYING
+              </Text>
+              <Text style={[styles.nowPlayingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                {currentSong.title}
+              </Text>
+              <Text style={[styles.nowPlayingArtist, { color: colors.textSecondary }]} numberOfLines={1}>
+                {currentSong.artist}
+              </Text>
+            </GlassCard>
+          ) : null
+        }
         renderItem={({ item, index }) => {
           const isCurrent = currentSong?.id === item.id;
           return (
@@ -173,6 +189,26 @@ const styles = StyleSheet.create({
   listContent: {
     paddingBottom: 40,
     paddingTop: 8,
+  },
+  nowPlayingBanner: {
+    marginHorizontal: 16,
+    marginBottom: 12,
+    padding: 14,
+    borderRadius: 22,
+  },
+  nowPlayingLabel: {
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 1.4,
+    marginBottom: 4,
+  },
+  nowPlayingTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  nowPlayingArtist: {
+    fontSize: 13,
+    marginTop: 2,
   },
   queueItemRow: {
     flexDirection: 'row',

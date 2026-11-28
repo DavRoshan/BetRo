@@ -16,6 +16,7 @@ import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
+import GlassCard from '../../components/common/GlassCard';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
@@ -98,7 +99,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
               {artistSongs.length} {artistSongs.length === 1 ? 'song' : 'songs'}
             </Text>
 
-            <View style={styles.buttonRow}>
+            <GlassCard style={styles.buttonRow}>
               <WaterButton
                 onPress={() => artistSongs.length > 0 && handlePlaySong(artistSongs[0])}
                 rippleColor="rgba(255, 255, 255, 0.45)"
@@ -121,7 +122,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
                 <Shuffle size={18} color={colors.textPrimary} />
                 <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
               </WaterButton>
-            </View>
+            </GlassCard>
           </View>
         }
         renderItem={({ item }) => (
@@ -205,7 +206,9 @@ const styles = StyleSheet.create({
   buttonRow: {
     flexDirection: 'row',
     marginTop: 18,
-    gap: 12,
+    padding: 8,
+    borderRadius: 28,
+    gap: 10,
   },
   playButton: {
     flexDirection: 'row',

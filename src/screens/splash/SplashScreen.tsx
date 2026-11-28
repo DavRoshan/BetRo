@@ -7,7 +7,7 @@ import scannerService from '../../features/musicScanner/scannerService';
 import { useAppDispatch } from '../../store';
 import { setLibraryData } from '../../store/slices/librarySlice';
 import { setPlaylists, setFavorites } from '../../store/slices/playlistSlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 
 export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
@@ -63,7 +63,7 @@ export const SplashScreen = ({ navigation }: any) => {
   }, [dispatch, navigation]);
 
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground style={styles.container}>
       <View style={styles.logoContainer}>
         <View
           style={[
@@ -85,7 +85,7 @@ export const SplashScreen = ({ navigation }: any) => {
           YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.
         </Text>
       </View>
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 

@@ -68,11 +68,7 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
             pointerEvents="none"
             style={[
               styles.backdropTint,
-              {
-                backgroundColor: isDark
-                  ? 'rgba(8, 9, 13, 0.72)'
-                  : 'rgba(242, 242, 247, 0.80)',
-              },
+              isDark ? styles.darkTint : styles.lightTint,
             ]}
           />
         </>
@@ -104,6 +100,12 @@ const styles = StyleSheet.create({
   },
   backdropTint: {
     ...StyleSheet.absoluteFillObject,
+  },
+  darkTint: {
+    backgroundColor: 'rgba(8, 9, 13, 0.72)',
+  },
+  lightTint: {
+    backgroundColor: 'rgba(242, 242, 247, 0.80)',
   },
   orbTopRight: {
     position: 'absolute',

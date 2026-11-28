@@ -13,7 +13,7 @@ import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -61,8 +61,10 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
     dispatch(toggleSongFavoriteInState(song.id));
   };
 
+  const firstArtwork = folderSongs.find(s => s.artworkUri)?.artworkUri;
+
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={firstArtwork || currentSong?.artworkUri} style={styles.container}>
       <Header title="" showBack onBack={() => navigation.goBack()} />
 
       <FlatList
@@ -155,7 +157,7 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
         }}
         onCreateNewPlaylist={() => {}}
       />
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 

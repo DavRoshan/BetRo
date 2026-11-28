@@ -119,11 +119,8 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                     style={[
                       styles.optionItem,
                       { borderBottomColor: colors.divider },
-                      isSelected && {
-                        backgroundColor: colors.secondaryGlow,
-                        borderRadius: 14,
-                        paddingHorizontal: 10,
-                      },
+                      isSelected && styles.selectedOptionItem,
+                      isSelected && { backgroundColor: colors.secondaryGlow },
                     ]}
                   >
                     <Text
@@ -210,6 +207,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
+  },
+  selectedOptionItem: {
+    borderRadius: 14,
+    paddingHorizontal: 10,
   },
   optionLabel: {
     fontSize: 15,

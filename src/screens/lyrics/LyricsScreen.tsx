@@ -131,23 +131,27 @@ export const LyricsScreen = ({ navigation }: any) => {
               }}
               style={[
                 styles.lyricRow,
+                isActive && styles.activeLyricRow,
                 isActive && {
                   backgroundColor: colors.glassBackground,
                   borderColor: colors.glassBorder,
-                  borderWidth: 1,
                 },
               ]}
             >
               <Text
                 style={[
                   styles.lyricText,
+                  isActive
+                    ? styles.lyricOpacityActive
+                    : isPast
+                      ? styles.lyricOpacityPast
+                      : styles.lyricOpacityFuture,
                   {
                     color: isActive
                       ? colors.textPrimary
                       : isPast
                         ? colors.textSecondary
                         : colors.textMuted,
-                    opacity: isActive ? 1 : isPast ? 0.65 : 0.45,
                   },
                   isActive && styles.activeLyricText,
                 ]}
@@ -254,6 +258,18 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     borderRadius: 18,
     marginVertical: 4,
+  },
+  activeLyricRow: {
+    borderWidth: 1,
+  },
+  lyricOpacityActive: {
+    opacity: 1,
+  },
+  lyricOpacityPast: {
+    opacity: 0.65,
+  },
+  lyricOpacityFuture: {
+    opacity: 0.45,
   },
   lyricText: {
     fontSize: 22,

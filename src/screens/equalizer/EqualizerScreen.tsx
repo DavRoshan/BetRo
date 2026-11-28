@@ -18,7 +18,7 @@ import {
 import equalizerService, {
   EQUALIZER_PRESETS,
 } from '../../features/equalizer/equalizerService';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 
@@ -30,6 +30,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
   const bands = useAppSelector(state => state.equalizer.bands);
   const bassBoost = useAppSelector(state => state.equalizer.bassBoost);
   const virtualizer = useAppSelector(state => state.equalizer.virtualizer);
+  const currentSong = useAppSelector(state => state.player.currentSong);
 
   const handleToggleEnabled = (val: boolean) => {
     equalizerService.setEnabled(val);
@@ -61,7 +62,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
   };
 
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       <Header
         title="Equalizer"
         subtitle="5-Band Hardware-Optimized DSP"
@@ -107,8 +108,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
                   <Text
                     style={[
                       styles.presetText,
-                      { color: isSelected ? '#FFFFFF' : colors.textSecondary },
-                      isSelected && styles.selectedPresetText,
+                      isSelected ? styles.selectedPresetText : { color: colors.textSecondary },
                     ]}
                   >
                     {preset.name}
@@ -131,7 +131,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
           ]}
         >
           <View style={styles.bandsHeader}>
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary, paddingHorizontal: 0, marginBottom: 0 }]}>
+            <Text style={[styles.bandsHeaderTitle, { color: colors.textPrimary }]}>
               Frequency Response
             </Text>
             <Text style={[styles.dbLabel, { color: colors.textMuted }]}>-10dB to +10dB</Text>
@@ -272,7 +272,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
           </View>
         </View>
       </ScrollView>
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 
@@ -307,6 +307,11 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   selectedPresetText: {
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
+  bandsHeaderTitle: {
+    fontSize: 16,
     fontWeight: '700',
   },
   bandsContainer: {

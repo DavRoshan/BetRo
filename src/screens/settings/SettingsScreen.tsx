@@ -41,7 +41,7 @@ import scannerService from '../../features/musicScanner/scannerService';
 import { FileImporterService } from '../../features/musicScanner/fileImporterService';
 import databaseService from '../../database/databaseService';
 import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
-import GlassBackground from '../../components/common/GlassBackground';
+import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
@@ -105,7 +105,7 @@ export const SettingsScreen = ({ navigation }: any) => {
   };
 
   return (
-    <GlassBackground style={styles.container}>
+    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       <Header title="Settings" subtitle="Appearance, Glass UI & Audio Engine" />
 
       <ScrollView
@@ -130,12 +130,9 @@ export const SettingsScreen = ({ navigation }: any) => {
               onPress={() => dispatch(setThemeMode('system'))}
               style={[
                 styles.themeOption,
-                {
-                  backgroundColor:
-                    themeMode === 'system' ? colors.secondaryGlow : 'transparent',
-                  borderColor:
-                    themeMode === 'system' ? colors.secondary : colors.glassBorder,
-                },
+                themeMode === 'system'
+                  ? { backgroundColor: colors.secondaryGlow, borderColor: colors.secondary }
+                  : [styles.themeOptionIdle, { borderColor: colors.glassBorder }],
               ]}
             >
               <Smartphone
@@ -162,12 +159,9 @@ export const SettingsScreen = ({ navigation }: any) => {
               onPress={() => dispatch(setThemeMode('dark'))}
               style={[
                 styles.themeOption,
-                {
-                  backgroundColor:
-                    themeMode === 'dark' ? colors.primaryGlow : 'transparent',
-                  borderColor:
-                    themeMode === 'dark' ? colors.primary : colors.glassBorder,
-                },
+                themeMode === 'dark'
+                  ? { backgroundColor: colors.primaryGlow, borderColor: colors.primary }
+                  : [styles.themeOptionIdle, { borderColor: colors.glassBorder }],
               ]}
             >
               <Moon
@@ -196,12 +190,9 @@ export const SettingsScreen = ({ navigation }: any) => {
               onPress={() => dispatch(setThemeMode('light'))}
               style={[
                 styles.themeOption,
-                {
-                  backgroundColor:
-                    themeMode === 'light' ? colors.secondaryGlow : 'transparent',
-                  borderColor:
-                    themeMode === 'light' ? colors.secondary : colors.glassBorder,
-                },
+                themeMode === 'light'
+                  ? { backgroundColor: colors.secondaryGlow, borderColor: colors.secondary }
+                  : [styles.themeOptionIdle, { borderColor: colors.glassBorder }],
               ]}
             >
               <Sun
@@ -553,7 +544,7 @@ export const SettingsScreen = ({ navigation }: any) => {
           </Text>
         </View>
       </ScrollView>
-    </GlassBackground>
+    </ArtworkBackground>
   );
 };
 
@@ -590,6 +581,9 @@ const styles = StyleSheet.create({
     padding: 12,
     borderRadius: 16,
     borderWidth: 1,
+  },
+  themeOptionIdle: {
+    backgroundColor: 'transparent',
   },
   themeLabelBox: {
     marginLeft: 10,

@@ -91,7 +91,11 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
               ]}
             >
               {firstArtwork ? (
-                <Image source={{ uri: firstArtwork }} style={styles.artwork} />
+                <Image
+                  source={{ uri: firstArtwork }}
+                  style={styles.artwork}
+                  resizeMode="contain"
+                />
               ) : (
                 <View style={styles.placeholderArtwork}>
                   <Disc3 size={60} color={colors.primaryLight} />
