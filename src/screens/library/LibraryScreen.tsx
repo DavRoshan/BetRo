@@ -213,40 +213,50 @@ export const LibraryScreen = ({ navigation }: any) => {
         }
       />
 
-      {/* Apple Music Liquid Glass Segmented Bar */}
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.tabScroll}
-        contentContainerStyle={styles.tabContainer}
+      {/* Apple Music Liquid Glass Capsule Segmented Bar */}
+      <View
+        style={[
+          styles.tabCapsuleOuter,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
       >
-        {TABS.map(tab => {
-          const isActive = activeTab === tab.key;
-          return (
-            <WaterButton
-              key={tab.key}
-              onPress={() => setActiveTab(tab.key)}
-              style={[
-                styles.tabButton,
-                {
-                  backgroundColor: isActive ? colors.primary : colors.glassBackground,
-                  borderColor: isActive ? colors.primary : colors.glassBorder,
-                },
-              ]}
-            >
-              <Text
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.tabContainer}
+        >
+          {TABS.map(tab => {
+            const isActive = activeTab === tab.key;
+            return (
+              <WaterButton
+                key={tab.key}
+                onPress={() => setActiveTab(tab.key)}
+                glossy={isActive}
+                haptic
                 style={[
-                  styles.tabText,
-                  isActive ? styles.activeTabLabelColor : { color: colors.textSecondary },
-                  isActive && styles.activeTabText,
+                  styles.tabButton,
+                  isActive
+                    ? { backgroundColor: colors.primary }
+                    : styles.tabButtonIdle,
                 ]}
               >
-                {tab.label}
-              </Text>
-            </WaterButton>
-          );
-        })}
-      </ScrollView>
+                <Text
+                  style={[
+                    styles.tabText,
+                    isActive ? styles.activeTabLabelColor : { color: colors.textSecondary },
+                    isActive && styles.activeTabText,
+                  ]}
+                >
+                  {tab.label}
+                </Text>
+              </WaterButton>
+            );
+          })}
+        </ScrollView>
+      </View>
 
       {/* Sort Bar for Songs */}
       {activeTab === 'songs' && songs.length > 0 && (
@@ -557,20 +567,24 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: 1,
   },
-  tabScroll: {
-    maxHeight: 46,
-    marginVertical: 6,
+  tabCapsuleOuter: {
+    marginHorizontal: 16,
+    marginVertical: 8,
+    borderRadius: 24,
+    borderWidth: 1,
+    padding: 4,
   },
   tabContainer: {
-    paddingHorizontal: 16,
-    gap: 8,
+    gap: 4,
     alignItems: 'center',
   },
   tabButton: {
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
-    borderWidth: 1,
+  },
+  tabButtonIdle: {
+    backgroundColor: 'transparent',
   },
   tabText: {
     fontSize: 13,

@@ -24,6 +24,10 @@ interface PlayerControlsProps {
   onCycleRepeat: () => void;
 }
 
+/**
+ * Apple Music playback controls: bare large Previous/Next icons flanking
+ * a 72px Liquid Glass Play/Pause circle, with 44x44 circular Shuffle/Repeat buttons.
+ */
 export const PlayerControls: React.FC<PlayerControlsProps> = ({
   isPlaying,
   isShuffle,
@@ -38,7 +42,7 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
 
   return (
     <View style={styles.container}>
-      {/* Shuffle Glass Capsule */}
+      {/* Shuffle Circular Glass Button (44x44) */}
       <WaterButton
         onPress={onToggleShuffle}
         glossy
@@ -63,32 +67,22 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
         )}
       </WaterButton>
 
-      {/* Previous 3D Liquid Glass Squircle */}
+      {/* Previous: Large Bare Icon (48x48 touch target) */}
       <WaterButton
         onPress={onPrevious}
-        glossy
         haptic
-        style={[
-          styles.mainControl,
-          {
-            backgroundColor: colors.glassBackground,
-            borderTopColor: colors.glassBorderTop,
-            borderLeftColor: colors.glassBorderTop,
-            borderRightColor: colors.glassBorderBottom,
-            borderBottomColor: colors.glassBorderBottom,
-          },
-        ]}
+        style={styles.bareControl}
       >
-        <SkipBack size={25} color={colors.textPrimary} />
+        <SkipBack size={32} color={colors.textPrimary} fill={colors.textPrimary} />
       </WaterButton>
 
-      {/* Main Play / Pause 3D Liquid Glass Orb */}
+      {/* Center Play / Pause: 72px Liquid Glass Circle */}
       <WaterButton
         onPress={onPlayPause}
         glossy
         haptic
         rippleColor="rgba(255, 255, 255, 0.52)"
-        scaleTo={0.89}
+        scaleTo={0.92}
         style={[
           styles.playPauseButton,
           {
@@ -108,26 +102,16 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
         )}
       </WaterButton>
 
-      {/* Next 3D Liquid Glass Squircle */}
+      {/* Next: Large Bare Icon (48x48 touch target) */}
       <WaterButton
         onPress={onNext}
-        glossy
         haptic
-        style={[
-          styles.mainControl,
-          {
-            backgroundColor: colors.glassBackground,
-            borderTopColor: colors.glassBorderTop,
-            borderLeftColor: colors.glassBorderTop,
-            borderRightColor: colors.glassBorderBottom,
-            borderBottomColor: colors.glassBorderBottom,
-          },
-        ]}
+        style={styles.bareControl}
       >
-        <SkipForward size={25} color={colors.textPrimary} />
+        <SkipForward size={32} color={colors.textPrimary} fill={colors.textPrimary} />
       </WaterButton>
 
-      {/* Repeat Glass Capsule */}
+      {/* Repeat Circular Glass Button (44x44) */}
       <WaterButton
         onPress={onCycleRepeat}
         glossy
@@ -171,7 +155,7 @@ const styles = StyleSheet.create({
   auxButton: {
     width: 44,
     height: 44,
-    borderRadius: 18,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -184,18 +168,17 @@ const styles = StyleSheet.create({
     height: 4,
     borderRadius: 2,
   },
-  mainControl: {
-    width: 56,
+  bareControl: {
+    width: 52,
     height: 52,
-    borderRadius: 22,
+    borderRadius: 26,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
   },
   playPauseButton: {
-    width: 76,
-    height: 76,
-    borderRadius: 38,
+    width: 72,
+    height: 72,
+    borderRadius: 36,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,

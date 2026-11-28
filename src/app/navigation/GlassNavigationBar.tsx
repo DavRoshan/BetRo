@@ -15,8 +15,9 @@ const TAB_META: Record<string, { label: string; Icon: any }> = {
 };
 
 /**
- * Floating iOS 26 Liquid Glass dock navigation bar with an animated sliding
- * glass pill indicator and hide-on-scroll-down / show-on-scroll-up behavior.
+ * iOS 26 style floating Liquid Glass capsule dock (66px height, 18px side margin,
+ * 420px max-width centered on tablets) with a liquid-stretching sliding pill,
+ * icon bounce, and hide-on-scroll behavior.
  */
 export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   state,
@@ -25,9 +26,11 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   const { colors, isDark, reduceMotion } = useTheme();
   const scrollNav = useScrollNav();
   const insets = useSafeAreaInsets();
-  const bottomMargin = Math.max(10, insets.bottom + 4);
+  const bottomMargin = insets.bottom + 12;
   const [barWidth, setBarWidth] = useState(0);
   const indicatorX = useRef(new Animated.Value(0)).current;
+  const indicatorStretch = useRef(new Animated.Value(1)).current;
+  const iconBounce = useRef(state.routes.map(() => new Animated.Value(1))).current;
 
   const tabCount = state.routes.length || 4;
   const innerWidth = Math.max(0, barWidth - 12);
@@ -38,117 +41,160 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
     const targetX = state.index * pillWidth;
     if (reduceMotion) {
       indicatorX.setValue(targetX);
-    } else {
+      indicatorStretch.setValue(1);
+      return;
+    }
+
+    Animated.parallel([
       Animated.spring(indicatorX, {
         toValue: targetX,
         useNativeDriver: true,
-        tension: 240,
-        friction: 20,
-      }).start();
-    }
-  }, [state.index, pillWidth, reduceMotion, indicatorX]);
+        tension: 220,
+        friction: 18,
+      }),
+      Animated.sequence([
+        Animated.timing(indicatorStretch, {
+          toValue: 1.14,
+          duration: 130,
+          useNativeDriver: true,
+        }),
+        Animated.spring(indicatorStretch, {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: 240,
+          friction: 14,
+        }),
+      ]),
+    ]).start();
+  }, [state.index, pillWidth, reduceMotion, indicatorX, indicatorStretch]);
 
   return (
-    <Animated.View
-      onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
-      style={[
-        styles.outerBar,
-        {
-          bottom: bottomMargin,
-          backgroundColor: colors.glassStrong,
-          borderTopColor: colors.glassBorderTop,
-          borderLeftColor: colors.glassBorderTop,
-          borderRightColor: colors.glassBorderBottom,
-          borderBottomColor: colors.glassBorderBottom,
-          shadowColor: colors.shadowColor,
-          transform: [
-            {
-              translateY:
-                !reduceMotion && scrollNav ? scrollNav.tabBarTranslateY : 0,
-            },
-          ],
-        },
-      ]}
+    <View
+      pointerEvents="box-none"
+      style={[styles.dockHost, { bottom: bottomMargin }]}
     >
-      {/* Top specular glass sheen */}
-      <View
-        pointerEvents="none"
+      <Animated.View
+        onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={[
-          styles.topSheen,
-          isDark ? styles.topSheenDark : styles.topSheenLight,
+          styles.outerBar,
+          {
+            backgroundColor: colors.glassStrong,
+            borderTopColor: colors.glassBorderTop,
+            borderLeftColor: colors.glassBorderTop,
+            borderRightColor: colors.glassBorderBottom,
+            borderBottomColor: colors.glassBorderBottom,
+            shadowColor: colors.shadowColor,
+            transform: [
+              {
+                translateY:
+                  !reduceMotion && scrollNav ? scrollNav.tabBarTranslateY : 0,
+              },
+            ],
+          },
         ]}
-      />
-
-      {/* Sliding Liquid Glass Pill Indicator */}
-      {pillWidth > 0 && (
-        <Animated.View
+      >
+        <View
           pointerEvents="none"
           style={[
-            styles.slidingPill,
-            {
-              width: pillWidth,
-              backgroundColor: colors.primaryGlow,
-              borderColor: colors.glassBorderTop,
-              transform: [{ translateX: indicatorX }],
-            },
+            styles.topSheen,
+            isDark ? styles.topSheenDark : styles.topSheenLight,
           ]}
         />
-      )}
 
-      {state.routes.map((route, index) => {
-        const isFocused = state.index === index;
-        const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
-        const Icon = meta.Icon;
+        {pillWidth > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.slidingPill,
+              {
+                width: pillWidth,
+                backgroundColor: colors.primaryGlow,
+                borderColor: colors.glassBorderTop,
+                transform: [
+                  { translateX: indicatorX },
+                  { scaleX: indicatorStretch },
+                ],
+              },
+            ]}
+          />
+        )}
 
-        const onPress = () => {
-          scrollNav?.showTabBar();
-          const event = navigation.emit({
-            type: 'tabPress',
-            target: route.key,
-            canPreventDefault: true,
-          });
-          if (!isFocused && !event.defaultPrevented) {
-            navigation.navigate(route.name);
-          }
-        };
+        {state.routes.map((route, index) => {
+          const isFocused = state.index === index;
+          const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
+          const Icon = meta.Icon;
 
-        return (
-          <WaterButton
-            key={route.key}
-            onPress={onPress}
-            scaleTo={0.93}
-            haptic
-            style={styles.tabItem}
-          >
-            <Icon
-              size={20}
-              color={isFocused ? colors.activeTabIcon : colors.inactiveTabIcon}
-              strokeWidth={isFocused ? 2.4 : 1.8}
-            />
-            <Text
-              style={[
-                styles.tabLabel,
-                isFocused ? styles.tabLabelFocused : styles.tabLabelDefault,
-                {
-                  color: isFocused ? colors.activeTabIcon : colors.inactiveTabIcon,
-                },
-              ]}
-              numberOfLines={1}
+          const onPress = () => {
+            scrollNav?.showTabBar();
+            if (!reduceMotion && iconBounce[index]) {
+              iconBounce[index].setValue(0.84);
+              Animated.spring(iconBounce[index], {
+                toValue: 1,
+                useNativeDriver: true,
+                tension: 280,
+                friction: 12,
+              }).start();
+            }
+            const event = navigation.emit({
+              type: 'tabPress',
+              target: route.key,
+              canPreventDefault: true,
+            });
+            if (!isFocused && !event.defaultPrevented) {
+              navigation.navigate(route.name);
+            }
+          };
+
+          return (
+            <WaterButton
+              key={route.key}
+              onPress={onPress}
+              scaleTo={0.95}
+              haptic
+              style={styles.tabItem}
             >
-              {meta.label}
-            </Text>
-          </WaterButton>
-        );
-      })}
-    </Animated.View>
+              <Animated.View
+                style={{
+                  transform: [{ scale: iconBounce[index] || 1 }],
+                }}
+              >
+                <Icon
+                  size={20}
+                  color={isFocused ? colors.activeTabIcon : colors.inactiveTabIcon}
+                  strokeWidth={isFocused ? 2.5 : 1.8}
+                />
+              </Animated.View>
+              <Text
+                style={[
+                  styles.tabLabel,
+                  isFocused ? styles.tabLabelFocused : styles.tabLabelDefault,
+                  {
+                    color: isFocused ? colors.activeTabIcon : colors.inactiveTabIcon,
+                  },
+                ]}
+                numberOfLines={1}
+              >
+                {meta.label}
+              </Text>
+            </WaterButton>
+          );
+        })}
+      </Animated.View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  outerBar: {
+  dockHost: {
     position: 'absolute',
-    left: 14,
-    right: 14,
+    left: 18,
+    right: 18,
+    alignItems: 'center',
+  },
+  outerBar: {
+    width: '100%',
+    maxWidth: 420,
+    height: 66,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: 34,
@@ -183,9 +229,9 @@ const styles = StyleSheet.create({
   },
   tabItem: {
     flex: 1,
+    height: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 8,
     borderRadius: 28,
   },
   tabLabel: {

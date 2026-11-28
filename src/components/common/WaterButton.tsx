@@ -36,7 +36,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
   style,
   rippleColor,
   hitSlop,
-  scaleTo = glassTokens.pressScale,
+  scaleTo = 0.95,
   haptic = false,
   glossy = false,
 }) => {
@@ -118,6 +118,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
         style={[
           styles.wrapper,
           style,
+          disabled && styles.disabledState,
           {
             opacity: opacityAnim,
             transform: [{ scale: scaleAnim }],
@@ -154,6 +155,9 @@ const styles = StyleSheet.create({
   wrapper: {
     overflow: 'hidden',
     position: 'relative',
+  },
+  disabledState: {
+    opacity: 0.4,
   },
   glossOverlay: {
     position: 'absolute',
