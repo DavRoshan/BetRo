@@ -101,32 +101,44 @@ export const SearchScreen = ({ navigation }: any) => {
   const browseCategories = [
     {
       label: 'Favorites',
-      icon: <Heart size={20} color={colors.primary} />,
+      tint: 'rgba(250, 45, 85, 0.22)',
+      border: 'rgba(250, 45, 85, 0.45)',
+      icon: <Heart size={20} color="#FA2D55" fill="#FA2D55" />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Albums',
-      icon: <Disc3 size={20} color={colors.secondary} />,
+      tint: 'rgba(139, 92, 246, 0.22)',
+      border: 'rgba(139, 92, 246, 0.45)',
+      icon: <Disc3 size={20} color="#A78BFA" />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Artists',
-      icon: <Mic2 size={20} color={colors.primaryLight} />,
+      tint: 'rgba(14, 165, 233, 0.22)',
+      border: 'rgba(14, 165, 233, 0.45)',
+      icon: <Mic2 size={20} color="#38BDF8" />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Playlists',
-      icon: <ListMusic size={20} color={colors.primary} />,
+      tint: 'rgba(236, 72, 153, 0.22)',
+      border: 'rgba(236, 72, 153, 0.45)',
+      icon: <ListMusic size={20} color="#F472B6" />,
       onPress: () => navigation.navigate('Playlists'),
     },
     {
       label: 'Folders',
-      icon: <Folder size={20} color={colors.secondary} />,
+      tint: 'rgba(16, 185, 129, 0.22)',
+      border: 'rgba(16, 185, 129, 0.45)',
+      icon: <Folder size={20} color="#34D399" />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Recently Added',
-      icon: <Clock size={20} color={colors.primaryLight} />,
+      tint: 'rgba(245, 158, 11, 0.22)',
+      border: 'rgba(245, 158, 11, 0.45)',
+      icon: <Clock size={20} color="#FBBF24" />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
   ];
@@ -200,7 +212,7 @@ export const SearchScreen = ({ navigation }: any) => {
                   onPress={cat.onPress}
                   style={[
                     styles.catCard,
-                    { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
+                    { backgroundColor: cat.tint, borderColor: cat.border },
                   ]}
                 >
                   {cat.icon}

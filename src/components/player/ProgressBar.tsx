@@ -1,5 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  PanResponder,
+  View,
+  Text,
+  StyleSheet,
+} from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme/useTheme';
 
@@ -10,7 +16,7 @@ interface ProgressBarProps {
   onSeek: (position: number) => void;
 }
 
-const TRACK_HEIGHT = 28;
+const TRACK_HEIGHT = 30;
 const MID_Y = TRACK_HEIGHT / 2;
 
 const buildLiquidWaveLine = (
@@ -24,16 +30,17 @@ const buildLiquidWaveLine = (
   const step = 4;
   let d = `M 0 ${MID_Y}`;
   for (let x = 0; x <= activeWidth; x += step) {
-    const y = MID_Y + Math.sin((x / 18) - phase) * amplitude;
+    const y = MID_Y + Math.sin(x / 18 - phase) * amplitude;
     d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
   }
-  const endY = MID_Y + Math.sin((activeWidth / 18) - phase) * amplitude;
+  const endY = MID_Y + Math.sin(activeWidth / 18 - phase) * amplitude;
   d += ` L ${activeWidth.toFixed(1)} ${endY.toFixed(1)}`;
   return d;
 };
 
 /**
- * Apple Music Liquid-Glass Progress Bar with a flowing water-wave running line.
+ * Apple Music Liquid-Glass Progress Bar with a flowing water-wave running line
+ * and a scrubber thumb that grows on drag.
  */
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   position,
@@ -41,13 +48,22 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   isPlaying = false,
   onSeek,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceMotion } = useTheme();
   const [barWidth, setBarWidth] = useState(0);
+  const [dragRatio, setDragRatio] = useState<number | null>(null);
   const [phase, setPhase] = useState(0);
+  const thumbScale = useRef(new Animated.Value(1)).current;
   const rafRef = useRef<number | null>(null);
   const lastTimeRef = useRef<number>(Date.now());
+  const barWidthRef = useRef(0);
+  const durationRef = useRef(duration);
+  durationRef.current = duration;
 
   useEffect(() => {
+    if (reduceMotion) {
+      setPhase(0);
+      return;
+    }
     let active = true;
 
     const tick = () => {
@@ -69,7 +85,60 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         cancelAnimationFrame(rafRef.current);
       }
     };
-  }, [isPlaying]);
+  }, [isPlaying, reduceMotion]);
+
+  const setThumbActive = (active: boolean) => {
+    Animated.spring(thumbScale, {
+      toValue: active ? 1.45 : 1,
+      useNativeDriver: true,
+      tension: 240,
+      friction: 14,
+    }).start();
+  };
+
+  const panResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: evt => {
+          setThumbActive(true);
+          if (barWidthRef.current > 0) {
+            const ratio = Math.max(
+              0,
+              Math.min(1, evt.nativeEvent.locationX / barWidthRef.current)
+            );
+            setDragRatio(ratio);
+          }
+        },
+        onPanResponderMove: evt => {
+          if (barWidthRef.current > 0) {
+            const ratio = Math.max(
+              0,
+              Math.min(1, evt.nativeEvent.locationX / barWidthRef.current)
+            );
+            setDragRatio(ratio);
+          }
+        },
+        onPanResponderRelease: evt => {
+          setThumbActive(false);
+          if (barWidthRef.current > 0 && durationRef.current > 0) {
+            const ratio = Math.max(
+              0,
+              Math.min(1, evt.nativeEvent.locationX / barWidthRef.current)
+            );
+            onSeek(ratio * durationRef.current);
+          }
+          setDragRatio(null);
+        },
+        onPanResponderTerminate: () => {
+          setThumbActive(false);
+          setDragRatio(null);
+        },
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [onSeek]
+  );
 
   const formatTime = (secs: number) => {
     const s = Math.max(0, Math.floor(secs));
@@ -78,27 +147,26 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
   };
 
-  const progressRatio = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
-  const progressPercent = progressRatio * 100;
-  const activeWidth = barWidth * progressRatio;
-  const waveAmp = isPlaying ? 4.2 : 1.2;
+  const liveRatio =
+    duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
+  const effectiveRatio = dragRatio !== null ? dragRatio : liveRatio;
+  const displayPosition =
+    dragRatio !== null ? dragRatio * duration : position;
+  const progressPercent = effectiveRatio * 100;
+  const activeWidth = barWidth * effectiveRatio;
+  const waveAmp = reduceMotion ? 0 : isPlaying ? 4.2 : 1.2;
   const wavePath = buildLiquidWaveLine(activeWidth, phase, waveAmp);
-  const thumbOffsetY = Math.sin((activeWidth / 18) - phase) * waveAmp;
-
-  const handleBarPress = (event: any) => {
-    if (barWidth > 0 && duration > 0) {
-      const { locationX } = event.nativeEvent;
-      const ratio = Math.max(0, Math.min(1, locationX / barWidth));
-      onSeek(ratio * duration);
-    }
-  };
+  const thumbOffsetY = Math.sin(activeWidth / 18 - phase) * waveAmp;
 
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        activeOpacity={1}
-        onPress={handleBarPress}
-        onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
+      <View
+        {...panResponder.panHandlers}
+        onLayout={e => {
+          const w = e.nativeEvent.layout.width;
+          barWidthRef.current = w;
+          setBarWidth(w);
+        }}
         style={styles.touchArea}
       >
         <View style={styles.trackWrap}>
@@ -131,23 +199,28 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
             </Svg>
           )}
 
-          {/* Water-Droplet Scrubber Thumb */}
-          <View
+          {/* Water-Droplet Scrubber Thumb (grows on drag) */}
+          <Animated.View
+            pointerEvents="none"
             style={[
               styles.scrubberThumb,
               {
                 left: `${progressPercent}%`,
-                transform: [{ translateY: thumbOffsetY }],
-                shadowColor: colors.secondary,
-                borderColor: colors.secondary,
+                transform: [{ translateY: thumbOffsetY }, { scale: thumbScale }],
+                shadowColor: colors.primary,
+                borderColor: colors.primary,
               },
             ]}
           />
         </View>
-      </TouchableOpacity>
+      </View>
       <View style={styles.timeLabels}>
-        <Text style={[styles.timeText, { color: colors.textMuted }]}>{formatTime(position)}</Text>
-        <Text style={[styles.timeText, { color: colors.textMuted }]}>{formatTime(duration)}</Text>
+        <Text style={[styles.timeText, { color: colors.textMuted }]}>
+          {formatTime(displayPosition)}
+        </Text>
+        <Text style={[styles.timeText, { color: colors.textMuted }]}>
+          {formatTime(duration)}
+        </Text>
       </View>
     </View>
   );
@@ -160,7 +233,7 @@ const styles = StyleSheet.create({
     marginVertical: 4,
   },
   touchArea: {
-    paddingVertical: 4,
+    paddingVertical: 8,
   },
   trackWrap: {
     height: TRACK_HEIGHT,

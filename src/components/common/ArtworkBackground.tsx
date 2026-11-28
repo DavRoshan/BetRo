@@ -1,6 +1,7 @@
-import React from 'react';
-import { Image, StyleSheet, View, ViewStyle } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, Image, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens } from '../../theme/tokens';
 
 interface ArtworkBackgroundProps {
   artworkUri?: string;
@@ -10,25 +11,59 @@ interface ArtworkBackgroundProps {
 
 /**
  * Dynamic blurred artwork backdrop for Apple Music-style Liquid Glass depth.
- * Falls back to ambient theme orbs when no artwork URI is available.
+ * Gently breathes with slow ambient motion unless Reduced Motion is enabled.
  */
 export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
   artworkUri,
   children,
   style,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, reduceMotion } = useTheme();
+  const driftAnim = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (reduceMotion || !artworkUri) {return;}
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(driftAnim, {
+          toValue: 1,
+          duration: 7000,
+          useNativeDriver: true,
+        }),
+        Animated.timing(driftAnim, {
+          toValue: 0,
+          duration: 7000,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [artworkUri, reduceMotion, driftAnim]);
+
+  const backdropScale = driftAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1.05, 1.16],
+  });
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }, style]}>
       {artworkUri ? (
         <>
-          <Image
-            source={{ uri: artworkUri }}
-            style={styles.backdropImage}
-            blurRadius={45}
-            resizeMode="cover"
-          />
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              StyleSheet.absoluteFillObject,
+              { transform: [{ scale: reduceMotion ? 1.08 : backdropScale }] },
+            ]}
+          >
+            <Image
+              source={{ uri: artworkUri }}
+              style={styles.backdropImage}
+              blurRadius={glassTokens.blurRadius}
+              resizeMode="cover"
+            />
+          </Animated.View>
           <View
             pointerEvents="none"
             style={[
@@ -36,7 +71,7 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
               {
                 backgroundColor: isDark
                   ? 'rgba(8, 9, 13, 0.72)'
-                  : 'rgba(249, 249, 251, 0.80)',
+                  : 'rgba(242, 242, 247, 0.80)',
               },
             ]}
           />

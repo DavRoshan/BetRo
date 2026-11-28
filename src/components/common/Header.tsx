@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { spacing, typography } from '../../theme/tokens';
 import WaterButton from './WaterButton';
 
 interface HeaderProps {
@@ -34,17 +35,19 @@ export const Header: React.FC<HeaderProps> = ({
                 borderColor: colors.glassBorder,
               },
             ]}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           >
             <ChevronLeft size={22} color={colors.textPrimary} />
           </WaterButton>
         )}
         <View style={styles.titleWrap}>
-          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
-            {title}
-          </Text>
+          {title.length > 0 && (
+            <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+              {title}
+            </Text>
+          )}
           {subtitle && (
-            <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={1}>
               {subtitle}
             </Text>
           )}
@@ -60,8 +63,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
     backgroundColor: 'transparent',
   },
   left: {
@@ -70,26 +73,23 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: spacing.sm + 4,
     borderWidth: 1,
   },
   titleWrap: {
     flex: 1,
   },
   title: {
-    fontSize: 30,
-    fontWeight: '800',
-    letterSpacing: -0.7,
+    ...typography.largeTitle,
   },
   subtitle: {
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 1,
+    ...typography.caption,
+    marginTop: 2,
   },
   right: {
     flexDirection: 'row',

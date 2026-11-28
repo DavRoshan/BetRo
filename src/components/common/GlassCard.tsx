@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, StyleProp, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
+import { radii } from '../../theme/tokens';
 
 interface GlassCardProps {
   children: React.ReactNode;
@@ -9,7 +10,7 @@ interface GlassCardProps {
 }
 
 /**
- * Reusable iOS Liquid Glass frosted card container.
+ * Reusable iOS Liquid Glass frosted card with top-left specular edge highlight.
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
@@ -24,7 +25,10 @@ export const GlassCard: React.FC<GlassCardProps> = ({
         styles.card,
         {
           backgroundColor: strong ? colors.glassStrong : colors.glassBackground,
-          borderColor: colors.glassBorder,
+          borderTopColor: colors.glassBorderTop,
+          borderLeftColor: colors.glassBorderTop,
+          borderRightColor: colors.glassBorderBottom,
+          borderBottomColor: colors.glassBorderBottom,
           shadowColor: colors.shadowColor,
         },
         style,
@@ -37,7 +41,7 @@ export const GlassCard: React.FC<GlassCardProps> = ({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 24,
+    borderRadius: radii.card,
     borderWidth: 1,
     overflow: 'hidden',
     shadowOffset: { width: 0, height: 8 },

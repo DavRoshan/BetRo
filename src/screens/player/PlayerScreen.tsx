@@ -1,6 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  PanResponder,
   View,
   Text,
   StyleSheet,
@@ -72,6 +73,20 @@ export const PlayerScreen = ({ navigation }: any) => {
     audioService.getVolume().then(v => setVolume(v));
   }, []);
 
+  const dismissResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gesture) =>
+          gesture.dy > 14 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        onPanResponderRelease: (_evt, gesture) => {
+          if (gesture.dy > 70) {
+            navigation.goBack();
+          }
+        },
+      }),
+    [navigation]
+  );
+
   if (!currentSong) {
     return (
       <ArtworkBackground style={styles.emptyContainer}>
@@ -138,13 +153,14 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong.artworkUri} style={styles.container}>
-      {/* Apple Music Drag Handle Pill */}
-      <View style={styles.dragHandleWrap}>
-        <View style={[styles.dragHandle, { backgroundColor: colors.glassSpecular }]} />
-      </View>
+      {/* Apple Music Swipe-Down Drag Handle & Top Bar */}
+      <View {...dismissResponder.panHandlers}>
+        <View style={styles.dragHandleWrap}>
+          <View style={[styles.dragHandle, { backgroundColor: colors.glassSpecular }]} />
+        </View>
 
-      {/* Top Glass Bar */}
-      <View style={styles.topBar}>
+        {/* Top Glass Bar */}
+        <View style={styles.topBar}>
         <WaterButton
           onPress={() => navigation.goBack()}
           style={[
@@ -199,6 +215,7 @@ export const PlayerScreen = ({ navigation }: any) => {
             />
           </WaterButton>
         </View>
+      </View>
       </View>
 
       {/* Large Apple Music Liquid-Glass Artwork Card */}

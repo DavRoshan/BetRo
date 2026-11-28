@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { Music, MoreVertical, Heart, Volume2 } from 'lucide-react-native';
 import { Song } from '../../types';
 import { useTheme } from '../../theme/useTheme';
+import { radii, spacing } from '../../theme/tokens';
 import WaterButton from '../common/WaterButton';
 
 interface SongItemCardProps {
@@ -42,7 +43,7 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         },
       ]}
     >
-      {/* Artwork */}
+      {/* 8px Rounded Thumbnail */}
       <View
         style={[
           styles.artworkContainer,
@@ -61,7 +62,7 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         )}
         {isActive && (
           <View style={styles.playingOverlay}>
-            <Volume2 size={16} color={colors.secondary} />
+            <Volume2 size={16} color={colors.primary} />
           </View>
         )}
       </View>
@@ -71,7 +72,7 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         <Text
           style={[
             styles.title,
-            { color: isActive ? colors.secondary : colors.textPrimary },
+            { color: isActive ? colors.primary : colors.textPrimary },
             isActive && styles.activeTitle,
           ]}
           numberOfLines={1}
@@ -83,12 +84,12 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         </Text>
       </View>
 
-      {/* Favorite Button */}
+      {/* Favorite Button (44px touch target) */}
       {onFavoritePress && (
         <WaterButton
           onPress={onFavoritePress}
+          haptic
           style={styles.actionIcon}
-          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
         >
           <Heart
             size={18}
@@ -98,12 +99,11 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         </WaterButton>
       )}
 
-      {/* More Options */}
+      {/* More Options (44px touch target) */}
       {onOptionsPress && (
         <WaterButton
           onPress={onOptionsPress}
           style={styles.actionIcon}
-          hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
         >
           <MoreVertical size={18} color={colors.textMuted} />
         </WaterButton>
@@ -116,17 +116,17 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 18,
-    marginHorizontal: 14,
-    marginVertical: 4,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: radii.md + 2,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.xs,
     borderWidth: 1,
   },
   artworkContainer: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: radii.thumb,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   artwork: {
     width: '100%',
     height: '100%',
-    borderRadius: 12,
+    borderRadius: radii.thumb,
   },
   placeholderArtwork: {
     width: '100%',
@@ -150,8 +150,8 @@ const styles = StyleSheet.create({
   },
   infoContainer: {
     flex: 1,
-    marginLeft: 12,
-    marginRight: 8,
+    marginLeft: spacing.sm + 4,
+    marginRight: spacing.xs,
   },
   title: {
     fontSize: 15,
@@ -165,9 +165,11 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   actionIcon: {
-    padding: 7,
-    marginLeft: 2,
-    borderRadius: 16,
+    width: 44,
+    height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: 22,
   },
 });
 

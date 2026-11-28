@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -51,6 +51,15 @@ export const LyricsScreen = ({ navigation }: any) => {
     const ratio = Math.min(0.99, Math.max(0, position / duration));
     return Math.floor(ratio * lyricLines.length);
   }, [position, duration, lyricLines.length]);
+
+  const scrollRef = useRef<ScrollView>(null);
+
+  useEffect(() => {
+    scrollRef.current?.scrollTo({
+      y: Math.max(0, activeLineIndex * 54 - 90),
+      animated: true,
+    });
+  }, [activeLineIndex]);
 
   const handleTogglePlay = async () => {
     if (isPlaying) {
@@ -106,6 +115,7 @@ export const LyricsScreen = ({ navigation }: any) => {
 
       {/* Readable Highlighted Lyrics Scroll */}
       <ScrollView
+        ref={scrollRef}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.lyricsContent}
       >
