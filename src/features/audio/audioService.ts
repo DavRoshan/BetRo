@@ -27,7 +27,7 @@ class AudioService {
       });
 
       await TrackPlayer.updateOptions({
-        color: 0x38BDF8,
+        color: 0xFA243C,
         progressUpdateEventInterval: 1,
         android: {
           appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,

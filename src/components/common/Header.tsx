@@ -82,14 +82,14 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    fontSize: 22,
+    fontSize: 30,
     fontWeight: '800',
-    letterSpacing: -0.4,
+    letterSpacing: -0.7,
   },
   subtitle: {
-    fontSize: 12,
-    fontWeight: '500',
-    marginTop: 2,
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 1,
   },
   right: {
     flexDirection: 'row',

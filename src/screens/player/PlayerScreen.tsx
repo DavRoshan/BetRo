@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
+  Animated,
   View,
   Text,
   StyleSheet,
@@ -46,6 +47,16 @@ export const PlayerScreen = ({ navigation }: any) => {
   const sleepTimer = useAppSelector(state => state.player.sleepTimer);
 
   const [sleepTimerVisible, setSleepTimerVisible] = useState(false);
+  const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.92)).current;
+
+  useEffect(() => {
+    Animated.spring(artworkScale, {
+      toValue: isPlaying ? 1 : 0.92,
+      useNativeDriver: true,
+      tension: 120,
+      friction: 14,
+    }).start();
+  }, [isPlaying, artworkScale]);
 
   if (!currentSong) {
     return (
@@ -155,15 +166,16 @@ export const PlayerScreen = ({ navigation }: any) => {
         </View>
       </View>
 
-      {/* Large iPhone Glass Artwork Card */}
+      {/* Large Apple Music Liquid-Glass Artwork Card */}
       <View style={styles.artworkSection}>
-        <View
+        <Animated.View
           style={[
             styles.artworkFrame,
             {
               backgroundColor: colors.glassBackground,
               borderColor: colors.glassBorder,
               shadowColor: colors.primary,
+              transform: [{ scale: artworkScale }],
             },
           ]}
         >
@@ -182,7 +194,7 @@ export const PlayerScreen = ({ navigation }: any) => {
               <Music size={72} color={colors.primaryLight} />
             </View>
           )}
-        </View>
+        </Animated.View>
       </View>
 
       {/* Song Details & Water Favorite Button */}

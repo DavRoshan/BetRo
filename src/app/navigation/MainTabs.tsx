@@ -44,7 +44,7 @@ export const MainTabs = ({ navigation }: any) => {
           name="HomeTab"
           component={HomeScreen}
           options={{
-            tabBarLabel: 'Home',
+            tabBarLabel: 'Listen Now',
             tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
           }}
         />
@@ -100,14 +100,14 @@ const styles = StyleSheet.create({
     bottom: 10,
     left: 12,
     right: 12,
-    borderRadius: 26,
+    borderRadius: 32,
     borderWidth: 1,
     borderTopWidth: 1,
     height: 62,
     paddingBottom: 8,
     paddingTop: 6,
     shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.25,
+    shadowOpacity: 0.22,
     shadowRadius: 16,
     elevation: 10,
   },

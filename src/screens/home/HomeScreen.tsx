@@ -84,7 +84,7 @@ export const HomeScreen = ({ navigation }: any) => {
     <GlassBackground style={styles.container}>
       <Header
         title="Rosh"
-        subtitle="Feel every beat"
+        subtitle="Listen Now"
         rightAction={
           <View style={styles.headerActions}>
             <WaterButton
