@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { spacing, typography } from '../../theme/tokens';
-import WaterButton from './WaterButton';
+import IconGlassButton from './IconGlassButton';
 
 interface HeaderProps {
   title: string;
@@ -26,19 +26,12 @@ export const Header: React.FC<HeaderProps> = ({
     <View style={styles.container}>
       <View style={styles.left}>
         {showBack && (
-          <WaterButton
+          <IconGlassButton
             onPress={onBack}
-            style={[
-              styles.backButton,
-              {
-                backgroundColor: colors.glassBackground,
-                borderColor: colors.glassBorder,
-              },
-            ]}
+            icon={<ChevronLeft size={20} color={colors.textPrimary} />}
+            style={styles.backButton}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <ChevronLeft size={22} color={colors.textPrimary} />
-          </WaterButton>
+          />
         )}
         <View style={styles.titleWrap}>
           {title.length > 0 && (
@@ -63,7 +56,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.md,
+    paddingHorizontal: spacing.screenPadding,
     paddingVertical: spacing.sm + 4,
     backgroundColor: 'transparent',
   },
@@ -73,13 +66,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm + 4,
-    borderWidth: 1,
+    marginRight: spacing.md,
   },
   titleWrap: {
     flex: 1,
@@ -94,6 +81,7 @@ const styles = StyleSheet.create({
   right: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
 });
 

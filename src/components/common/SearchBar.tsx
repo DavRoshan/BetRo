@@ -2,6 +2,7 @@ import React from 'react';
 import { View, TextInput, StyleSheet } from 'react-native';
 import { Search, X } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
 import WaterButton from './WaterButton';
 
 interface SearchBarProps {
@@ -11,6 +12,9 @@ interface SearchBarProps {
   onClear?: () => void;
 }
 
+/**
+ * Liquid Glass pill SearchBar: height 48, search icon, clear button.
+ */
 export const SearchBar: React.FC<SearchBarProps> = ({
   value,
   onChangeText,
@@ -24,18 +28,20 @@ export const SearchBar: React.FC<SearchBarProps> = ({
       style={[
         styles.container,
         {
-          backgroundColor: colors.glassBackground,
-          borderColor: colors.glassBorder,
-          shadowColor: colors.shadowColor,
+          backgroundColor: colors.glassFill,
+          borderTopColor: colors.glassBorderLight,
+          borderLeftColor: colors.glassBorderLight,
+          borderRightColor: colors.glassBorderDim,
+          borderBottomColor: colors.glassBorderDim,
         },
       ]}
     >
-      <Search size={18} color={colors.textMuted} style={styles.icon} />
+      <Search size={20} color={colors.textSecondary} style={styles.icon} />
       <TextInput
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textTertiary}
         style={[styles.input, { color: colors.textPrimary }]}
         returnKeyType="search"
         autoCapitalize="none"
@@ -47,9 +53,13 @@ export const SearchBar: React.FC<SearchBarProps> = ({
             onChangeText('');
             if (onClear) {onClear();}
           }}
-          style={styles.clearButton}
+          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          style={[
+            styles.clearButton,
+            { backgroundColor: colors.glassFillStrong },
+          ]}
         >
-          <X size={16} color={colors.textSecondary} />
+          <X size={16} color={colors.textPrimary} />
         </WaterButton>
       )}
     </View>
@@ -60,28 +70,29 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 22,
-    paddingHorizontal: 14,
-    marginHorizontal: 16,
-    marginVertical: 8,
-    height: 46,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    marginHorizontal: spacing.screenPadding,
+    marginVertical: spacing.sm,
+    height: 48,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.12,
-    shadowRadius: 12,
-    elevation: 4,
+    ...shadows.glass,
   },
   icon: {
-    marginRight: 8,
+    marginRight: spacing.sm,
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    ...typography.body,
     paddingVertical: 0,
   },
   clearButton: {
-    padding: 6,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: glassTokens.minTouchSize - 16,
   },
 });
 

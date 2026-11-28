@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
+import { radii } from '../../theme/tokens';
 
 interface GlassBackgroundProps {
   children: React.ReactNode;
@@ -8,29 +9,25 @@ interface GlassBackgroundProps {
 }
 
 /**
- * Full-screen iPhone-style ambient glass canvas.
- * Renders AMOLED Black (#000000) in Dark mode and Milk White (#F5F7FC) in Light mode
- * with soft translucent orbs behind frosted glass surfaces.
+ * Full-screen Liquid Glass dark canvas (#08090D) with subtle ambient depth orbs.
  */
 export const GlassBackground: React.FC<GlassBackgroundProps> = ({ children, style }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }, style]}>
-      <View
-        pointerEvents="none"
-        style={[
-          styles.orbTopRight,
-          { backgroundColor: colors.orbPrimary },
-        ]}
-      />
-      <View
-        pointerEvents="none"
-        style={[
-          styles.orbBottomLeft,
-          { backgroundColor: colors.orbSecondary },
-        ]}
-      />
+      {!reduceTransparency && (
+        <>
+          <View
+            pointerEvents="none"
+            style={[styles.orbTopRight, { backgroundColor: colors.orbPrimary }]}
+          />
+          <View
+            pointerEvents="none"
+            style={[styles.orbBottomLeft, { backgroundColor: colors.orbSecondary }]}
+          />
+        </>
+      )}
       {children}
     </View>
   );
@@ -47,7 +44,7 @@ const styles = StyleSheet.create({
     right: -70,
     width: 260,
     height: 260,
-    borderRadius: 130,
+    borderRadius: radii.pill,
   },
   orbBottomLeft: {
     position: 'absolute',
@@ -55,7 +52,7 @@ const styles = StyleSheet.create({
     left: -90,
     width: 240,
     height: 240,
-    borderRadius: 120,
+    borderRadius: radii.pill,
   },
 });
 

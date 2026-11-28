@@ -2,7 +2,8 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Music } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
-import WaterButton from './WaterButton';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
+import PrimaryButton from './PrimaryButton';
 
 interface EmptyStateProps {
   icon?: React.ReactNode;
@@ -27,31 +28,24 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         style={[
           styles.iconCircle,
           {
-            backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
-            shadowColor: colors.shadowColor,
+            backgroundColor: colors.glassFill,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
           },
         ]}
       >
-        {icon || <Music size={40} color={colors.primaryLight} />}
+        {icon || <Music size={36} color={colors.accent} />}
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       {subtitle && (
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+          {subtitle}
+        </Text>
       )}
       {actionText && onActionPress && (
-        <WaterButton
-          onPress={onActionPress}
-          style={[
-            styles.actionButton,
-            {
-              backgroundColor: colors.primary,
-              shadowColor: colors.primary,
-            },
-          ]}
-        >
-          <Text style={styles.actionButtonText}>{actionText}</Text>
-        </WaterButton>
+        <PrimaryButton title={actionText} onPress={onActionPress} />
       )}
     </View>
   );
@@ -61,48 +55,30 @@ const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 32,
-    marginVertical: 40,
+    padding: spacing.xl,
+    marginVertical: spacing.xxl,
   },
   iconCircle: {
     width: 82,
     height: 82,
-    borderRadius: 41,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: spacing.screenPadding,
     borderWidth: 1,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.18,
-    shadowRadius: 16,
-    elevation: 6,
+    ...shadows.glass,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
+    ...typography.headline,
     textAlign: 'center',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
   },
   subtitle: {
-    fontSize: 13,
+    ...typography.body,
     textAlign: 'center',
-    lineHeight: 18,
+    lineHeight: 21,
     maxWidth: 280,
-    marginBottom: 20,
-  },
-  actionButton: {
-    paddingHorizontal: 22,
-    paddingVertical: 12,
-    borderRadius: 24,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 12,
-    elevation: 6,
-  },
-  actionButtonText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    marginBottom: spacing.screenPadding,
   },
 });
 

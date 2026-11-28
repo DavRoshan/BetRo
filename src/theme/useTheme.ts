@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AccessibilityInfo, useColorScheme } from 'react-native';
+import { AccessibilityInfo } from 'react-native';
 import { useAppSelector } from '../store';
-import { darkColors, lightColors, ThemeColors } from './colors';
+import { darkColors, ThemeColors } from './colors';
 import { ThemeMode } from '../store/slices/settingsSlice';
 
 export const useTheme = (): {
@@ -12,12 +12,13 @@ export const useTheme = (): {
   reduceTransparency: boolean;
 } => {
   const themeMode = useAppSelector(state => state.settings.theme);
-  const systemScheme = useColorScheme();
   const [reduceMotion, setReduceMotion] = useState(false);
   const [reduceTransparency, setReduceTransparency] = useState(false);
 
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
+    AccessibilityInfo.isReduceMotionEnabled()
+      .then(setReduceMotion)
+      .catch(() => {});
     AccessibilityInfo.isReduceTransparencyEnabled?.()
       .then(setReduceTransparency)
       .catch(() => {});
@@ -37,23 +38,22 @@ export const useTheme = (): {
     };
   }, []);
 
-  const isDark =
-    themeMode === 'system' ? systemScheme !== 'light' : themeMode === 'dark';
-
-  const baseColors = isDark ? darkColors : lightColors;
+  // Dark Liquid Glass theme only per strict spec
   const resolvedColors: ThemeColors = reduceTransparency
     ? {
-        ...baseColors,
-        glassBackground: baseColors.solidSurface,
-        glassStrong: baseColors.solidSurface,
-        surface: baseColors.solidSurface,
-        card: baseColors.solidSurface,
+        ...darkColors,
+        glassFill: darkColors.backgroundElevated,
+        glassFillStrong: darkColors.backgroundElevated,
+        glassBackground: darkColors.backgroundElevated,
+        glassStrong: darkColors.backgroundElevated,
+        surface: darkColors.backgroundElevated,
+        card: darkColors.backgroundElevated,
       }
-    : baseColors;
+    : darkColors;
 
   return {
     colors: resolvedColors,
-    isDark,
+    isDark: true,
     themeMode,
     reduceMotion,
     reduceTransparency,

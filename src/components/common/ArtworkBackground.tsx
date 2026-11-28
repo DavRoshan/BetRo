@@ -1,5 +1,6 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, StyleSheet, View, ViewStyle } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme/useTheme';
 import { glassTokens } from '../../theme/tokens';
 
@@ -10,67 +11,61 @@ interface ArtworkBackgroundProps {
 }
 
 /**
- * Dynamic blurred artwork backdrop for Apple Music-style Liquid Glass depth.
- * Gently breathes with slow ambient motion unless Reduced Motion is enabled.
+ * Full-bleed heavily blurred artwork backdrop with dark gradient scrim
+ * and smooth opacity cross-fade when the track changes.
  */
 export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
   artworkUri,
   children,
   style,
 }) => {
-  const { colors, isDark, reduceMotion } = useTheme();
-  const driftAnim = useRef(new Animated.Value(0)).current;
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const [activeUri, setActiveUri] = useState<string | undefined>(artworkUri);
+  const fadeAnim = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    if (reduceMotion || !artworkUri) {return;}
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(driftAnim, {
-          toValue: 1,
-          duration: 7000,
-          useNativeDriver: true,
-        }),
-        Animated.timing(driftAnim, {
-          toValue: 0,
-          duration: 7000,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [artworkUri, reduceMotion, driftAnim]);
-
-  const backdropScale = driftAnim.interpolate({
-    inputRange: [0, 1],
-    outputRange: [1.05, 1.16],
-  });
+    if (artworkUri === activeUri) {return;}
+    if (reduceMotion) {
+      setActiveUri(artworkUri);
+      fadeAnim.setValue(1);
+      return;
+    }
+    fadeAnim.setValue(0.25);
+    setActiveUri(artworkUri);
+    Animated.timing(fadeAnim, {
+      toValue: 1,
+      duration: 420,
+      useNativeDriver: true,
+    }).start();
+  }, [artworkUri, activeUri, reduceMotion, fadeAnim]);
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }, style]}>
-      {artworkUri ? (
+      {activeUri && !reduceTransparency ? (
         <>
           <Animated.View
             pointerEvents="none"
-            style={[
-              StyleSheet.absoluteFillObject,
-              { transform: [{ scale: reduceMotion ? 1.08 : backdropScale }] },
-            ]}
+            style={[StyleSheet.absoluteFillObject, { opacity: fadeAnim }]}
           >
             <Image
-              source={{ uri: artworkUri }}
+              source={{ uri: activeUri }}
               style={styles.backdropImage}
-              blurRadius={glassTokens.blurRadius}
+              blurRadius={glassTokens.artworkBlurRadius}
               resizeMode="cover"
             />
           </Animated.View>
-          <View
-            pointerEvents="none"
-            style={[
-              styles.backdropTint,
-              isDark ? styles.darkTint : styles.lightTint,
-            ]}
-          />
+          <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+            <Svg width="100%" height="100%">
+              <Defs>
+                <LinearGradient id="artworkScrim" x1="0" y1="0" x2="0" y2="1">
+                  <Stop offset="0%" stopColor={colors.scrimTop} />
+                  <Stop offset="55%" stopColor={colors.scrimMid} />
+                  <Stop offset="100%" stopColor={colors.scrimBottom} />
+                </LinearGradient>
+              </Defs>
+              <Rect x="0" y="0" width="100%" height="100%" fill="url(#artworkScrim)" />
+            </Svg>
+          </View>
         </>
       ) : (
         <>
@@ -96,16 +91,7 @@ const styles = StyleSheet.create({
   },
   backdropImage: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.85,
-  },
-  backdropTint: {
-    ...StyleSheet.absoluteFillObject,
-  },
-  darkTint: {
-    backgroundColor: 'rgba(8, 9, 13, 0.72)',
-  },
-  lightTint: {
-    backgroundColor: 'rgba(242, 242, 247, 0.80)',
+    transform: [{ scale: 1.15 }],
   },
   orbTopRight: {
     position: 'absolute',
@@ -119,9 +105,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 60,
     left: -90,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
+    width: 280,
+    height: 280,
+    borderRadius: 140,
   },
 });
 

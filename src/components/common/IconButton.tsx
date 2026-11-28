@@ -1,48 +1,25 @@
 import React from 'react';
-import { TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { colors } from '../../theme/colors';
+import { ViewStyle, StyleProp } from 'react-native';
+import IconGlassButton from './IconGlassButton';
 
 interface IconButtonProps {
   icon: React.ReactNode;
   onPress: () => void;
   size?: number;
   backgroundColor?: string;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
+/**
+ * Legacy IconButton alias mapped directly to IconGlassButton for consistency.
+ */
 export const IconButton: React.FC<IconButtonProps> = ({
   icon,
   onPress,
-  size = 40,
-  backgroundColor = colors.surfaceElevated,
+  size,
   style,
 }) => {
-  return (
-    <TouchableOpacity
-      activeOpacity={0.7}
-      onPress={onPress}
-      style={[
-        styles.button,
-        {
-          width: size,
-          height: size,
-          borderRadius: size / 2,
-          backgroundColor,
-        },
-        style,
-      ]}
-    >
-      {icon}
-    </TouchableOpacity>
-  );
+  return <IconGlassButton icon={icon} onPress={onPress} size={size} style={style} />;
 };
 
-const styles = StyleSheet.create({
-  button: {
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
-
 export default IconButton;
-
