@@ -51,47 +51,65 @@ jobs:
         run: |
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses 2>/dev/null || yes | sdkmanager --licenses 2>/dev/null || true
 
-      - name: Build Standalone Release APK
+      - name: Prepare Release Signing Keystore
+        run: |
+          if [ -n "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.RELEASE_KEYSTORE_BASE64 }}" | base64 -d > android/app/rosh-release.keystore
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/rosh-release.keystore \
+              -alias roshkey \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass roshrelease2026 \
+              -keypass roshrelease2026 \
+              -dname "CN=Rosh Music Player, OU=Mobile, O=Rosh, L=Chennai, ST=TN, C=IN"
+          fi
+
+      - name: Build Standalone Release APK & Play Store AAB
         run: |
           cd android
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Prepare Release APK Assets
+      - name: Prepare Release APK & AAB Assets
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk BETRO-v1.0.0.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab Rosh-v1.0.0.aab
 
-      - name: Upload Release APK Artifact
+      - name: Upload Release APK & AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: BETRO-release-apk
           path: |
             android/app/build/outputs/apk/release/app-release.apk
             BETRO-v1.0.0.apk
+            Rosh-v1.0.0.aab
 
       - name: Create or Update GitHub Release with APK
         uses: softprops/action-gh-release@v2
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: "BETRO v1.0.0 Android APK"
+          name: "Rosh v1.0.0 Android APK"
           make_latest: true
           body: |
-            ### 🎧 BETRO — 100% Offline Music Player
+            ### 🎧 Rosh — 100% Offline Music Player (Apple Music Liquid Glass)
             **Feel every beat. YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.**
 
             #### ✨ Features in this Release:
+            - 🎨 **Apple Music Liquid Glass UI**: Dynamic blurred artwork backdrops, floating glass capsule tab bar & mini-player, System/Dark/Milk White themes
+            - 🌊 **Liquid Water-Wave Progress & Ripples**: Flowing water-wave playback bar and tactile water-ripple controls
             - 📁 **100% Offline Playback**: MediaStore local scanning with folder exclusion & file import
             - 🎛️ **5-Band Equalizer**: Bass Boost, 3D Virtualizer, and 9 curated audio presets
-            - 🎨 **Premium Dark UI**: Pitch-black OLED theme (`#0A0A0F`) with purple (`#8B5CF6`) and cyan (`#38BDF8`) accents
-            - 🌙 **Sleep Timer**: Countdown timer (15m to 90m)
-            - 📱 **Background & Lock-Screen Audio**: Notification controls, audio focus, and Bluetooth headset support
 
             #### 📲 Installation:
-            1. Download `BETRO-v1.0.0.apk` (or `app-release.apk`) below.
-            2. Tap the file on your Android phone and select **Install**.
-            3. If prompted, enable **"Allow from this source"**, then open BETRO and grant audio storage permission.
+            1. Download `BETRO-v1.0.0.apk` (or `app-release.apk`) below (`Rosh-v1.0.0.aab` is also included for Google Play Console).
+            2. If you previously installed an older debug-signed build, uninstall it first so the new release signature installs cleanly.
+            3. Tap the APK on your Android phone, allow **"Install from this source"** if prompted, and grant audio permissions.
           files: |
             android/app/build/outputs/apk/release/app-release.apk
             BETRO-v1.0.0.apk
+            Rosh-v1.0.0.aab
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
