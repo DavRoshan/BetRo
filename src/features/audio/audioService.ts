@@ -6,6 +6,8 @@ import TrackPlayer, {
 import { Song, RepeatMode } from '../../types';
 import databaseService from '../../database/databaseService';
 
+const DEFAULT_ARTWORK = require('../../../Appicon.png');
+
 class AudioService {
   private isPlayerReady = false;
   private currentQueue: Song[] = [];
@@ -25,6 +27,8 @@ class AudioService {
       });
 
       await TrackPlayer.updateOptions({
+        color: 0x38BDF8,
+        progressUpdateEventInterval: 1,
         android: {
           appKilledPlaybackBehavior: AppKilledPlaybackBehavior.StopPlaybackAndRemoveNotification,
         },
@@ -37,6 +41,7 @@ class AudioService {
           Capability.Stop,
         ],
         compactCapabilities: [
+          Capability.SkipToPrevious,
           Capability.Play,
           Capability.Pause,
           Capability.SkipToNext,
@@ -47,6 +52,7 @@ class AudioService {
           Capability.SkipToNext,
           Capability.SkipToPrevious,
           Capability.SeekTo,
+          Capability.Stop,
         ],
       });
 
@@ -73,7 +79,8 @@ class AudioService {
       url: s.uri || s.filePath,
       title: s.title,
       artist: s.artist,
-      artwork: s.artworkUri || undefined,
+      album: s.album,
+      artwork: s.artworkUri || DEFAULT_ARTWORK,
       duration: s.duration,
     }));
 
@@ -191,7 +198,8 @@ class AudioService {
       url: song.uri || song.filePath,
       title: song.title,
       artist: song.artist,
-      artwork: song.artworkUri || undefined,
+      album: song.album,
+      artwork: song.artworkUri || DEFAULT_ARTWORK,
       duration: song.duration,
     });
   }
@@ -206,7 +214,8 @@ class AudioService {
         url: song.uri || song.filePath,
         title: song.title,
         artist: song.artist,
-        artwork: song.artworkUri || undefined,
+        album: song.album,
+        artwork: song.artworkUri || DEFAULT_ARTWORK,
         duration: song.duration,
       },
       insertIndex

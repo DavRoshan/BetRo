@@ -5,6 +5,8 @@ import {
   StyleSheet,
   ScrollView,
   Switch,
+  Image,
+  Dimensions,
 } from 'react-native';
 import {
   RefreshCw,
@@ -15,6 +17,11 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Music,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
@@ -24,6 +31,8 @@ import {
   setGaplessPlayback,
   setThemeMode,
 } from '../../store/slices/settingsSlice';
+import { setIsPlaying } from '../../store/slices/playerSlice';
+import audioService from '../../features/audio/audioService';
 import scannerService from '../../features/musicScanner/scannerService';
 import { FileImporterService } from '../../features/musicScanner/fileImporterService';
 import databaseService from '../../database/databaseService';
@@ -31,6 +40,9 @@ import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
 import GlassBackground from '../../components/common/GlassBackground';
 import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
+import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
+
+const { width } = Dimensions.get('window');
 
 export const SettingsScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
@@ -41,6 +53,8 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
   );
   const gapless = useAppSelector(state => state.settings.gaplessPlayback);
   const excludedFolders = useAppSelector(state => state.settings.excludedFolders);
+  const currentSong = useAppSelector(state => state.player.currentSong);
+  const isPlaying = useAppSelector(state => state.player.isPlaying);
 
   const handleManualScan = async () => {
     dispatch(setScanning(true));
@@ -157,6 +171,112 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
                   Frosted Light
                 </Text>
               </View>
+            </WaterButton>
+          </View>
+        </View>
+
+        {/* Section: Glassmorphism Notification Player Style */}
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          NOTIFICATION PLAYER (GLASS STYLE)
+        </Text>
+        <View
+          style={[
+            styles.notifCard,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+              shadowColor: colors.shadowColor,
+            },
+          ]}
+        >
+          <View pointerEvents="none" style={styles.notifWaveWrap}>
+            <WaterWaveVisualizer
+              isPlaying={isPlaying}
+              width={width - 34}
+              height={34}
+              compact
+            />
+          </View>
+          <View style={styles.notifTopRow}>
+            <View
+              style={[
+                styles.notifArtBox,
+                {
+                  backgroundColor: colors.surfaceHighlight,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              {currentSong?.artworkUri ? (
+                <Image
+                  source={{ uri: currentSong.artworkUri }}
+                  style={styles.notifArt}
+                />
+              ) : (
+                <Music size={20} color={colors.secondary} />
+              )}
+            </View>
+            <View style={styles.notifMeta}>
+              <Text style={[styles.notifAppLabel, { color: colors.secondary }]}>
+                BETRO • SYSTEM MEDIA GLASS
+              </Text>
+              <Text
+                style={[styles.notifTitle, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
+                {currentSong?.title || 'Ready to Play'}
+              </Text>
+              <Text
+                style={[styles.notifArtist, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
+                {currentSong?.artist || 'Offline Glass Audio Engine'}
+              </Text>
+            </View>
+          </View>
+          <View style={styles.notifControls}>
+            <WaterButton
+              onPress={() => audioService.skipToPrevious()}
+              style={[
+                styles.notifCtrlBtn,
+                {
+                  backgroundColor: colors.surfaceHighlight,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <SkipBack size={18} color={colors.textPrimary} />
+            </WaterButton>
+            <WaterButton
+              onPress={async () => {
+                if (isPlaying) {
+                  await audioService.pause();
+                  dispatch(setIsPlaying(false));
+                } else {
+                  await audioService.play();
+                  dispatch(setIsPlaying(true));
+                }
+              }}
+              rippleColor="rgba(255, 255, 255, 0.45)"
+              style={[styles.notifPlayBtn, { backgroundColor: colors.primary }]}
+            >
+              {isPlaying ? (
+                <Pause size={18} color="#FFFFFF" fill="#FFFFFF" />
+              ) : (
+                <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
+              )}
+            </WaterButton>
+            <WaterButton
+              onPress={() => audioService.skipToNext()}
+              style={[
+                styles.notifCtrlBtn,
+                {
+                  backgroundColor: colors.surfaceHighlight,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <SkipForward size={18} color={colors.textPrimary} />
             </WaterButton>
           </View>
         </View>
@@ -377,6 +497,81 @@ const styles = StyleSheet.create({
   themeSub: {
     fontSize: 11,
     marginTop: 1,
+  },
+  notifCard: {
+    borderRadius: 22,
+    borderWidth: 1,
+    padding: 14,
+    overflow: 'hidden',
+    position: 'relative',
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.16,
+    shadowRadius: 14,
+    elevation: 6,
+  },
+  notifWaveWrap: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    opacity: 0.5,
+  },
+  notifTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 12,
+  },
+  notifArtBox: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  notifArt: {
+    width: '100%',
+    height: '100%',
+  },
+  notifMeta: {
+    flex: 1,
+  },
+  notifAppLabel: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.1,
+    marginBottom: 2,
+  },
+  notifTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  notifArtist: {
+    fontSize: 12,
+    marginTop: 1,
+  },
+  notifControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+  },
+  notifCtrlBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  notifPlayBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowItem: {
     flexDirection: 'row',
