@@ -3,9 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Image,
-  StatusBar,
   Dimensions,
 } from 'react-native';
 import {
@@ -16,7 +14,7 @@ import {
   Heart,
   Music,
 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setIsPlaying,
@@ -26,15 +24,19 @@ import {
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import ProgressBar from '../../components/player/ProgressBar';
 import PlayerControls from '../../components/player/PlayerControls';
+import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
 import SleepTimerModal from '../../components/modals/SleepTimerModal';
 
 const { width } = Dimensions.get('window');
-const ARTWORK_SIZE = width - 64;
+const ARTWORK_SIZE = Math.min(width - 72, 310);
 
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
@@ -47,15 +49,17 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   if (!currentSong) {
     return (
-      <View style={styles.emptyContainer}>
-        <Text style={styles.emptyText}>No song is currently playing</Text>
-        <TouchableOpacity
+      <GlassBackground style={styles.emptyContainer}>
+        <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+          No song is currently playing
+        </Text>
+        <WaterButton
           onPress={() => navigation.goBack()}
-          style={styles.backBtn}
+          style={[styles.backBtn, { backgroundColor: colors.primary }]}
         >
           <Text style={styles.backBtnText}>Back</Text>
-        </TouchableOpacity>
-      </View>
+        </WaterButton>
+      </GlassBackground>
     );
   }
 
@@ -100,80 +104,125 @@ export const PlayerScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
-
-      {/* Top Bar */}
+    <GlassBackground style={styles.container}>
+      {/* Top Glass Bar */}
       <View style={styles.topBar}>
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={() => navigation.goBack()}
-          style={styles.iconCircle}
+          style={[
+            styles.iconCircle,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
         >
           <ChevronDown size={24} color={colors.textPrimary} />
-        </TouchableOpacity>
+        </WaterButton>
 
         <View style={styles.headerTitleContainer}>
-          <Text style={styles.playingFrom}>PLAYING FROM</Text>
-          <Text style={styles.albumName} numberOfLines={1}>
+          <Text style={[styles.playingFrom, { color: colors.textMuted }]}>PLAYING FROM</Text>
+          <Text style={[styles.albumName, { color: colors.textPrimary }]} numberOfLines={1}>
             {currentSong.album || 'Local Music'}
           </Text>
         </View>
 
         <View style={styles.topActions}>
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <WaterButton
             onPress={() => setSleepTimerVisible(true)}
             style={[
               styles.iconCircle,
-              sleepTimer.isActive && styles.activeTimerCircle,
+              {
+                backgroundColor: sleepTimer.isActive
+                  ? colors.secondaryGlow
+                  : colors.glassBackground,
+                borderColor: sleepTimer.isActive
+                  ? colors.secondary
+                  : colors.glassBorder,
+              },
             ]}
           >
             <Moon
               size={20}
               color={sleepTimer.isActive ? colors.secondary : colors.textPrimary}
             />
-          </TouchableOpacity>
+          </WaterButton>
         </View>
       </View>
 
-      {/* Large Album Artwork */}
+      {/* Large iPhone Glass Artwork Card */}
       <View style={styles.artworkSection}>
-        <View style={styles.artworkFrame}>
+        <View
+          style={[
+            styles.artworkFrame,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+              shadowColor: colors.primary,
+            },
+          ]}
+        >
           {currentSong.artworkUri ? (
             <Image
               source={{ uri: currentSong.artworkUri }}
               style={styles.artworkImage}
             />
           ) : (
-            <View style={styles.placeholderArtwork}>
+            <View
+              style={[
+                styles.placeholderArtwork,
+                { backgroundColor: colors.glassBackground },
+              ]}
+            >
               <Music size={72} color={colors.primaryLight} />
             </View>
           )}
         </View>
       </View>
 
-      {/* Song Details & Favorite */}
+      {/* Song Details & Water Favorite Button */}
       <View style={styles.metaSection}>
         <View style={styles.titleArtistBox}>
-          <Text style={styles.songTitle} numberOfLines={1}>
+          <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
             {currentSong.title}
           </Text>
-          <Text style={styles.artistName} numberOfLines={1}>
+          <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
             {currentSong.artist}
           </Text>
         </View>
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={handleToggleFavorite}
-          style={styles.favoriteButton}
+          style={[
+            styles.favoriteButton,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
         >
           <Heart
-            size={24}
+            size={22}
             color={currentSong.isFavorite ? colors.accentRose : colors.textMuted}
             fill={currentSong.isFavorite ? colors.accentRose : 'transparent'}
           />
-        </TouchableOpacity>
+        </WaterButton>
+      </View>
+
+      {/* Flowing Water-Wave Music Visualizer */}
+      <View
+        style={[
+          styles.waveCard,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
+      >
+        <WaterWaveVisualizer
+          isPlaying={isPlaying}
+          width={width - 52}
+          height={54}
+        />
       </View>
 
       {/* Scrubber Progress Bar */}
@@ -183,7 +232,7 @@ export const PlayerScreen = ({ navigation }: any) => {
         onSeek={handleSeek}
       />
 
-      {/* Main Playback Controls */}
+      {/* Main Water-Feel Playback Controls */}
       <PlayerControls
         isPlaying={isPlaying}
         isShuffle={isShuffle}
@@ -195,57 +244,63 @@ export const PlayerScreen = ({ navigation }: any) => {
         onCycleRepeat={handleCycleRepeat}
       />
 
-      {/* Bottom Auxiliary Bar: Equalizer & Queue */}
+      {/* Bottom Glass Auxiliary Bar: Equalizer & Queue */}
       <View style={styles.bottomBar}>
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={() => navigation.navigate('Equalizer')}
-          style={styles.auxPill}
+          style={[
+            styles.auxPill,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
         >
           <Sliders size={18} color={colors.textSecondary} />
-          <Text style={styles.auxPillText}>Equalizer</Text>
-        </TouchableOpacity>
+          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Equalizer</Text>
+        </WaterButton>
 
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={() => navigation.navigate('Queue')}
-          style={styles.auxPill}
+          style={[
+            styles.auxPill,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
         >
           <ListMusic size={18} color={colors.textSecondary} />
-          <Text style={styles.auxPillText}>Queue</Text>
-        </TouchableOpacity>
+          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Queue</Text>
+        </WaterButton>
       </View>
 
       <SleepTimerModal
         visible={sleepTimerVisible}
         onClose={() => setSleepTimerVisible(false)}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
     justifyContent: 'space-between',
-    paddingBottom: 24,
+    paddingBottom: 22,
   },
   emptyContainer: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyText: {
-    color: colors.textSecondary,
     fontSize: 16,
     marginBottom: 16,
   },
   backBtn: {
-    paddingHorizontal: 20,
+    paddingHorizontal: 22,
     paddingVertical: 10,
-    backgroundColor: colors.primary,
     borderRadius: 20,
   },
   backBtnText: {
@@ -257,7 +312,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 16,
+    paddingTop: 14,
   },
   headerTitleContainer: {
     alignItems: 'center',
@@ -267,13 +322,11 @@ const styles = StyleSheet.create({
   playingFrom: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 1.5,
   },
   albumName: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textPrimary,
     marginTop: 2,
   },
   topActions: {
@@ -283,27 +336,21 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 21,
-    backgroundColor: colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  activeTimerCircle: {
-    backgroundColor: 'rgba(56, 189, 248, 0.2)',
+    borderWidth: 1,
   },
   artworkSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 16,
+    marginVertical: 8,
   },
   artworkFrame: {
     width: ARTWORK_SIZE,
     height: ARTWORK_SIZE,
-    borderRadius: 24,
+    borderRadius: 28,
     overflow: 'hidden',
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: colors.primary,
+    borderWidth: 1.5,
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.25,
     shadowRadius: 24,
@@ -318,13 +365,12 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceElevated,
   },
   metaSection: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 28,
+    paddingHorizontal: 26,
   },
   titleArtistBox: {
     flex: 1,
@@ -333,41 +379,49 @@ const styles = StyleSheet.create({
   songTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: colors.textPrimary,
     letterSpacing: -0.3,
     marginBottom: 4,
   },
   artistName: {
     fontSize: 15,
     fontWeight: '500',
-    color: colors.textSecondary,
   },
   favoriteButton: {
-    padding: 8,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  waveCard: {
+    marginHorizontal: 24,
+    marginTop: 6,
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   bottomBar: {
     flexDirection: 'row',
     justifyContent: 'center',
     paddingHorizontal: 28,
-    gap: 16,
+    gap: 14,
   },
   auxPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
-    paddingHorizontal: 16,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 20,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   auxPillText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textSecondary,
     marginLeft: 8,
   },
 });
 
 export default PlayerScreen;
-

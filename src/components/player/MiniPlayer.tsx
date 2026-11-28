@@ -3,14 +3,18 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   Image,
+  Dimensions,
 } from 'react-native';
 import { Play, Pause, SkipForward, Music } from 'lucide-react-native';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { setIsPlaying } from '../../store/slices/playerSlice';
 import audioService from '../../features/audio/audioService';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
+import WaterWaveVisualizer from './WaterWaveVisualizer';
+
+const { width } = Dimensions.get('window');
 
 interface MiniPlayerProps {
   onPress: () => void;
@@ -18,6 +22,7 @@ interface MiniPlayerProps {
 
 export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
@@ -42,21 +47,52 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.9}
+    <WaterButton
       onPress={onPress}
-      style={styles.container}
+      scaleTo={0.98}
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.glassStrong,
+          borderColor: colors.glassBorder,
+          shadowColor: colors.shadowColor,
+        },
+      ]}
     >
+      {/* Subtle flowing water wave across the bottom of the glass mini-player */}
+      <View pointerEvents="none" style={styles.waveBackdrop}>
+        <WaterWaveVisualizer
+          isPlaying={isPlaying}
+          width={width - 24}
+          height={26}
+          compact
+        />
+      </View>
+
       {/* Progress Bar Line */}
-      <View style={styles.progressBarTrack}>
+      <View style={[styles.progressBarTrack, { backgroundColor: colors.playerProgressTrack }]}>
         <View
-          style={[styles.progressBarFill, { width: `${progressPercent}%` }]}
+          style={[
+            styles.progressBarFill,
+            {
+              width: `${progressPercent}%`,
+              backgroundColor: colors.secondary,
+            },
+          ]}
         />
       </View>
 
       <View style={styles.content}>
         {/* Artwork */}
-        <View style={styles.artworkContainer}>
+        <View
+          style={[
+            styles.artworkContainer,
+            {
+              backgroundColor: colors.surfaceHighlight,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
           {currentSong.artworkUri ? (
             <Image
               source={{ uri: currentSong.artworkUri }}
@@ -71,55 +107,74 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
 
         {/* Track Details */}
         <View style={styles.trackInfo}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
             {currentSong.title}
           </Text>
-          <Text style={styles.artist} numberOfLines={1}>
+          <Text style={[styles.artist, { color: colors.textSecondary }]} numberOfLines={1}>
             {currentSong.artist}
           </Text>
         </View>
 
-        {/* Controls */}
+        {/* Water-Feel Controls */}
         <View style={styles.actions}>
-          <TouchableOpacity
-            activeOpacity={0.8}
+          <WaterButton
             onPress={handleTogglePlay}
-            style={styles.playButton}
+            rippleColor="rgba(255, 255, 255, 0.45)"
+            style={[
+              styles.playButton,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+              },
+            ]}
           >
             {isPlaying ? (
-              <Pause size={18} color="#FFFFFF" fill="#FFFFFF" />
+              <Pause size={17} color="#FFFFFF" fill="#FFFFFF" />
             ) : (
-              <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
+              <Play size={17} color="#FFFFFF" fill="#FFFFFF" />
             )}
-          </TouchableOpacity>
+          </WaterButton>
 
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <WaterButton
             onPress={handleSkipNext}
-            style={styles.skipButton}
+            style={[
+              styles.skipButton,
+              {
+                backgroundColor: colors.surfaceHighlight,
+                borderColor: colors.glassBorder,
+              },
+            ]}
           >
-            <SkipForward size={20} color={colors.textPrimary} />
-          </TouchableOpacity>
+            <SkipForward size={18} color={colors.textPrimary} />
+          </WaterButton>
         </View>
       </View>
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#161622',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    paddingHorizontal: 16,
-    paddingBottom: 8,
-    paddingTop: 8,
+    marginHorizontal: 12,
+    marginBottom: 8,
+    borderRadius: 22,
+    borderWidth: 1,
+    paddingHorizontal: 12,
+    paddingBottom: 9,
+    paddingTop: 10,
     position: 'relative',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 8,
+    overflow: 'hidden',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 10,
+  },
+  waveBackdrop: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
+    opacity: 0.55,
   },
   progressBarTrack: {
     position: 'absolute',
@@ -127,11 +182,9 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: 2.5,
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: colors.secondary,
   },
   content: {
     flexDirection: 'row',
@@ -141,10 +194,10 @@ const styles = StyleSheet.create({
   artworkContainer: {
     width: 44,
     height: 44,
-    borderRadius: 10,
+    borderRadius: 12,
     overflow: 'hidden',
-    backgroundColor: colors.surfaceElevated,
     marginRight: 12,
+    borderWidth: 1,
   },
   artwork: {
     width: '100%',
@@ -158,17 +211,15 @@ const styles = StyleSheet.create({
   },
   trackInfo: {
     flex: 1,
-    marginRight: 12,
+    marginRight: 10,
   },
   title: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginBottom: 2,
   },
   artist: {
     fontSize: 12,
-    color: colors.textSecondary,
   },
   actions: {
     flexDirection: 'row',
@@ -178,15 +229,22 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 8,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 4,
   },
   skipButton: {
-    padding: 6,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
   },
 });
 
 export default MiniPlayer;
-

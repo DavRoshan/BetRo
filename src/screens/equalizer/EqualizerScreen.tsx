@@ -3,12 +3,10 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
   Switch,
-  StatusBar,
 } from 'react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setEqualizerEnabled,
@@ -20,10 +18,13 @@ import {
 import equalizerService, {
   EQUALIZER_PRESETS,
 } from '../../features/equalizer/equalizerService';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 
 export const EqualizerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const enabled = useAppSelector(state => state.equalizer.enabled);
   const presetId = useAppSelector(state => state.equalizer.presetId);
   const bands = useAppSelector(state => state.equalizer.bands);
@@ -60,8 +61,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title="Equalizer"
         subtitle="5-Band Hardware-Optimized DSP"
@@ -83,7 +83,7 @@ export const EqualizerScreen = ({ navigation }: any) => {
       >
         {/* Presets Horizontal Selector */}
         <View style={styles.presetSection}>
-          <Text style={styles.sectionTitle}>Presets</Text>
+          <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>Presets</Text>
           <ScrollView
             horizontal
             showsHorizontalScrollIndicator={false}
@@ -92,35 +92,49 @@ export const EqualizerScreen = ({ navigation }: any) => {
             {EQUALIZER_PRESETS.map(preset => {
               const isSelected = presetId === preset.id;
               return (
-                <TouchableOpacity
+                <WaterButton
                   key={preset.id}
-                  activeOpacity={0.7}
                   onPress={() => handleSelectPreset(preset.id)}
                   style={[
                     styles.presetPill,
-                    isSelected && styles.selectedPresetPill,
+                    {
+                      backgroundColor: isSelected ? colors.primary : colors.glassBackground,
+                      borderColor: isSelected ? colors.primary : colors.glassBorder,
+                    },
                   ]}
                   disabled={!enabled}
                 >
                   <Text
                     style={[
                       styles.presetText,
+                      { color: isSelected ? '#FFFFFF' : colors.textSecondary },
                       isSelected && styles.selectedPresetText,
                     ]}
                   >
                     {preset.name}
                   </Text>
-                </TouchableOpacity>
+                </WaterButton>
               );
             })}
           </ScrollView>
         </View>
 
-        {/* 5-Band Equalizer Sliders Display */}
-        <View style={[styles.bandsContainer, !enabled && styles.disabledSection]}>
+        {/* 5-Band Equalizer Glass Card */}
+        <View
+          style={[
+            styles.bandsContainer,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+            !enabled && styles.disabledSection,
+          ]}
+        >
           <View style={styles.bandsHeader}>
-            <Text style={styles.sectionTitle}>Frequency Response</Text>
-            <Text style={styles.dbLabel}>-10dB to +10dB</Text>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary, paddingHorizontal: 0, marginBottom: 0 }]}>
+              Frequency Response
+            </Text>
+            <Text style={[styles.dbLabel, { color: colors.textMuted }]}>-10dB to +10dB</Text>
           </View>
 
           <View style={styles.bandsRow}>
@@ -128,87 +142,115 @@ export const EqualizerScreen = ({ navigation }: any) => {
               const heightPercent = ((band.gain + 10) / 20) * 100;
               return (
                 <View key={band.index} style={styles.bandColumn}>
-                  {/* Gain up button */}
-                  <TouchableOpacity
+                  <WaterButton
                     onPress={() => handleGainAdjust(idx, 1)}
-                    style={styles.stepBtn}
+                    style={[
+                      styles.stepBtn,
+                      {
+                        backgroundColor: colors.surfaceHighlight,
+                        borderColor: colors.glassBorder,
+                      },
+                    ]}
                     disabled={!enabled || band.gain >= 10}
                   >
-                    <Text style={styles.stepBtnText}>+</Text>
-                  </TouchableOpacity>
+                    <Text style={[styles.stepBtnText, { color: colors.textPrimary }]}>+</Text>
+                  </WaterButton>
 
-                  <Text style={styles.gainText}>
+                  <Text style={[styles.gainText, { color: colors.secondary }]}>
                     {band.gain > 0 ? `+${band.gain}` : band.gain}
                   </Text>
 
-                  {/* Vertical bar visualizer */}
-                  <View style={styles.sliderTrack}>
+                  <View style={[styles.sliderTrack, { backgroundColor: colors.surfaceHighlight }]}>
                     <View
                       style={[
                         styles.sliderFill,
-                        { height: `${heightPercent}%` },
+                        { height: `${heightPercent}%`, backgroundColor: colors.primary },
                       ]}
                     />
                   </View>
 
-                  {/* Gain down button */}
-                  <TouchableOpacity
+                  <WaterButton
                     onPress={() => handleGainAdjust(idx, -1)}
-                    style={styles.stepBtn}
+                    style={[
+                      styles.stepBtn,
+                      {
+                        backgroundColor: colors.surfaceHighlight,
+                        borderColor: colors.glassBorder,
+                      },
+                    ]}
                     disabled={!enabled || band.gain <= -10}
                   >
-                    <Text style={styles.stepBtnText}>-</Text>
-                  </TouchableOpacity>
+                    <Text style={[styles.stepBtnText, { color: colors.textPrimary }]}>-</Text>
+                  </WaterButton>
 
-                  <Text style={styles.bandLabel}>{band.label}</Text>
+                  <Text style={[styles.bandLabel, { color: colors.textMuted }]}>{band.label}</Text>
                 </View>
               );
             })}
           </View>
         </View>
 
-        {/* Bass Boost & 3D Virtualizer Knobs */}
+        {/* Bass Boost & 3D Virtualizer Glass Cards */}
         <View style={[styles.effectsRow, !enabled && styles.disabledSection]}>
-          {/* Bass Boost Card */}
-          <View style={styles.effectCard}>
-            <Text style={styles.effectTitle}>Bass Boost</Text>
-            <Text style={styles.effectValue}>{bassBoost}%</Text>
+          <View
+            style={[
+              styles.effectCard,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.effectTitle, { color: colors.textPrimary }]}>Bass Boost</Text>
+            <Text style={[styles.effectValue, { color: colors.secondary }]}>{bassBoost}%</Text>
             <View style={styles.adjustRow}>
-              <TouchableOpacity
+              <WaterButton
                 onPress={() => handleBassAdjust(-10)}
-                style={styles.adjustBtn}
+                style={[styles.adjustBtn, { backgroundColor: colors.surfaceHighlight }]}
                 disabled={!enabled}
               >
-                <Text style={styles.adjustBtnText}>-</Text>
-              </TouchableOpacity>
-              <View style={styles.effectBarTrack}>
+                <Text style={[styles.adjustBtnText, { color: colors.textPrimary }]}>-</Text>
+              </WaterButton>
+              <View style={[styles.effectBarTrack, { backgroundColor: colors.surfaceHighlight }]}>
                 <View
-                  style={[styles.effectBarFill, { width: `${bassBoost}%` }]}
+                  style={[
+                    styles.effectBarFill,
+                    { width: `${bassBoost}%`, backgroundColor: colors.primary },
+                  ]}
                 />
               </View>
-              <TouchableOpacity
+              <WaterButton
                 onPress={() => handleBassAdjust(10)}
-                style={styles.adjustBtn}
+                style={[styles.adjustBtn, { backgroundColor: colors.surfaceHighlight }]}
                 disabled={!enabled}
               >
-                <Text style={styles.adjustBtnText}>+</Text>
-              </TouchableOpacity>
+                <Text style={[styles.adjustBtnText, { color: colors.textPrimary }]}>+</Text>
+              </WaterButton>
             </View>
           </View>
 
-          {/* Virtualizer Card */}
-          <View style={styles.effectCard}>
-            <Text style={styles.effectTitle}>3D Virtualizer</Text>
-            <Text style={styles.effectValue}>{virtualizer}%</Text>
+          <View
+            style={[
+              styles.effectCard,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.effectTitle, { color: colors.textPrimary }]}>
+              3D Virtualizer
+            </Text>
+            <Text style={[styles.effectValue, { color: colors.secondary }]}>{virtualizer}%</Text>
             <View style={styles.adjustRow}>
-              <TouchableOpacity
+              <WaterButton
                 onPress={() => handleVirtualizerAdjust(-10)}
-                style={styles.adjustBtn}
+                style={[styles.adjustBtn, { backgroundColor: colors.surfaceHighlight }]}
                 disabled={!enabled}
               >
-                <Text style={styles.adjustBtnText}>-</Text>
-              </TouchableOpacity>
-              <View style={styles.effectBarTrack}>
+                <Text style={[styles.adjustBtnText, { color: colors.textPrimary }]}>-</Text>
+              </WaterButton>
+              <View style={[styles.effectBarTrack, { backgroundColor: colors.surfaceHighlight }]}>
                 <View
                   style={[
                     styles.effectBarFill,
@@ -219,25 +261,24 @@ export const EqualizerScreen = ({ navigation }: any) => {
                   ]}
                 />
               </View>
-              <TouchableOpacity
+              <WaterButton
                 onPress={() => handleVirtualizerAdjust(10)}
-                style={styles.adjustBtn}
+                style={[styles.adjustBtn, { backgroundColor: colors.surfaceHighlight }]}
                 disabled={!enabled}
               >
-                <Text style={styles.adjustBtnText}>+</Text>
-              </TouchableOpacity>
+                <Text style={[styles.adjustBtnText, { color: colors.textPrimary }]}>+</Text>
+              </WaterButton>
             </View>
           </View>
         </View>
       </ScrollView>
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   scrollContent: {
     paddingBottom: 40,
@@ -248,7 +289,6 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textPrimary,
     paddingHorizontal: 16,
     marginBottom: 10,
   },
@@ -260,30 +300,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 20,
-    backgroundColor: colors.surfaceElevated,
     borderWidth: 1,
-    borderColor: colors.border,
-  },
-  selectedPresetPill: {
-    backgroundColor: colors.primary,
-    borderColor: colors.primary,
   },
   presetText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textSecondary,
   },
   selectedPresetText: {
-    color: '#FFFFFF',
     fontWeight: '700',
   },
   bandsContainer: {
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 20,
+    borderRadius: 24,
     marginHorizontal: 16,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.border,
     marginTop: 10,
   },
   bandsHeader: {
@@ -294,7 +324,6 @@ const styles = StyleSheet.create({
   },
   dbLabel: {
     fontSize: 11,
-    color: colors.textMuted,
     fontWeight: '500',
   },
   bandsRow: {
@@ -313,27 +342,22 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
   },
   stepBtnText: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   gainText: {
     fontSize: 11,
     fontWeight: '700',
-    color: colors.secondary,
     marginVertical: 4,
   },
   sliderTrack: {
     width: 8,
     flex: 1,
-    backgroundColor: colors.surface,
     borderRadius: 4,
     overflow: 'hidden',
     justifyContent: 'flex-end',
@@ -341,13 +365,11 @@ const styles = StyleSheet.create({
   },
   sliderFill: {
     width: '100%',
-    backgroundColor: colors.primary,
     borderRadius: 4,
   },
   bandLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: colors.textMuted,
     marginTop: 6,
   },
   effectsRow: {
@@ -358,22 +380,18 @@ const styles = StyleSheet.create({
   },
   effectCard: {
     flex: 1,
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 18,
+    borderRadius: 22,
     padding: 16,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   effectTitle: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginBottom: 4,
   },
   effectValue: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.secondary,
     marginBottom: 12,
   },
   adjustRow: {
@@ -381,29 +399,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   adjustBtn: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: colors.surface,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     alignItems: 'center',
     justifyContent: 'center',
   },
   adjustBtnText: {
     fontSize: 16,
-    color: colors.textPrimary,
     fontWeight: '700',
   },
   effectBarTrack: {
     flex: 1,
     height: 6,
-    backgroundColor: colors.surface,
     borderRadius: 3,
     marginHorizontal: 8,
     overflow: 'hidden',
   },
   effectBarFill: {
     height: '100%',
-    backgroundColor: colors.primary,
     borderRadius: 3,
   },
   disabledSection: {
@@ -412,4 +426,3 @@ const styles = StyleSheet.create({
 });
 
 export default EqualizerScreen;
-

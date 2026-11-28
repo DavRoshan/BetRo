@@ -3,14 +3,14 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   FlatList,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
 import { Plus, ListMusic, X } from 'lucide-react-native';
 import { Playlist, Song } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface AddToPlaylistModalProps {
   visible: boolean;
@@ -29,6 +29,7 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
   onSelectPlaylist,
   onCreateNewPlaylist,
 }) => {
+  const { colors } = useTheme();
   if (!song) {return null;}
 
   return (
@@ -39,60 +40,80 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
           <TouchableWithoutFeedback>
-            <View style={styles.container}>
+            <View
+              style={[
+                styles.container,
+                {
+                  backgroundColor: colors.glassStrong,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
               <View style={styles.header}>
                 <View>
-                  <Text style={styles.title}>Add to Playlist</Text>
-                  <Text style={styles.songTitle} numberOfLines={1}>
+                  <Text style={[styles.title, { color: colors.textPrimary }]}>
+                    Add to Playlist
+                  </Text>
+                  <Text style={[styles.songTitle, { color: colors.textMuted }]} numberOfLines={1}>
                     {song.title} - {song.artist}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <WaterButton onPress={onClose} style={styles.closeBtn}>
                   <X size={20} color={colors.textSecondary} />
-                </TouchableOpacity>
+                </WaterButton>
               </View>
 
-              <TouchableOpacity
-                activeOpacity={0.7}
+              <WaterButton
                 onPress={() => {
                   onClose();
                   onCreateNewPlaylist();
                 }}
-                style={styles.newPlaylistBtn}
+                style={[
+                  styles.newPlaylistBtn,
+                  {
+                    backgroundColor: colors.secondaryGlow,
+                    borderColor: colors.glassBorder,
+                  },
+                ]}
               >
-                <View style={styles.plusIcon}>
+                <View style={[styles.plusIcon, { backgroundColor: colors.secondaryGlow }]}>
                   <Plus size={20} color={colors.secondary} />
                 </View>
-                <Text style={styles.newPlaylistText}>New Playlist</Text>
-              </TouchableOpacity>
+                <Text style={[styles.newPlaylistText, { color: colors.secondary }]}>
+                  New Playlist
+                </Text>
+              </WaterButton>
 
               <FlatList
                 data={playlists}
                 keyExtractor={item => item.id}
                 showsVerticalScrollIndicator={false}
                 renderItem={({ item }) => (
-                  <TouchableOpacity
-                    activeOpacity={0.7}
+                  <WaterButton
                     onPress={() => {
                       onSelectPlaylist(item.id);
                       onClose();
                     }}
-                    style={styles.playlistItem}
+                    style={[styles.playlistItem, { borderBottomColor: colors.divider }]}
                   >
                     <ListMusic size={22} color={colors.primaryLight} />
                     <View style={styles.playlistDetails}>
-                      <Text style={styles.playlistName}>{item.name}</Text>
-                      <Text style={styles.playlistCount}>
+                      <Text style={[styles.playlistName, { color: colors.textPrimary }]}>
+                        {item.name}
+                      </Text>
+                      <Text style={[styles.playlistCount, { color: colors.textSecondary }]}>
                         {item.songCount} {item.songCount === 1 ? 'song' : 'songs'}
                       </Text>
                     </View>
-                  </TouchableOpacity>
+                  </WaterButton>
                 )}
                 ListEmptyComponent={
                   <View style={styles.empty}>
-                    <Text style={styles.emptyText}>No playlists yet.</Text>
+                    <Text style={[styles.emptyText, { color: colors.textMuted }]}>
+                      No playlists yet.
+                    </Text>
                   </View>
                 }
                 style={styles.list}
@@ -108,19 +129,16 @@ export const AddToPlaylistModal: React.FC<AddToPlaylistModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 15, 0.75)',
     justifyContent: 'flex-end',
   },
   container: {
-    backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: 36,
     maxHeight: '75%',
     borderWidth: 1,
-    borderColor: colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -131,30 +149,28 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   songTitle: {
     fontSize: 12,
-    color: colors.textMuted,
     marginTop: 2,
     maxWidth: 260,
   },
   closeBtn: {
-    padding: 6,
+    padding: 8,
+    borderRadius: 16,
   },
   newPlaylistBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
     padding: 12,
-    borderRadius: 14,
+    borderRadius: 16,
     marginBottom: 12,
+    borderWidth: 1,
   },
   plusIcon: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: 'rgba(56, 189, 248, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
@@ -162,7 +178,6 @@ const styles = StyleSheet.create({
   newPlaylistText: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.secondary,
   },
   list: {
     marginTop: 6,
@@ -171,8 +186,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
+    paddingHorizontal: 6,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    borderRadius: 12,
   },
   playlistDetails: {
     marginLeft: 14,
@@ -180,11 +196,9 @@ const styles = StyleSheet.create({
   playlistName: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.textPrimary,
   },
   playlistCount: {
     fontSize: 12,
-    color: colors.textSecondary,
     marginTop: 2,
   },
   empty: {
@@ -192,10 +206,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    color: colors.textMuted,
     fontSize: 14,
   },
 });
 
 export default AddToPlaylistModal;
-

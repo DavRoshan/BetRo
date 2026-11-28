@@ -1,15 +1,17 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet, StatusBar } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Headphones } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import databaseService from '../../database/databaseService';
 import scannerService from '../../features/musicScanner/scannerService';
 import { useAppDispatch } from '../../store';
 import { setLibraryData } from '../../store/slices/librarySlice';
 import { setPlaylists, setFavorites } from '../../store/slices/playlistSlice';
+import GlassBackground from '../../components/common/GlassBackground';
 
 export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
 
   useEffect(() => {
     let isMounted = true;
@@ -61,26 +63,35 @@ export const SplashScreen = ({ navigation }: any) => {
   }, [dispatch, navigation]);
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <View style={styles.logoContainer}>
-        <View style={styles.iconCircle}>
+        <View
+          style={[
+            styles.iconCircle,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+              shadowColor: colors.primary,
+            },
+          ]}
+        >
           <Headphones size={54} color={colors.primary} />
         </View>
-        <Text style={styles.appName}>BETRO</Text>
-        <Text style={styles.tagline}>Feel every beat.</Text>
+        <Text style={[styles.appName, { color: colors.textPrimary }]}>BETRO</Text>
+        <Text style={[styles.tagline, { color: colors.secondary }]}>Feel every beat.</Text>
       </View>
       <View style={styles.footer}>
-        <Text style={styles.footerText}>YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.</Text>
+        <Text style={[styles.footerText, { color: colors.textMuted }]}>
+          YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.
+        </Text>
       </View>
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
     alignItems: 'center',
     justifyContent: 'center',
     padding: 24,
@@ -89,17 +100,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconCircle: {
-    width: 108,
-    height: 108,
-    borderRadius: 54,
-    backgroundColor: colors.surfaceElevated,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.primaryGlow,
-    shadowColor: colors.primary,
+    borderWidth: 1.5,
     shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.5,
+    shadowOpacity: 0.4,
     shadowRadius: 20,
     elevation: 10,
     marginBottom: 24,
@@ -107,13 +115,11 @@ const styles = StyleSheet.create({
   appName: {
     fontSize: 38,
     fontWeight: '900',
-    color: colors.textPrimary,
     letterSpacing: 6,
     marginBottom: 8,
   },
   tagline: {
     fontSize: 16,
-    color: colors.secondary,
     fontWeight: '500',
     letterSpacing: 1,
   },
@@ -124,11 +130,9 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 10,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 2,
     textAlign: 'center',
   },
 });
 
 export default SplashScreen;
-

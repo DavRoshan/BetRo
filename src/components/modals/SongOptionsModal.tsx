@@ -3,7 +3,6 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
   ScrollView,
@@ -19,7 +18,8 @@ import {
   X,
 } from 'lucide-react-native';
 import { Song } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface SongOptionsModalProps {
   visible: boolean;
@@ -44,6 +44,7 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
   onGoToAlbum,
   onGoToArtist,
 }) => {
+  const { colors } = useTheme();
   if (!song) {return null;}
 
   return (
@@ -54,121 +55,134 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
           <TouchableWithoutFeedback>
-            <View style={styles.container}>
+            <View
+              style={[
+                styles.container,
+                {
+                  backgroundColor: colors.glassStrong,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
               {/* Header */}
-              <View style={styles.header}>
+              <View style={[styles.header, { borderBottomColor: colors.divider }]}>
                 <View style={styles.songInfo}>
-                  <Text style={styles.title} numberOfLines={1}>
+                  <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
                     {song.title}
                   </Text>
-                  <Text style={styles.artist} numberOfLines={1}>
+                  <Text style={[styles.artist, { color: colors.textSecondary }]} numberOfLines={1}>
                     {song.artist} • {song.album}
                   </Text>
                 </View>
-                <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <WaterButton onPress={onClose} style={styles.closeBtn}>
                   <X size={20} color={colors.textSecondary} />
-                </TouchableOpacity>
+                </WaterButton>
               </View>
 
               <ScrollView showsVerticalScrollIndicator={false}>
-                {/* Play Next */}
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <WaterButton
                   onPress={() => {
                     onPlayNext();
                     onClose();
                   }}
-                  style={styles.optionItem}
+                  style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                 >
                   <PlayCircle size={20} color={colors.secondary} />
-                  <Text style={styles.optionText}>Play Next</Text>
-                </TouchableOpacity>
+                  <Text style={[styles.optionText, { color: colors.textPrimary }]}>Play Next</Text>
+                </WaterButton>
 
-                {/* Add to Queue */}
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <WaterButton
                   onPress={() => {
                     onAddToQueue();
                     onClose();
                   }}
-                  style={styles.optionItem}
+                  style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                 >
                   <ListPlus size={20} color={colors.primaryLight} />
-                  <Text style={styles.optionText}>Add to Playing Queue</Text>
-                </TouchableOpacity>
+                  <Text style={[styles.optionText, { color: colors.textPrimary }]}>
+                    Add to Playing Queue
+                  </Text>
+                </WaterButton>
 
-                {/* Add to Playlist */}
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <WaterButton
                   onPress={() => {
                     onClose();
                     onAddToPlaylist();
                   }}
-                  style={styles.optionItem}
+                  style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                 >
                   <FolderPlus size={20} color={colors.textPrimary} />
-                  <Text style={styles.optionText}>Add to Playlist</Text>
-                </TouchableOpacity>
+                  <Text style={[styles.optionText, { color: colors.textPrimary }]}>
+                    Add to Playlist
+                  </Text>
+                </WaterButton>
 
-                {/* Favorite Toggle */}
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <WaterButton
                   onPress={() => {
                     onToggleFavorite();
                     onClose();
                   }}
-                  style={styles.optionItem}
+                  style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                 >
                   <Heart
                     size={20}
                     color={song.isFavorite ? colors.accentRose : colors.textPrimary}
                     fill={song.isFavorite ? colors.accentRose : 'transparent'}
                   />
-                  <Text style={styles.optionText}>
+                  <Text style={[styles.optionText, { color: colors.textPrimary }]}>
                     {song.isFavorite ? 'Remove from Favourites' : 'Add to Favourites'}
                   </Text>
-                </TouchableOpacity>
+                </WaterButton>
 
-                {/* Go to Album */}
                 {onGoToAlbum && (
-                  <TouchableOpacity
-                    activeOpacity={0.7}
+                  <WaterButton
                     onPress={() => {
                       onClose();
                       onGoToAlbum();
                     }}
-                    style={styles.optionItem}
+                    style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                   >
                     <Disc3 size={20} color={colors.textPrimary} />
-                    <Text style={styles.optionText}>Go to Album ({song.album})</Text>
-                  </TouchableOpacity>
+                    <Text style={[styles.optionText, { color: colors.textPrimary }]}>
+                      Go to Album ({song.album})
+                    </Text>
+                  </WaterButton>
                 )}
 
-                {/* Go to Artist */}
                 {onGoToArtist && (
-                  <TouchableOpacity
-                    activeOpacity={0.7}
+                  <WaterButton
                     onPress={() => {
                       onClose();
                       onGoToArtist();
                     }}
-                    style={styles.optionItem}
+                    style={[styles.optionItem, { borderBottomColor: colors.divider }]}
                   >
                     <Mic2 size={20} color={colors.textPrimary} />
-                    <Text style={styles.optionText}>Go to Artist ({song.artist})</Text>
-                  </TouchableOpacity>
+                    <Text style={[styles.optionText, { color: colors.textPrimary }]}>
+                      Go to Artist ({song.artist})
+                    </Text>
+                  </WaterButton>
                 )}
 
-                {/* File Details Info Box */}
-                <View style={styles.infoBox}>
+                <View
+                  style={[
+                    styles.infoBox,
+                    {
+                      backgroundColor: colors.glassBackground,
+                      borderColor: colors.glassBorder,
+                    },
+                  ]}
+                >
                   <View style={styles.infoRow}>
                     <Info size={14} color={colors.textMuted} />
-                    <Text style={styles.infoLabel}>Path: {song.filePath}</Text>
+                    <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
+                      Path: {song.filePath}
+                    </Text>
                   </View>
                   {song.size ? (
-                    <Text style={styles.infoLabel}>
+                    <Text style={[styles.infoLabel, { color: colors.textMuted }]}>
                       Size: {(song.size / (1024 * 1024)).toFixed(2)} MB • {song.mimeType}
                     </Text>
                   ) : null}
@@ -185,19 +199,16 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 15, 0.75)',
     justifyContent: 'flex-end',
   },
   container: {
-    backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: 36,
     maxHeight: '75%',
     borderWidth: 1,
-    borderColor: colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -205,7 +216,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingBottom: 16,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
     marginBottom: 8,
   },
   songInfo: {
@@ -215,36 +225,33 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   artist: {
     fontSize: 13,
-    color: colors.textSecondary,
     marginTop: 2,
   },
   closeBtn: {
-    padding: 6,
+    padding: 8,
+    borderRadius: 16,
   },
   optionItem: {
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 14,
+    paddingHorizontal: 6,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
+    borderRadius: 12,
   },
   optionText: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.textPrimary,
     marginLeft: 16,
   },
   infoBox: {
     marginTop: 16,
     padding: 12,
-    backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   infoRow: {
     flexDirection: 'row',
@@ -253,11 +260,9 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 11,
-    color: colors.textMuted,
     marginLeft: 6,
     flexShrink: 1,
   },
 });
 
 export default SongOptionsModal;
-

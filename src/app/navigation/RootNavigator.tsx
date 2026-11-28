@@ -11,16 +11,20 @@ import ArtistDetailScreen from '../../screens/artists/ArtistDetailScreen';
 import FolderDetailScreen from '../../screens/folders/FolderDetailScreen';
 import PlaylistDetailScreen from '../../screens/playlists/PlaylistDetailScreen';
 
+import { useTheme } from '../../theme/useTheme';
+
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export const RootNavigator = () => {
+  const { colors } = useTheme();
+
   return (
     <Stack.Navigator
       initialRouteName="Splash"
       screenOptions={{
         headerShown: false,
         animation: 'slide_from_right',
-        contentStyle: { backgroundColor: '#0A0A0F' },
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen name="Splash" component={SplashScreen} />

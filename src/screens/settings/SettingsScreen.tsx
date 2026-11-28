@@ -3,10 +3,8 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   ScrollView,
   Switch,
-  StatusBar,
 } from 'react-native';
 import {
   RefreshCw,
@@ -15,22 +13,28 @@ import {
   Headphones,
   FolderMinus,
   Sparkles,
+  Sun,
+  Moon,
 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setAutoScanOnStart,
   setPauseOnHeadphoneDisconnect,
   setGaplessPlayback,
+  setThemeMode,
 } from '../../store/slices/settingsSlice';
 import scannerService from '../../features/musicScanner/scannerService';
 import { FileImporterService } from '../../features/musicScanner/fileImporterService';
 import databaseService from '../../database/databaseService';
 import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 
 export const SettingsScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors, isDark } = useTheme();
   const autoScanOnStart = useAppSelector(state => state.settings.autoScanOnStart);
   const pauseOnDisconnect = useAppSelector(
     state => state.settings.pauseOnHeadphoneDisconnect
@@ -82,59 +86,134 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
-      <Header title="Settings" subtitle="Preferences & Audio Engine" />
+    <GlassBackground style={styles.container}>
+      <Header title="Settings" subtitle="Appearance, Glass UI & Audio Engine" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        {/* Section: Glassmorphism Theme */}
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          APPEARANCE (GLASSMORPHISM)
+        </Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <View style={styles.themeRow}>
+            <WaterButton
+              onPress={() => dispatch(setThemeMode('dark'))}
+              style={[
+                styles.themeOption,
+                {
+                  backgroundColor: isDark ? colors.primaryGlow : 'transparent',
+                  borderColor: isDark ? colors.primary : colors.glassBorder,
+                },
+              ]}
+            >
+              <Moon size={18} color={isDark ? colors.primaryLight : colors.textMuted} />
+              <View style={styles.themeLabelBox}>
+                <Text
+                  style={[
+                    styles.themeTitle,
+                    { color: isDark ? colors.textPrimary : colors.textSecondary },
+                  ]}
+                >
+                  AMOLED Black
+                </Text>
+                <Text style={[styles.themeSub, { color: colors.textMuted }]}>
+                  Pure #000 Glass
+                </Text>
+              </View>
+            </WaterButton>
+
+            <WaterButton
+              onPress={() => dispatch(setThemeMode('light'))}
+              style={[
+                styles.themeOption,
+                {
+                  backgroundColor: !isDark ? colors.secondaryGlow : 'transparent',
+                  borderColor: !isDark ? colors.secondary : colors.glassBorder,
+                },
+              ]}
+            >
+              <Sun size={18} color={!isDark ? colors.secondary : colors.textMuted} />
+              <View style={styles.themeLabelBox}>
+                <Text
+                  style={[
+                    styles.themeTitle,
+                    { color: !isDark ? colors.textPrimary : colors.textSecondary },
+                  ]}
+                >
+                  Milk White
+                </Text>
+                <Text style={[styles.themeSub, { color: colors.textMuted }]}>
+                  Frosted Light
+                </Text>
+              </View>
+            </WaterButton>
+          </View>
+        </View>
+
         {/* Section: Library & Scanning */}
-        <Text style={styles.sectionHeader}>LIBRARY & SCANNING</Text>
-        <View style={styles.card}>
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={handleManualScan}
-            style={styles.rowItem}
-          >
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          LIBRARY & SCANNING
+        </Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <WaterButton onPress={handleManualScan} style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <RefreshCw size={20} color={colors.primaryLight} />
               <View style={styles.textContainer}>
-                <Text style={styles.itemTitle}>Rescan Device Audio</Text>
-                <Text style={styles.itemSubtitle}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Rescan Device Audio
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
                   Scan MediaStore and local storage for new tracks
                 </Text>
               </View>
             </View>
-          </TouchableOpacity>
+          </WaterButton>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={handleImport}
-            style={styles.rowItem}
-          >
+          <WaterButton onPress={handleImport} style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <FolderDown size={20} color={colors.secondary} />
               <View style={styles.textContainer}>
-                <Text style={styles.itemTitle}>Import Audio Files</Text>
-                <Text style={styles.itemSubtitle}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Import Audio Files
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
                   Pick audio files from Files app into BETRO sandbox
                 </Text>
               </View>
             </View>
-          </TouchableOpacity>
+          </WaterButton>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
           <View style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <Shield size={20} color={colors.accentEmerald} />
               <View style={styles.textContainer}>
-                <Text style={styles.itemTitle}>Scan on App Start</Text>
-                <Text style={styles.itemSubtitle}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Scan on App Start
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
                   Automatically check for new songs when app opens
                 </Text>
               </View>
@@ -151,14 +230,26 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
         </View>
 
         {/* Section: Audio Playback */}
-        <Text style={styles.sectionHeader}>AUDIO PLAYBACK ENGINE</Text>
-        <View style={styles.card}>
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          AUDIO PLAYBACK ENGINE
+        </Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
           <View style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <Headphones size={20} color={colors.secondary} />
               <View style={styles.textContainer}>
-                <Text style={styles.itemTitle}>Headphone Disconnect</Text>
-                <Text style={styles.itemSubtitle}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Headphone Disconnect
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
                   Pause playback when headphones or Bluetooth disconnect
                 </Text>
               </View>
@@ -173,14 +264,16 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
             />
           </View>
 
-          <View style={styles.divider} />
+          <View style={[styles.divider, { backgroundColor: colors.divider }]} />
 
           <View style={styles.rowItem}>
             <View style={styles.rowLeft}>
               <Sparkles size={20} color={colors.primaryLight} />
               <View style={styles.textContainer}>
-                <Text style={styles.itemTitle}>Gapless Playback</Text>
-                <Text style={styles.itemSubtitle}>
+                <Text style={[styles.itemTitle, { color: colors.textPrimary }]}>
+                  Gapless Playback
+                </Text>
+                <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
                   Seamless transition between consecutive tracks
                 </Text>
               </View>
@@ -197,12 +290,28 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
         </View>
 
         {/* Section: Filtered Folders */}
-        <Text style={styles.sectionHeader}>EXCLUDED FOLDERS</Text>
-        <View style={styles.card}>
+        <Text style={[styles.sectionHeader, { color: colors.textMuted }]}>
+          EXCLUDED FOLDERS
+        </Text>
+        <View
+          style={[
+            styles.card,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
           {excludedFolders.map((folder) => (
-            <View key={folder} style={styles.folderRow}>
+            <View
+              key={folder}
+              style={[styles.folderRow, { borderBottomColor: colors.divider }]}
+            >
               <FolderMinus size={18} color={colors.accentRose} />
-              <Text style={styles.folderPath} numberOfLines={1}>
+              <Text
+                style={[styles.folderPath, { color: colors.textSecondary }]}
+                numberOfLines={1}
+              >
                 {folder}
               </Text>
             </View>
@@ -211,41 +320,63 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
 
         {/* App Branding Footer */}
         <View style={styles.aboutBox}>
-          <Text style={styles.aboutTitle}>BETRO</Text>
-          <Text style={styles.aboutVersion}>Version 1.0.0 (Offline Edition)</Text>
-          <Text style={styles.aboutTagline}>
+          <Text style={[styles.aboutTitle, { color: colors.textPrimary }]}>BETRO</Text>
+          <Text style={[styles.aboutVersion, { color: colors.secondary }]}>
+            Version 1.0.0 (Glass Edition)
+          </Text>
+          <Text style={[styles.aboutTagline, { color: colors.textMuted }]}>
             Feel every beat. No accounts. No tracking. Pure local audio.
           </Text>
         </View>
       </ScrollView>
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   scrollContent: {
-    paddingBottom: 120,
+    paddingBottom: 150,
     paddingHorizontal: 16,
   },
   sectionHeader: {
     fontSize: 12,
     fontWeight: '700',
-    color: colors.textMuted,
     letterSpacing: 1.2,
     marginTop: 20,
     marginBottom: 8,
     marginLeft: 4,
   },
   card: {
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 18,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: colors.border,
     overflow: 'hidden',
+  },
+  themeRow: {
+    flexDirection: 'row',
+    padding: 10,
+    gap: 10,
+  },
+  themeOption: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+  },
+  themeLabelBox: {
+    marginLeft: 10,
+  },
+  themeTitle: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  themeSub: {
+    fontSize: 11,
+    marginTop: 1,
   },
   rowItem: {
     flexDirection: 'row',
@@ -266,16 +397,13 @@ const styles = StyleSheet.create({
   itemTitle: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.textPrimary,
   },
   itemSubtitle: {
     fontSize: 12,
-    color: colors.textMuted,
     marginTop: 2,
   },
   divider: {
     height: 1,
-    backgroundColor: colors.divider,
     marginHorizontal: 16,
   },
   folderRow: {
@@ -283,11 +411,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: 12,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
   },
   folderPath: {
     fontSize: 12,
-    color: colors.textSecondary,
     marginLeft: 10,
     flex: 1,
   },
@@ -299,21 +425,17 @@ const styles = StyleSheet.create({
   aboutTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: colors.textPrimary,
     letterSpacing: 3,
   },
   aboutVersion: {
     fontSize: 12,
-    color: colors.secondary,
     marginTop: 2,
   },
   aboutTagline: {
     fontSize: 11,
-    color: colors.textMuted,
     marginTop: 6,
     textAlign: 'center',
   },
 });
 
 export default SettingsScreen;
-

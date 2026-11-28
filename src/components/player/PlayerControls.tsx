@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, StyleSheet } from 'react-native';
 import {
   Play,
   Pause,
@@ -10,7 +10,8 @@ import {
   Repeat1,
 } from 'lucide-react-native';
 import { RepeatMode } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface PlayerControlsProps {
   isPlaying: boolean;
@@ -33,68 +34,102 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
   onToggleShuffle,
   onCycleRepeat,
 }) => {
+  const { colors } = useTheme();
+
   return (
     <View style={styles.container}>
       {/* Shuffle Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <WaterButton
         onPress={onToggleShuffle}
-        style={styles.auxButton}
+        style={[
+          styles.auxButton,
+          {
+            backgroundColor: isShuffle ? colors.secondaryGlow : colors.glassBackground,
+            borderColor: isShuffle ? colors.secondary : colors.glassBorder,
+          },
+        ]}
       >
         <Shuffle
-          size={22}
+          size={20}
           color={isShuffle ? colors.secondary : colors.textMuted}
         />
-        {isShuffle && <View style={styles.activeDot} />}
-      </TouchableOpacity>
+        {isShuffle && (
+          <View style={[styles.activeDot, { backgroundColor: colors.secondary }]} />
+        )}
+      </WaterButton>
 
       {/* Previous Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <WaterButton
         onPress={onPrevious}
-        style={styles.mainControl}
+        style={[
+          styles.mainControl,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
       >
-        <SkipBack size={28} color={colors.textPrimary} />
-      </TouchableOpacity>
+        <SkipBack size={26} color={colors.textPrimary} />
+      </WaterButton>
 
-      {/* Main Play / Pause Button */}
-      <TouchableOpacity
-        activeOpacity={0.85}
+      {/* Main Play / Pause Water-Drop Glass Button */}
+      <WaterButton
         onPress={onPlayPause}
-        style={styles.playPauseButton}
+        rippleColor="rgba(255, 255, 255, 0.5)"
+        scaleTo={0.88}
+        style={[
+          styles.playPauseButton,
+          {
+            backgroundColor: colors.primary,
+            borderColor: colors.glassSpecular,
+            shadowColor: colors.primary,
+          },
+        ]}
       >
         {isPlaying ? (
           <Pause size={32} color="#FFFFFF" fill="#FFFFFF" />
         ) : (
-          <Play size={32} color="#FFFFFF" fill="#FFFFFF" style={{ marginLeft: 3 }} />
+          <Play size={32} color="#FFFFFF" fill="#FFFFFF" style={styles.playIcon} />
         )}
-      </TouchableOpacity>
+      </WaterButton>
 
       {/* Next Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <WaterButton
         onPress={onNext}
-        style={styles.mainControl}
+        style={[
+          styles.mainControl,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
       >
-        <SkipForward size={28} color={colors.textPrimary} />
-      </TouchableOpacity>
+        <SkipForward size={26} color={colors.textPrimary} />
+      </WaterButton>
 
       {/* Repeat Button */}
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <WaterButton
         onPress={onCycleRepeat}
-        style={styles.auxButton}
+        style={[
+          styles.auxButton,
+          {
+            backgroundColor: repeatMode !== 'off' ? colors.secondaryGlow : colors.glassBackground,
+            borderColor: repeatMode !== 'off' ? colors.secondary : colors.glassBorder,
+          },
+        ]}
       >
         {repeatMode === 'one' ? (
-          <Repeat1 size={22} color={colors.secondary} />
+          <Repeat1 size={20} color={colors.secondary} />
         ) : (
           <Repeat
-            size={22}
+            size={20}
             color={repeatMode === 'all' ? colors.secondary : colors.textMuted}
           />
         )}
-        {repeatMode !== 'off' && <View style={styles.activeDot} />}
-      </TouchableOpacity>
+        {repeatMode !== 'off' && (
+          <View style={[styles.activeDot, { backgroundColor: colors.secondary }]} />
+        )}
+      </WaterButton>
     </View>
   );
 };
@@ -104,41 +139,49 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 32,
-    marginVertical: 16,
+    paddingHorizontal: 26,
+    marginVertical: 14,
     width: '100%',
   },
   auxButton: {
-    padding: 10,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+    borderWidth: 1,
   },
   activeDot: {
     position: 'absolute',
-    bottom: 2,
+    bottom: 4,
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.secondary,
   },
   mainControl: {
-    padding: 12,
-  },
-  playPauseButton: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: colors.primary,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.5,
-    shadowRadius: 16,
-    elevation: 8,
+    borderWidth: 1,
+  },
+  playPauseButton: {
+    width: 74,
+    height: 74,
+    borderRadius: 37,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1.5,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.45,
+    shadowRadius: 18,
+    elevation: 10,
+  },
+  playIcon: {
+    marginLeft: 3,
   },
 });
 
 export default PlayerControls;
-

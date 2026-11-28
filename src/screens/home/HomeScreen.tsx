@@ -4,19 +4,20 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   FlatList,
-  StatusBar,
 } from 'react-native';
-import { Shuffle, Sparkles } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { Shuffle, Sparkles, Sun, Moon } from 'lucide-react-native';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { addPlaylist } from '../../store/slices/playlistSlice';
+import { toggleThemeMode } from '../../store/slices/settingsSlice';
 import databaseService from '../../database/databaseService';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SectionHeader from '../../components/common/SectionHeader';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -28,6 +29,7 @@ import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
 
 export const HomeScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors, isDark } = useTheme();
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
   const artists = useAppSelector(state => state.library.artists);
@@ -79,60 +81,125 @@ export const HomeScreen = ({ navigation }: any) => {
   const recentlyAddedSongs = [...songs].sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0)).slice(0, 10);
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title="BETRO"
         subtitle="Feel every beat"
         rightAction={
-          <TouchableOpacity
-            style={styles.headerBadge}
-            onPress={() => navigation.navigate('Equalizer')}
-          >
-            <Sparkles size={18} color={colors.secondary} />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <WaterButton
+              onPress={() => dispatch(toggleThemeMode())}
+              style={[
+                styles.headerBadge,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                  marginRight: 8,
+                },
+              ]}
+            >
+              {isDark ? (
+                <Sun size={18} color={colors.secondary} />
+              ) : (
+                <Moon size={18} color={colors.primary} />
+              )}
+            </WaterButton>
+            <WaterButton
+              style={[
+                styles.headerBadge,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+              onPress={() => navigation.navigate('Equalizer')}
+            >
+              <Sparkles size={18} color={colors.secondary} />
+            </WaterButton>
+          </View>
         }
       />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Quick Action Banner */}
-        <View style={styles.heroBanner}>
+        {/* Quick Action Glass Hero Banner */}
+        <View
+          style={[
+            styles.heroBanner,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+              shadowColor: colors.shadowColor,
+            },
+          ]}
+        >
           <View>
-            <Text style={styles.heroTitle}>Your Local Music</Text>
-            <Text style={styles.heroSubtitle}>
+            <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
+              Your Local Music
+            </Text>
+            <Text style={[styles.heroSubtitle, { color: colors.secondary }]}>
               {songs.length} songs • 100% Offline
             </Text>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <WaterButton
             onPress={handleShuffleAll}
-            style={styles.shuffleButton}
+            rippleColor="rgba(255, 255, 255, 0.45)"
+            style={[
+              styles.shuffleButton,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+              },
+            ]}
           >
             <Shuffle size={18} color="#FFFFFF" />
             <Text style={styles.shuffleText}>Shuffle</Text>
-          </TouchableOpacity>
+          </WaterButton>
         </View>
 
-        {/* Quick Category Buttons */}
+        {/* Quick Category Glass Pills */}
         <View style={styles.categoryRow}>
-          <TouchableOpacity
-            style={styles.categoryPill}
+          <WaterButton
+            style={[
+              styles.categoryPill,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
             onPress={() => navigation.navigate('LibraryTab')}
           >
-            <Text style={styles.categoryPillText}>Songs ({songs.length})</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.categoryPill}
+            <Text style={[styles.categoryPillText, { color: colors.textSecondary }]}>
+              Songs ({songs.length})
+            </Text>
+          </WaterButton>
+          <WaterButton
+            style={[
+              styles.categoryPill,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
             onPress={() => navigation.navigate('PlaylistsTab')}
           >
-            <Text style={styles.categoryPillText}>Playlists ({playlists.length})</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={styles.categoryPill}
+            <Text style={[styles.categoryPillText, { color: colors.textSecondary }]}>
+              Playlists ({playlists.length})
+            </Text>
+          </WaterButton>
+          <WaterButton
+            style={[
+              styles.categoryPill,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
             onPress={() => navigation.navigate('Equalizer')}
           >
-            <Text style={styles.categoryPillText}>Equalizer</Text>
-          </TouchableOpacity>
+            <Text style={[styles.categoryPillText, { color: colors.textSecondary }]}>
+              Equalizer
+            </Text>
+          </WaterButton>
         </View>
 
         {/* Favourites Section */}
@@ -175,7 +242,7 @@ export const HomeScreen = ({ navigation }: any) => {
               data={albums}
               keyExtractor={item => item.id}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16 }}
+              contentContainerStyle={styles.horizontalList}
               renderItem={({ item }) => (
                 <AlbumCard
                   album={item}
@@ -211,7 +278,7 @@ export const HomeScreen = ({ navigation }: any) => {
               data={artists}
               keyExtractor={item => item.id}
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={{ paddingHorizontal: 16 }}
+              contentContainerStyle={styles.horizontalList}
               renderItem={({ item }) => (
                 <ArtistCard
                   artist={item}
@@ -293,61 +360,65 @@ export const HomeScreen = ({ navigation }: any) => {
         onClose={() => setCreatePlaylistModalVisible(false)}
         onCreate={handleCreatePlaylist}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   headerBadge: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
+    borderWidth: 1,
   },
   scrollContent: {
-    paddingBottom: 110,
+    paddingBottom: 150,
+  },
+  horizontalList: {
+    paddingHorizontal: 16,
   },
   heroBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.surfaceElevated,
     marginHorizontal: 16,
     marginVertical: 12,
     padding: 20,
-    borderRadius: 20,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.16,
+    shadowRadius: 16,
+    elevation: 6,
   },
   heroTitle: {
     fontSize: 20,
     fontWeight: '800',
-    color: colors.textPrimary,
   },
   heroSubtitle: {
     fontSize: 13,
-    color: colors.secondary,
     marginTop: 4,
-    fontWeight: '500',
+    fontWeight: '600',
   },
   shuffleButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primary,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 20,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 4 },
+    borderRadius: 22,
+    shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
+    shadowRadius: 10,
+    elevation: 6,
   },
   shuffleText: {
     fontSize: 14,
@@ -361,17 +432,14 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   categoryPill: {
-    backgroundColor: colors.surfaceElevated,
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 20,
     marginRight: 8,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   categoryPillText: {
     fontSize: 13,
-    color: colors.textSecondary,
     fontWeight: '600',
   },
   section: {
@@ -380,4 +448,3 @@ const styles = StyleSheet.create({
 });
 
 export default HomeScreen;
-

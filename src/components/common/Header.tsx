@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { ChevronLeft } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from './WaterButton';
 
 interface HeaderProps {
   title: string;
@@ -18,25 +19,32 @@ export const Header: React.FC<HeaderProps> = ({
   onBack,
   rightAction,
 }) => {
+  const { colors } = useTheme();
+
   return (
     <View style={styles.container}>
       <View style={styles.left}>
         {showBack && (
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <WaterButton
             onPress={onBack}
-            style={styles.backButton}
+            style={[
+              styles.backButton,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
           >
-            <ChevronLeft size={24} color={colors.textPrimary} />
-          </TouchableOpacity>
+            <ChevronLeft size={22} color={colors.textPrimary} />
+          </WaterButton>
         )}
-        <View>
-          <Text style={styles.title} numberOfLines={1}>
+        <View style={styles.titleWrap}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
             {title}
           </Text>
           {subtitle && (
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
               {subtitle}
             </Text>
           )}
@@ -54,7 +62,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: colors.background,
+    backgroundColor: 'transparent',
   },
   left: {
     flexDirection: 'row',
@@ -65,21 +73,22 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
+    borderWidth: 1,
+  },
+  titleWrap: {
+    flex: 1,
   },
   title: {
     fontSize: 22,
-    fontWeight: '700',
-    color: colors.textPrimary,
-    letterSpacing: -0.3,
+    fontWeight: '800',
+    letterSpacing: -0.4,
   },
   subtitle: {
     fontSize: 12,
     fontWeight: '500',
-    color: colors.textMuted,
     marginTop: 2,
   },
   right: {
@@ -89,4 +98,3 @@ const styles = StyleSheet.create({
 });
 
 export default Header;
-

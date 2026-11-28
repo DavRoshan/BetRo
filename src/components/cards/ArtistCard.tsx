@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { Mic2 } from 'lucide-react-native';
 import { Artist } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface ArtistCardProps {
   artist: Artist;
@@ -15,16 +16,31 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
   onPress,
   size = 100,
 }) => {
+  const { colors } = useTheme();
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
+    <WaterButton
       onPress={onPress}
-      style={[styles.container, { width: size + 16 }]}
+      scaleTo={0.95}
+      style={[
+        styles.container,
+        {
+          width: size + 18,
+          backgroundColor: colors.glassBackground,
+          borderColor: colors.glassBorder,
+        },
+      ]}
     >
       <View
         style={[
           styles.avatarContainer,
-          { width: size, height: size, borderRadius: size / 2 },
+          {
+            width: size,
+            height: size,
+            borderRadius: size / 2,
+            backgroundColor: colors.surfaceHighlight,
+            borderColor: colors.glassBorder,
+          },
         ]}
       >
         {artist.artworkUri ? (
@@ -35,13 +51,13 @@ export const ArtistCard: React.FC<ArtistCardProps> = ({
           </View>
         )}
       </View>
-      <Text style={styles.name} numberOfLines={1}>
+      <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
         {artist.name}
       </Text>
-      <Text style={styles.subtitle} numberOfLines={1}>
+      <Text style={[styles.subtitle, { color: colors.textMuted }]} numberOfLines={1}>
         {artist.songCount} {artist.songCount === 1 ? 'song' : 'songs'}
       </Text>
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
@@ -50,12 +66,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 12,
     marginVertical: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 8,
+    borderRadius: 20,
+    borderWidth: 1,
   },
   avatarContainer: {
     overflow: 'hidden',
-    backgroundColor: colors.surfaceElevated,
-    borderWidth: 2,
-    borderColor: colors.border,
+    borderWidth: 1.5,
   },
   avatar: {
     width: '100%',
@@ -66,22 +84,18 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceElevated,
   },
   name: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textPrimary,
     marginTop: 8,
     textAlign: 'center',
   },
   subtitle: {
     fontSize: 11,
-    color: colors.textMuted,
     marginTop: 2,
     textAlign: 'center',
   },
 });
 
 export default ArtistCard;
-

@@ -5,17 +5,17 @@ import {
   StyleSheet,
   FlatList,
   Image,
-  TouchableOpacity,
-  StatusBar,
 } from 'react-native';
 import { Play, Shuffle, Disc3 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
+import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
@@ -24,6 +24,7 @@ import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 export const AlbumDetailScreen = ({ route, navigation }: any) => {
   const { title } = route.params;
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const playlists = useAppSelector(state => state.playlists.playlists);
@@ -51,7 +52,8 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
   const handleShuffle = async () => {
     if (albumSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * albumSongs.length);
-    await audioService.toggleShuffle();
+    await audioService.setShuffleEnabled(true);
+    dispatch(setShuffle(true));
     await handlePlaySong(albumSongs[randomIndex]);
   };
 
@@ -64,8 +66,7 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
   const artistName = albumSongs[0]?.artist || 'Unknown Artist';
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title=""
         showBack
@@ -79,7 +80,16 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
-            <View style={styles.artworkContainer}>
+            <View
+              style={[
+                styles.artworkContainer,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                  shadowColor: colors.primary,
+                },
+              ]}
+            >
               {firstArtwork ? (
                 <Image source={{ uri: firstArtwork }} style={styles.artwork} />
               ) : (
@@ -89,30 +99,35 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
               )}
             </View>
 
-            <Text style={styles.albumTitle}>{title}</Text>
-            <Text style={styles.albumArtist}>{artistName}</Text>
-            <Text style={styles.albumMeta}>
+            <Text style={[styles.albumTitle, { color: colors.textPrimary }]}>{title}</Text>
+            <Text style={[styles.albumArtist, { color: colors.secondary }]}>{artistName}</Text>
+            <Text style={[styles.albumMeta, { color: colors.textMuted }]}>
               {albumSongs.length} {albumSongs.length === 1 ? 'song' : 'songs'}
             </Text>
 
             <View style={styles.buttonRow}>
-              <TouchableOpacity
-                activeOpacity={0.85}
+              <WaterButton
                 onPress={() => albumSongs.length > 0 && handlePlaySong(albumSongs[0])}
-                style={styles.playButton}
+                rippleColor="rgba(255, 255, 255, 0.45)"
+                style={[styles.playButton, { backgroundColor: colors.primary }]}
               >
                 <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
                 <Text style={styles.playText}>Play</Text>
-              </TouchableOpacity>
+              </WaterButton>
 
-              <TouchableOpacity
-                activeOpacity={0.8}
+              <WaterButton
                 onPress={handleShuffle}
-                style={styles.shuffleButton}
+                style={[
+                  styles.shuffleButton,
+                  {
+                    backgroundColor: colors.glassBackground,
+                    borderColor: colors.glassBorder,
+                  },
+                ]}
               >
                 <Shuffle size={18} color={colors.textPrimary} />
-                <Text style={styles.shuffleText}>Shuffle</Text>
-              </TouchableOpacity>
+                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
+              </WaterButton>
             </View>
           </View>
         }
@@ -153,14 +168,13 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
         }}
         onCreateNewPlaylist={() => {}}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerComponent: {
     alignItems: 'center',
@@ -168,19 +182,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   artworkContainer: {
-    width: 180,
-    height: 180,
-    borderRadius: 20,
-    backgroundColor: colors.surfaceElevated,
+    width: 190,
+    height: 190,
+    borderRadius: 26,
     overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: colors.border,
-    shadowColor: colors.primary,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 16,
-    elevation: 8,
+    borderWidth: 1.5,
     marginBottom: 16,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    elevation: 10,
   },
   artwork: {
     width: '100%',
@@ -195,18 +206,16 @@ const styles = StyleSheet.create({
   albumTitle: {
     fontSize: 22,
     fontWeight: '800',
-    color: colors.textPrimary,
     textAlign: 'center',
   },
   albumArtist: {
     fontSize: 15,
-    color: colors.secondary,
+    fontWeight: '600',
     marginTop: 4,
   },
   albumMeta: {
     fontSize: 12,
-    color: colors.textMuted,
-    marginTop: 2,
+    marginTop: 4,
   },
   buttonRow: {
     flexDirection: 'row',
@@ -216,9 +225,8 @@ const styles = StyleSheet.create({
   playButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primary,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
   },
   playText: {
@@ -230,23 +238,19 @@ const styles = StyleSheet.create({
   shuffleButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   shuffleText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginLeft: 6,
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 120,
   },
 });
 
 export default AlbumDetailScreen;
-

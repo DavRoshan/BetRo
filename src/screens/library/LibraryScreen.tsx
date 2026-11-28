@@ -3,9 +3,7 @@ import {
   View,
   Text,
   StyleSheet,
-  TouchableOpacity,
   FlatList,
-  StatusBar,
   ActivityIndicator,
 } from 'react-native';
 import {
@@ -16,7 +14,7 @@ import {
   Mic2,
   Folder as FolderIcon,
 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -30,6 +28,8 @@ import {
 } from '../../store/slices/librarySlice';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { addPlaylist } from '../../store/slices/playlistSlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import AlbumCard from '../../components/cards/AlbumCard';
@@ -44,6 +44,7 @@ type LibraryTab = 'songs' | 'albums' | 'artists' | 'folders';
 
 export const LibraryScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
   const artists = useAppSelector(state => state.library.artists);
@@ -120,24 +121,33 @@ export const LibraryScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title="Music Library"
         subtitle={`${songs.length} audio files found`}
         rightAction={
           <View style={styles.headerActions}>
-            <TouchableOpacity
-              activeOpacity={0.7}
+            <WaterButton
               onPress={handleImportFiles}
-              style={styles.actionIcon}
+              style={[
+                styles.actionIcon,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
             >
               <FolderDown size={20} color={colors.secondary} />
-            </TouchableOpacity>
-            <TouchableOpacity
-              activeOpacity={0.7}
+            </WaterButton>
+            <WaterButton
               onPress={handleScan}
-              style={styles.actionIcon}
+              style={[
+                styles.actionIcon,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
               disabled={isScanning}
             >
               {isScanning ? (
@@ -145,26 +155,42 @@ export const LibraryScreen = ({ navigation }: any) => {
               ) : (
                 <RefreshCw size={20} color={colors.primaryLight} />
               )}
-            </TouchableOpacity>
+            </WaterButton>
           </View>
         }
       />
 
-      {/* Library Sub-Tabs */}
-      <View style={styles.tabContainer}>
+      {/* iPhone Glass Segmented Sub-Tabs */}
+      <View
+        style={[
+          styles.tabContainer,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
+      >
         {(['songs', 'albums', 'artists', 'folders'] as LibraryTab[]).map(tab => {
           const isActive = activeTab === tab;
           return (
-            <TouchableOpacity
+            <WaterButton
               key={tab}
-              activeOpacity={0.7}
               onPress={() => setActiveTab(tab)}
-              style={[styles.tabButton, isActive && styles.activeTabButton]}
+              style={[
+                styles.tabButton,
+                isActive && { backgroundColor: colors.primary },
+              ]}
             >
-              <Text style={[styles.tabText, isActive && styles.activeTabText]}>
+              <Text
+                style={[
+                  styles.tabText,
+                  { color: isActive ? '#FFFFFF' : colors.textSecondary },
+                  isActive && styles.activeTabText,
+                ]}
+              >
                 {tab.charAt(0).toUpperCase() + tab.slice(1)}
               </Text>
-            </TouchableOpacity>
+            </WaterButton>
           );
         })}
       </View>
@@ -332,59 +358,51 @@ export const LibraryScreen = ({ navigation }: any) => {
           }
         }}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',
   },
   actionIcon: {
-    padding: 8,
-    marginLeft: 6,
+    padding: 9,
+    marginLeft: 8,
     borderRadius: 20,
-    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
   },
   tabContainer: {
     flexDirection: 'row',
-    backgroundColor: colors.surface,
     padding: 4,
-    borderRadius: 14,
+    borderRadius: 18,
     marginHorizontal: 16,
     marginVertical: 10,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   tabButton: {
     flex: 1,
     paddingVertical: 8,
     alignItems: 'center',
-    borderRadius: 10,
-  },
-  activeTabButton: {
-    backgroundColor: colors.primary,
+    borderRadius: 14,
   },
   tabText: {
     fontSize: 13,
     fontWeight: '600',
-    color: colors.textSecondary,
   },
   activeTabText: {
-    color: '#FFFFFF',
     fontWeight: '700',
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 150,
   },
   gridContent: {
     paddingHorizontal: 16,
-    paddingBottom: 110,
+    paddingBottom: 150,
   },
   columnWrapper: {
     justifyContent: 'space-between',
@@ -392,4 +410,3 @@ const styles = StyleSheet.create({
 });
 
 export default LibraryScreen;
-

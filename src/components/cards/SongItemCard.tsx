@@ -1,14 +1,9 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  TouchableOpacity,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { Music, MoreVertical, Heart, Volume2 } from 'lucide-react-native';
 import { Song } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface SongItemCardProps {
   song: Song;
@@ -27,6 +22,8 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
   onFavoritePress,
   onOptionsPress,
 }) => {
+  const { colors } = useTheme();
+
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
     const remainingSecs = Math.floor(sec % 60);
@@ -34,16 +31,27 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.75}
+    <WaterButton
       onPress={onPress}
+      scaleTo={0.97}
       style={[
         styles.container,
-        isActive && styles.activeContainer,
+        {
+          backgroundColor: isActive ? colors.primaryGlow : colors.glassBackground,
+          borderColor: isActive ? colors.primary : colors.glassBorder,
+        },
       ]}
     >
       {/* Artwork */}
-      <View style={styles.artworkContainer}>
+      <View
+        style={[
+          styles.artworkContainer,
+          {
+            backgroundColor: colors.surfaceHighlight,
+            borderColor: colors.glassBorder,
+          },
+        ]}
+      >
         {song.artworkUri ? (
           <Image source={{ uri: song.artworkUri }} style={styles.artwork} />
         ) : (
@@ -61,20 +69,23 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
       {/* Title & Artist */}
       <View style={styles.infoContainer}>
         <Text
-          style={[styles.title, isActive && styles.activeTitle]}
+          style={[
+            styles.title,
+            { color: isActive ? colors.secondary : colors.textPrimary },
+            isActive && styles.activeTitle,
+          ]}
           numberOfLines={1}
         >
           {song.title}
         </Text>
-        <Text style={styles.artist} numberOfLines={1}>
+        <Text style={[styles.artist, { color: colors.textSecondary }]} numberOfLines={1}>
           {song.artist} • {formatDuration(song.duration)}
         </Text>
       </View>
 
       {/* Favorite Button */}
       {onFavoritePress && (
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={onFavoritePress}
           style={styles.actionIcon}
           hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
@@ -84,21 +95,20 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
             color={song.isFavorite ? colors.accentRose : colors.textMuted}
             fill={song.isFavorite ? colors.accentRose : 'transparent'}
           />
-        </TouchableOpacity>
+        </WaterButton>
       )}
 
       {/* More Options */}
       {onOptionsPress && (
-        <TouchableOpacity
-          activeOpacity={0.7}
+        <WaterButton
           onPress={onOptionsPress}
           style={styles.actionIcon}
           hitSlop={{ top: 10, bottom: 10, left: 8, right: 8 }}
         >
           <MoreVertical size={18} color={colors.textMuted} />
-        </TouchableOpacity>
+        </WaterButton>
       )}
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
@@ -106,41 +116,35 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 14,
-    marginHorizontal: 8,
-    marginVertical: 2,
-    backgroundColor: 'transparent',
-  },
-  activeContainer: {
-    backgroundColor: 'rgba(139, 92, 246, 0.12)',
-    borderLeftWidth: 3,
-    borderLeftColor: colors.primary,
+    borderRadius: 18,
+    marginHorizontal: 14,
+    marginVertical: 4,
+    borderWidth: 1,
   },
   artworkContainer: {
     width: 48,
     height: 48,
-    borderRadius: 10,
+    borderRadius: 12,
     overflow: 'hidden',
     position: 'relative',
-    backgroundColor: colors.surfaceElevated,
+    borderWidth: 1,
   },
   artwork: {
     width: '100%',
     height: '100%',
-    borderRadius: 10,
+    borderRadius: 12,
   },
   placeholderArtwork: {
     width: '100%',
     height: '100%',
-    backgroundColor: colors.surfaceElevated,
     alignItems: 'center',
     justifyContent: 'center',
   },
   playingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(10, 10, 15, 0.65)',
+    backgroundColor: 'rgba(0, 0, 0, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -152,22 +156,19 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 15,
     fontWeight: '600',
-    color: colors.textPrimary,
     marginBottom: 3,
   },
   activeTitle: {
-    color: colors.secondary,
     fontWeight: '700',
   },
   artist: {
     fontSize: 12,
-    color: colors.textSecondary,
   },
   actionIcon: {
-    padding: 6,
-    marginLeft: 4,
+    padding: 7,
+    marginLeft: 2,
+    borderRadius: 16,
   },
 });
 
 export default SongItemCard;
-

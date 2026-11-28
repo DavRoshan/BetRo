@@ -1,16 +1,15 @@
 import React, { useState } from 'react';
 import {
-  View,
   StyleSheet,
-  TouchableOpacity,
   FlatList,
-  StatusBar,
 } from 'react-native';
 import { Plus, ListMusic } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import databaseService from '../../database/databaseService';
 import { addPlaylist } from '../../store/slices/playlistSlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import PlaylistCard from '../../components/cards/PlaylistCard';
 import EmptyState from '../../components/common/EmptyState';
@@ -18,6 +17,7 @@ import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
 
 export const PlaylistsScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const playlists = useAppSelector(state => state.playlists.playlists);
   const [createModalVisible, setCreateModalVisible] = useState(false);
 
@@ -27,19 +27,24 @@ export const PlaylistsScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title="Playlists"
         subtitle={`${playlists.length} custom playlists`}
         rightAction={
-          <TouchableOpacity
-            activeOpacity={0.8}
+          <WaterButton
             onPress={() => setCreateModalVisible(true)}
-            style={styles.addButton}
+            rippleColor="rgba(255, 255, 255, 0.45)"
+            style={[
+              styles.addButton,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+              },
+            ]}
           >
             <Plus size={20} color="#FFFFFF" />
-          </TouchableOpacity>
+          </WaterButton>
         }
       />
 
@@ -75,33 +80,29 @@ export const PlaylistsScreen = ({ navigation }: any) => {
         onClose={() => setCreateModalVisible(false)}
         onCreate={handleCreatePlaylist}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   addButton: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
     elevation: 4,
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 150,
     paddingTop: 8,
   },
 });
 
 export default PlaylistsScreen;
-

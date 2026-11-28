@@ -3,7 +3,6 @@ import {
   Modal,
   View,
   Text,
-  TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
@@ -14,7 +13,8 @@ import {
   cancelSleepTimerAction,
 } from '../../store/slices/playerSlice';
 import audioService from '../../features/audio/audioService';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface SleepTimerModalProps {
   visible: boolean;
@@ -34,6 +34,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
   onClose,
 }) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const sleepTimer = useAppSelector(state => state.player.sleepTimer);
 
   const handleSelectMinutes = (minutes: number) => {
@@ -71,31 +72,39 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
           <TouchableWithoutFeedback>
-            <View style={styles.container}>
+            <View
+              style={[
+                styles.container,
+                {
+                  backgroundColor: colors.glassStrong,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
               <View style={styles.header}>
                 <View style={styles.headerLeft}>
                   <Moon size={22} color={colors.secondary} />
-                  <Text style={styles.title}>Sleep Timer</Text>
+                  <Text style={[styles.title, { color: colors.textPrimary }]}>Sleep Timer</Text>
                 </View>
-                <TouchableOpacity onPress={onClose} style={styles.closeBtn}>
+                <WaterButton onPress={onClose} style={styles.closeBtn}>
                   <X size={20} color={colors.textSecondary} />
-                </TouchableOpacity>
+                </WaterButton>
               </View>
 
               {sleepTimer.isActive && (
-                <View style={styles.activeBanner}>
+                <View style={[styles.activeBanner, { backgroundColor: colors.primaryGlow }]}>
                   <Clock size={16} color={colors.primaryLight} />
-                  <Text style={styles.activeText}>
+                  <Text style={[styles.activeText, { color: colors.primaryLight }]}>
                     Timer active: {Math.ceil(sleepTimer.remainingSeconds / 60)}m remaining
                   </Text>
-                  <TouchableOpacity
+                  <WaterButton
                     onPress={handleStopTimer}
-                    style={styles.turnOffBtn}
+                    style={[styles.turnOffBtn, { backgroundColor: colors.primary }]}
                   >
                     <Text style={styles.turnOffText}>Stop</Text>
-                  </TouchableOpacity>
+                  </WaterButton>
                 </View>
               )}
 
@@ -104,18 +113,23 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                   sleepTimer.isActive &&
                   sleepTimer.durationMinutes === opt.minutes;
                 return (
-                  <TouchableOpacity
+                  <WaterButton
                     key={opt.minutes}
-                    activeOpacity={0.7}
                     onPress={() => handleSelectMinutes(opt.minutes)}
                     style={[
                       styles.optionItem,
-                      isSelected && styles.selectedOption,
+                      { borderBottomColor: colors.divider },
+                      isSelected && {
+                        backgroundColor: colors.secondaryGlow,
+                        borderRadius: 14,
+                        paddingHorizontal: 10,
+                      },
                     ]}
                   >
                     <Text
                       style={[
                         styles.optionLabel,
+                        { color: isSelected ? colors.secondary : colors.textPrimary },
                         isSelected && styles.selectedLabel,
                       ]}
                     >
@@ -124,7 +138,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
                     {isSelected && (
                       <Check size={18} color={colors.secondary} />
                     )}
-                  </TouchableOpacity>
+                  </WaterButton>
                 );
               })}
             </View>
@@ -138,18 +152,15 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 15, 0.75)',
     justifyContent: 'flex-end',
   },
   container: {
-    backgroundColor: colors.surfaceElevated,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: 28,
+    borderTopRightRadius: 28,
     paddingTop: 20,
     paddingHorizontal: 20,
     paddingBottom: 36,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   header: {
     flexDirection: 'row',
@@ -164,17 +175,16 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginLeft: 10,
   },
   closeBtn: {
-    padding: 6,
+    padding: 8,
+    borderRadius: 16,
   },
   activeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(139, 92, 246, 0.15)',
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 12,
     marginBottom: 16,
   },
@@ -182,14 +192,12 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 13,
     fontWeight: '600',
-    color: colors.primaryLight,
     marginLeft: 8,
   },
   turnOffBtn: {
-    backgroundColor: colors.primary,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: 10,
   },
   turnOffText: {
     fontSize: 12,
@@ -202,23 +210,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: colors.divider,
-  },
-  selectedOption: {
-    backgroundColor: 'rgba(56, 189, 248, 0.08)',
-    borderRadius: 10,
-    paddingHorizontal: 8,
   },
   optionLabel: {
     fontSize: 15,
     fontWeight: '500',
-    color: colors.textPrimary,
   },
   selectedLabel: {
-    color: colors.secondary,
     fontWeight: '700',
   },
 });
 
 export default SleepTimerModal;
-

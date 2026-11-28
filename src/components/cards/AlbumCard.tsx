@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { Disc3, Play } from 'lucide-react-native';
 import { Album } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface AlbumCardProps {
   album: Album;
@@ -17,37 +18,63 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
   onPlayPress,
   size = 150,
 }) => {
+  const { colors } = useTheme();
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
+    <WaterButton
       onPress={onPress}
-      style={[styles.container, { width: size }]}
+      scaleTo={0.96}
+      style={[
+        styles.container,
+        {
+          width: size,
+          backgroundColor: colors.glassBackground,
+          borderColor: colors.glassBorder,
+          shadowColor: colors.shadowColor,
+        },
+      ]}
     >
-      <View style={[styles.artworkContainer, { width: size, height: size }]}>
+      <View
+        style={[
+          styles.artworkContainer,
+          {
+            width: size - 16,
+            height: size - 16,
+            backgroundColor: colors.surfaceHighlight,
+            borderColor: colors.glassBorder,
+          },
+        ]}
+      >
         {album.artworkUri ? (
           <Image source={{ uri: album.artworkUri }} style={styles.artwork} />
         ) : (
           <View style={styles.placeholderArtwork}>
-            <Disc3 size={size * 0.4} color={colors.primaryLight} />
+            <Disc3 size={size * 0.36} color={colors.primaryLight} />
           </View>
         )}
         {onPlayPress && (
-          <TouchableOpacity
-            activeOpacity={0.85}
+          <WaterButton
             onPress={onPlayPress}
-            style={styles.playButton}
+            rippleColor="rgba(255, 255, 255, 0.5)"
+            style={[
+              styles.playButton,
+              {
+                backgroundColor: colors.primary,
+                shadowColor: colors.primary,
+              },
+            ]}
           >
-            <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
-          </TouchableOpacity>
+            <Play size={15} color="#FFFFFF" fill="#FFFFFF" />
+          </WaterButton>
         )}
       </View>
-      <Text style={styles.title} numberOfLines={1}>
+      <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
         {album.title}
       </Text>
-      <Text style={styles.subtitle} numberOfLines={1}>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={1}>
         {album.artist} • {album.songCount} {album.songCount === 1 ? 'track' : 'tracks'}
       </Text>
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
@@ -55,14 +82,19 @@ const styles = StyleSheet.create({
   container: {
     marginRight: 14,
     marginVertical: 6,
+    padding: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.14,
+    shadowRadius: 12,
+    elevation: 4,
   },
   artworkContainer: {
-    borderRadius: 16,
-    backgroundColor: colors.surfaceElevated,
+    borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
-    borderColor: colors.border,
   },
   artwork: {
     width: '100%',
@@ -73,36 +105,33 @@ const styles = StyleSheet.create({
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceElevated,
   },
   playButton: {
     position: 'absolute',
-    right: 10,
-    bottom: 10,
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.primary,
+    right: 8,
+    bottom: 8,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 6,
+    shadowOpacity: 0.35,
+    shadowRadius: 8,
     elevation: 6,
   },
   title: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginTop: 8,
     marginBottom: 2,
+    paddingHorizontal: 2,
   },
   subtitle: {
-    fontSize: 12,
-    color: colors.textSecondary,
+    fontSize: 11,
+    paddingHorizontal: 2,
+    marginBottom: 2,
   },
 });
 
 export default AlbumCard;
-

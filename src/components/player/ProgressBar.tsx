@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 
 interface ProgressBarProps {
   position: number;
@@ -13,6 +13,8 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   duration,
   onSeek,
 }) => {
+  const { colors } = useTheme();
+
   const formatTime = (secs: number) => {
     const s = Math.max(0, Math.floor(secs));
     const mins = Math.floor(s / 60);
@@ -39,14 +41,31 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={styles.touchArea}
       >
-        <View style={styles.track}>
-          <View style={[styles.progress, { width: `${progressPercent}%` }]} />
-          <View style={[styles.scrubberThumb, { left: `${progressPercent}%` }]} />
+        <View style={[styles.track, { backgroundColor: colors.playerProgressTrack }]}>
+          <View
+            style={[
+              styles.progress,
+              {
+                width: `${progressPercent}%`,
+                backgroundColor: colors.playerProgressActive,
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.scrubberThumb,
+              {
+                left: `${progressPercent}%`,
+                shadowColor: colors.secondary,
+                borderColor: colors.secondary,
+              },
+            ]}
+          />
         </View>
       </TouchableOpacity>
       <View style={styles.timeLabels}>
-        <Text style={styles.timeText}>{formatTime(position)}</Text>
-        <Text style={styles.timeText}>{formatTime(duration)}</Text>
+        <Text style={[styles.timeText, { color: colors.textMuted }]}>{formatTime(position)}</Text>
+        <Text style={[styles.timeText, { color: colors.textMuted }]}>{formatTime(duration)}</Text>
       </View>
     </View>
   );
@@ -56,34 +75,32 @@ const styles = StyleSheet.create({
   container: {
     width: '100%',
     paddingHorizontal: 24,
-    marginVertical: 12,
+    marginVertical: 8,
   },
   touchArea: {
     paddingVertical: 10,
   },
   track: {
-    height: 5,
-    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+    height: 6,
     borderRadius: 3,
     position: 'relative',
     justifyContent: 'center',
   },
   progress: {
     height: '100%',
-    backgroundColor: colors.secondary,
     borderRadius: 3,
   },
   scrubberThumb: {
     position: 'absolute',
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
     backgroundColor: '#FFFFFF',
-    marginLeft: -7,
-    shadowColor: colors.secondary,
+    borderWidth: 2,
+    marginLeft: -8,
     shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.8,
-    shadowRadius: 4,
+    shadowOpacity: 0.7,
+    shadowRadius: 6,
     elevation: 4,
   },
   timeLabels: {
@@ -93,10 +110,8 @@ const styles = StyleSheet.create({
   },
   timeText: {
     fontSize: 12,
-    fontWeight: '500',
-    color: colors.textMuted,
+    fontWeight: '600',
   },
 });
 
 export default ProgressBar;
-

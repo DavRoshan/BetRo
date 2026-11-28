@@ -4,18 +4,18 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
-  StatusBar,
 } from 'react-native';
 import { Play, Shuffle, ListMusic, Trash2 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
+import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { removePlaylist } from '../../store/slices/playlistSlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
@@ -24,6 +24,7 @@ import SongOptionsModal from '../../components/modals/SongOptionsModal';
 export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const { playlistId, name } = route.params;
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
 
@@ -49,7 +50,8 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const handleShuffle = async () => {
     if (playlistSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * playlistSongs.length);
-    await audioService.toggleShuffle();
+    await audioService.setShuffleEnabled(true);
+    dispatch(setShuffle(true));
     await handlePlaySong(playlistSongs[randomIndex]);
   };
 
@@ -60,20 +62,18 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title=""
         showBack
         onBack={() => navigation.goBack()}
         rightAction={
-          <TouchableOpacity
-            activeOpacity={0.7}
+          <WaterButton
             onPress={handleDeletePlaylist}
-            style={styles.deleteBtn}
+            style={[styles.deleteBtn, { borderColor: colors.glassBorder }]}
           >
             <Trash2 size={20} color={colors.accentRose} />
-          </TouchableOpacity>
+          </WaterButton>
         }
       />
 
@@ -84,34 +84,47 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
-            <View style={styles.iconCircle}>
+            <View
+              style={[
+                styles.iconCircle,
+                {
+                  backgroundColor: colors.primaryGlow,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
               <ListMusic size={48} color={colors.primaryLight} />
             </View>
 
-            <Text style={styles.playlistName}>{name}</Text>
-            <Text style={styles.meta}>
+            <Text style={[styles.playlistName, { color: colors.textPrimary }]}>{name}</Text>
+            <Text style={[styles.meta, { color: colors.secondary }]}>
               {playlistSongs.length} {playlistSongs.length === 1 ? 'song' : 'songs'}
             </Text>
 
             {playlistSongs.length > 0 && (
               <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  activeOpacity={0.85}
+                <WaterButton
                   onPress={() => handlePlaySong(playlistSongs[0])}
-                  style={styles.playButton}
+                  rippleColor="rgba(255, 255, 255, 0.45)"
+                  style={[styles.playButton, { backgroundColor: colors.primary }]}
                 >
                   <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
                   <Text style={styles.playText}>Play</Text>
-                </TouchableOpacity>
+                </WaterButton>
 
-                <TouchableOpacity
-                  activeOpacity={0.8}
+                <WaterButton
                   onPress={handleShuffle}
-                  style={styles.shuffleButton}
+                  style={[
+                    styles.shuffleButton,
+                    {
+                      backgroundColor: colors.glassBackground,
+                      borderColor: colors.glassBorder,
+                    },
+                  ]}
                 >
                   <Shuffle size={18} color={colors.textPrimary} />
-                  <Text style={styles.shuffleText}>Shuffle</Text>
-                </TouchableOpacity>
+                  <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
+                </WaterButton>
               </View>
             )}
           </View>
@@ -155,19 +168,19 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
           }
         }}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   deleteBtn: {
-    padding: 8,
+    padding: 9,
     borderRadius: 20,
-    backgroundColor: 'rgba(244, 63, 94, 0.1)',
+    backgroundColor: 'rgba(244, 63, 94, 0.14)',
+    borderWidth: 1,
   },
   headerComponent: {
     alignItems: 'center',
@@ -178,22 +191,18 @@ const styles = StyleSheet.create({
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: 'rgba(139, 92, 246, 0.15)',
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 16,
   },
   playlistName: {
     fontSize: 22,
     fontWeight: '800',
-    color: colors.textPrimary,
     textAlign: 'center',
   },
   meta: {
     fontSize: 13,
-    color: colors.secondary,
     marginTop: 4,
     fontWeight: '600',
   },
@@ -205,9 +214,8 @@ const styles = StyleSheet.create({
   playButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primary,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
   },
   playText: {
@@ -219,23 +227,19 @@ const styles = StyleSheet.create({
   shuffleButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   shuffleText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginLeft: 6,
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 120,
   },
 });
 
 export default PlaylistDetailScreen;
-

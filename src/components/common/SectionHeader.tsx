@@ -1,6 +1,7 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors } from '../../theme/colors';
+import { View, Text, StyleSheet } from 'react-native';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from './WaterButton';
 
 interface SectionHeaderProps {
   title: string;
@@ -15,20 +16,39 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
   onActionPress,
   count,
 }) => {
+  const { colors } = useTheme();
+
   return (
     <View style={styles.container}>
       <View style={styles.titleRow}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
         {count !== undefined && (
-          <View style={styles.badge}>
-            <Text style={styles.badgeText}>{count}</Text>
+          <View
+            style={[
+              styles.badge,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.badgeText, { color: colors.primaryLight }]}>{count}</Text>
           </View>
         )}
       </View>
       {actionText && onActionPress && (
-        <TouchableOpacity activeOpacity={0.7} onPress={onActionPress}>
-          <Text style={styles.actionText}>{actionText}</Text>
-        </TouchableOpacity>
+        <WaterButton
+          onPress={onActionPress}
+          style={[
+            styles.actionPill,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <Text style={[styles.actionText, { color: colors.secondary }]}>{actionText}</Text>
+        </WaterButton>
       )}
     </View>
   );
@@ -49,26 +69,28 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 18,
     fontWeight: '700',
-    color: colors.textPrimary,
   },
   badge: {
-    backgroundColor: colors.surfaceHighlight,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 10,
     marginLeft: 8,
+    borderWidth: 1,
   },
   badgeText: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primaryLight,
+  },
+  actionPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
+    borderWidth: 1,
   },
   actionText: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: colors.secondary,
+    fontSize: 12,
+    fontWeight: '700',
   },
 });
 
 export default SectionHeader;
-

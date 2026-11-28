@@ -4,11 +4,11 @@ import {
   View,
   Text,
   TextInput,
-  TouchableOpacity,
   StyleSheet,
   TouchableWithoutFeedback,
 } from 'react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface CreatePlaylistModalProps {
   visible: boolean;
@@ -21,6 +21,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
   onClose,
   onCreate,
 }) => {
+  const { colors } = useTheme();
   const [name, setName] = useState('');
 
   const handleCreate = () => {
@@ -39,16 +40,31 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
       onRequestClose={onClose}
     >
       <TouchableWithoutFeedback onPress={onClose}>
-        <View style={styles.overlay}>
+        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
           <TouchableWithoutFeedback>
-            <View style={styles.card}>
-              <Text style={styles.title}>New Playlist</Text>
-              <Text style={styles.subtitle}>
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: colors.glassStrong,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
+              <Text style={[styles.title, { color: colors.textPrimary }]}>New Playlist</Text>
+              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
                 Give your custom playlist a name
               </Text>
 
               <TextInput
-                style={styles.input}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: colors.glassBackground,
+                    color: colors.textPrimary,
+                    borderColor: colors.glassBorder,
+                  },
+                ]}
                 placeholder="e.g. Late Night Vibe"
                 placeholderTextColor={colors.textMuted}
                 value={name}
@@ -58,25 +74,21 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
               />
 
               <View style={styles.actions}>
-                <TouchableOpacity
-                  activeOpacity={0.7}
-                  onPress={onClose}
-                  style={styles.cancelButton}
-                >
-                  <Text style={styles.cancelText}>Cancel</Text>
-                </TouchableOpacity>
+                <WaterButton onPress={onClose} style={styles.cancelButton}>
+                  <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
+                </WaterButton>
 
-                <TouchableOpacity
-                  activeOpacity={0.8}
+                <WaterButton
                   onPress={handleCreate}
                   style={[
                     styles.createButton,
+                    { backgroundColor: colors.primary },
                     !name.trim() && styles.disabledButton,
                   ]}
                   disabled={!name.trim()}
                 >
                   <Text style={styles.createText}>Create</Text>
-                </TouchableOpacity>
+                </WaterButton>
               </View>
             </View>
           </TouchableWithoutFeedback>
@@ -89,39 +101,31 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(10, 10, 15, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
   },
   card: {
     width: '100%',
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 20,
+    borderRadius: 24,
     padding: 24,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginBottom: 4,
   },
   subtitle: {
     fontSize: 13,
-    color: colors.textSecondary,
     marginBottom: 20,
   },
   input: {
-    backgroundColor: colors.surface,
-    borderRadius: 12,
+    borderRadius: 14,
     paddingHorizontal: 16,
     paddingVertical: 12,
-    color: colors.textPrimary,
     fontSize: 15,
     borderWidth: 1,
-    borderColor: colors.border,
     marginBottom: 24,
   },
   actions: {
@@ -133,17 +137,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginRight: 10,
+    borderRadius: 12,
   },
   cancelText: {
     fontSize: 14,
-    color: colors.textMuted,
     fontWeight: '600',
   },
   createButton: {
-    backgroundColor: colors.primary,
     paddingHorizontal: 20,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 14,
   },
   disabledButton: {
     opacity: 0.5,
@@ -156,4 +159,3 @@ const styles = StyleSheet.create({
 });
 
 export default CreatePlaylistModal;
-

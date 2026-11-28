@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Folder as FolderIcon, ChevronRight } from 'lucide-react-native';
 import { Folder } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface FolderCardProps {
   folder: Folder;
@@ -10,28 +11,36 @@ interface FolderCardProps {
 }
 
 export const FolderCard: React.FC<FolderCardProps> = ({ folder, onPress }) => {
+  const { colors } = useTheme();
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <WaterButton
       onPress={onPress}
-      style={styles.container}
+      scaleTo={0.97}
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.glassBackground,
+          borderColor: colors.glassBorder,
+        },
+      ]}
     >
-      <View style={styles.iconContainer}>
+      <View style={[styles.iconContainer, { backgroundColor: colors.secondaryGlow }]}>
         <FolderIcon size={24} color={colors.secondary} />
       </View>
       <View style={styles.infoContainer}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
           {folder.name}
         </Text>
-        <Text style={styles.path} numberOfLines={1}>
+        <Text style={[styles.path, { color: colors.textMuted }]} numberOfLines={1}>
           {folder.path}
         </Text>
-        <Text style={styles.count}>
+        <Text style={[styles.count, { color: colors.primaryLight }]}>
           {folder.songCount} {folder.songCount === 1 ? 'song' : 'songs'}
         </Text>
       </View>
       <ChevronRight size={20} color={colors.textMuted} />
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
@@ -39,19 +48,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 14,
     marginHorizontal: 16,
-    marginVertical: 6,
+    marginVertical: 5,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   iconContainer: {
     width: 48,
     height: 48,
-    borderRadius: 12,
-    backgroundColor: 'rgba(56, 189, 248, 0.1)',
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 14,
@@ -62,20 +68,16 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 15,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginBottom: 2,
   },
   path: {
     fontSize: 11,
-    color: colors.textMuted,
     marginBottom: 4,
   },
   count: {
     fontSize: 12,
     fontWeight: '600',
-    color: colors.primaryLight,
   },
 });
 
 export default FolderCard;
-

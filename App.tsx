@@ -7,8 +7,11 @@ import { useAppDispatch, useAppSelector } from './src/store';
 import { setProgress, setIsPlaying, setCurrentSong } from './src/store/slices/playerSlice';
 import audioService from './src/features/audio/audioService';
 
+import { useTheme } from './src/theme/useTheme';
+
 const PlaybackSync = () => {
   const dispatch = useAppDispatch();
+  const { colors, isDark } = useTheme();
   const currentSongId = useAppSelector(state => state.player.currentSong?.id);
 
   useEffect(() => {
@@ -40,13 +43,20 @@ const PlaybackSync = () => {
     return () => clearInterval(interval);
   }, [dispatch, currentSongId]);
 
-  return <RootNavigator />;
+  return (
+    <>
+      <StatusBar
+        barStyle={isDark ? 'light-content' : 'dark-content'}
+        backgroundColor={colors.background}
+      />
+      <RootNavigator />
+    </>
+  );
 };
 
 export const App = () => {
   return (
     <AppProviders>
-      <StatusBar barStyle="light-content" backgroundColor="#0A0A0F" />
       <PlaybackSync />
     </AppProviders>
   );

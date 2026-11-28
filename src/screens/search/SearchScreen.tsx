@@ -1,18 +1,17 @@
 import React, { useState } from 'react';
 import {
-  View,
   StyleSheet,
   FlatList,
-  StatusBar,
 } from 'react-native';
 import { Search as SearchIcon, Music } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import GlassBackground from '../../components/common/GlassBackground';
 import Header from '../../components/common/Header';
 import SearchBar from '../../components/common/SearchBar';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -22,6 +21,7 @@ import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 
 export const SearchScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const allSongs = useAppSelector(state => state.library.songs);
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
@@ -54,8 +54,7 @@ export const SearchScreen = ({ navigation: _navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header title="Search" subtitle="Find any offline song or artist" />
       <SearchBar
         value={query}
@@ -99,7 +98,6 @@ export const SearchScreen = ({ navigation: _navigation }: any) => {
         />
       )}
 
-      {/* Modals */}
       <SongOptionsModal
         visible={optionsModalVisible}
         song={selectedSong}
@@ -122,19 +120,18 @@ export const SearchScreen = ({ navigation: _navigation }: any) => {
         }}
         onCreateNewPlaylist={() => {}}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 150,
+    paddingTop: 8,
   },
 });
 
 export default SearchScreen;
-

@@ -1,8 +1,9 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, Image } from 'react-native';
 import { ListMusic, ChevronRight } from 'lucide-react-native';
 import { Playlist } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
+import WaterButton from '../common/WaterButton';
 
 interface PlaylistCardProps {
   playlist: Playlist;
@@ -10,13 +11,21 @@ interface PlaylistCardProps {
 }
 
 export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onPress }) => {
+  const { colors } = useTheme();
+
   return (
-    <TouchableOpacity
-      activeOpacity={0.75}
+    <WaterButton
       onPress={onPress}
-      style={styles.container}
+      scaleTo={0.97}
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.glassBackground,
+          borderColor: colors.glassBorder,
+        },
+      ]}
     >
-      <View style={styles.coverContainer}>
+      <View style={[styles.coverContainer, { backgroundColor: colors.primaryGlow }]}>
         {playlist.coverUri ? (
           <Image source={{ uri: playlist.coverUri }} style={styles.cover} />
         ) : (
@@ -26,15 +35,15 @@ export const PlaylistCard: React.FC<PlaylistCardProps> = ({ playlist, onPress })
         )}
       </View>
       <View style={styles.infoContainer}>
-        <Text style={styles.name} numberOfLines={1}>
+        <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
           {playlist.name}
         </Text>
-        <Text style={styles.count}>
+        <Text style={[styles.count, { color: colors.textSecondary }]}>
           {playlist.songCount} {playlist.songCount === 1 ? 'song' : 'songs'}
         </Text>
       </View>
       <ChevronRight size={20} color={colors.textMuted} />
-    </TouchableOpacity>
+    </WaterButton>
   );
 };
 
@@ -42,19 +51,16 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
-    borderRadius: 14,
+    borderRadius: 18,
     padding: 12,
     marginHorizontal: 16,
-    marginVertical: 6,
+    marginVertical: 5,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   coverContainer: {
     width: 52,
     height: 52,
-    borderRadius: 12,
-    backgroundColor: 'rgba(139, 92, 246, 0.15)',
+    borderRadius: 14,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -76,14 +82,11 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginBottom: 4,
   },
   count: {
     fontSize: 12,
-    color: colors.textSecondary,
   },
 });
 
 export default PlaylistCard;
-

@@ -2,12 +2,10 @@ import React from 'react';
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   FlatList,
-  StatusBar,
 } from 'react-native';
 import { Music, X } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -16,12 +14,15 @@ import {
   setCurrentSong,
   setIsPlaying,
 } from '../../store/slices/playerSlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
 
 export const QueueScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const queue = useAppSelector(state => state.player.queue);
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
@@ -38,8 +39,7 @@ export const QueueScreen = ({ navigation }: any) => {
   };
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header
         title="Playing Queue"
         subtitle={`${queue.length} songs in queue`}
@@ -65,13 +65,18 @@ export const QueueScreen = ({ navigation }: any) => {
                 />
               </View>
               {!isCurrent && (
-                <TouchableOpacity
-                  activeOpacity={0.7}
+                <WaterButton
                   onPress={() => handleRemoveTrack(index)}
-                  style={styles.removeBtn}
+                  style={[
+                    styles.removeBtn,
+                    {
+                      backgroundColor: colors.glassBackground,
+                      borderColor: colors.glassBorder,
+                    },
+                  ]}
                 >
                   <X size={18} color={colors.textMuted} />
-                </TouchableOpacity>
+                </WaterButton>
               )}
             </View>
           );
@@ -84,14 +89,13 @@ export const QueueScreen = ({ navigation }: any) => {
           />
         }
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   listContent: {
     paddingBottom: 40,
@@ -100,15 +104,16 @@ const styles = StyleSheet.create({
   queueItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: 16,
+    paddingRight: 14,
   },
   songCardWrapper: {
     flex: 1,
   },
   removeBtn: {
     padding: 8,
+    borderRadius: 16,
+    borderWidth: 1,
   },
 });
 
 export default QueueScreen;
-

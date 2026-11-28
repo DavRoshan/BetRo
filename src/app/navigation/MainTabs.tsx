@@ -9,7 +9,7 @@ import {
   Settings,
 } from 'lucide-react-native';
 import { MainTabParamList } from '../../types';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import HomeScreen from '../../screens/home/HomeScreen';
 import LibraryScreen from '../../screens/library/LibraryScreen';
 import SearchScreen from '../../screens/search/SearchScreen';
@@ -20,13 +20,22 @@ import MiniPlayer from '../../components/player/MiniPlayer';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 export const MainTabs = ({ navigation }: any) => {
+  const { colors } = useTheme();
+
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.background }]}>
       <Tab.Navigator
         screenOptions={{
           headerShown: false,
-          tabBarStyle: styles.tabBar,
-          tabBarActiveTintColor: colors.primaryLight,
+          tabBarStyle: [
+            styles.tabBar,
+            {
+              backgroundColor: colors.glassStrong,
+              borderColor: colors.glassBorder,
+              shadowColor: colors.shadowColor,
+            },
+          ],
+          tabBarActiveTintColor: colors.activeTabIcon,
           tabBarInactiveTintColor: colors.inactiveTabIcon,
           tabBarLabelStyle: styles.tabBarLabel,
         }}
@@ -73,7 +82,7 @@ export const MainTabs = ({ navigation }: any) => {
         />
       </Tab.Navigator>
 
-      {/* Floating persistent MiniPlayer positioned above the tab bar */}
+      {/* Floating iPhone-style Glass MiniPlayer positioned above the floating glass tab bar */}
       <View style={styles.miniPlayerWrapper}>
         <MiniPlayer onPress={() => navigation.navigate('Player')} />
       </View>
@@ -84,16 +93,23 @@ export const MainTabs = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
     position: 'relative',
   },
   tabBar: {
-    backgroundColor: '#0F0F17',
+    position: 'absolute',
+    bottom: 10,
+    left: 12,
+    right: 12,
+    borderRadius: 26,
+    borderWidth: 1,
     borderTopWidth: 1,
-    borderTopColor: colors.border,
-    height: 60,
+    height: 62,
     paddingBottom: 8,
     paddingTop: 6,
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.25,
+    shadowRadius: 16,
+    elevation: 10,
   },
   tabBarLabel: {
     fontSize: 11,
@@ -101,11 +117,10 @@ const styles = StyleSheet.create({
   },
   miniPlayerWrapper: {
     position: 'absolute',
-    bottom: 60,
+    bottom: 76,
     left: 0,
     right: 0,
   },
 });
 
 export default MainTabs;
-

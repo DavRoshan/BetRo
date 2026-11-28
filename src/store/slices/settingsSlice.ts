@@ -1,12 +1,14 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
+export type ThemeMode = 'dark' | 'light';
+
 interface SettingsState {
   minDurationMs: number;
   excludedFolders: string[];
   autoScanOnStart: boolean;
   pauseOnHeadphoneDisconnect: boolean;
   gaplessPlayback: boolean;
-  theme: 'dark';
+  theme: ThemeMode;
 }
 
 const initialState: SettingsState = {
@@ -50,6 +52,12 @@ export const settingsSlice = createSlice({
     setGaplessPlayback: (state, action: PayloadAction<boolean>) => {
       state.gaplessPlayback = action.payload;
     },
+    setThemeMode: (state, action: PayloadAction<ThemeMode>) => {
+      state.theme = action.payload;
+    },
+    toggleThemeMode: (state) => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    },
   },
 });
 
@@ -60,7 +68,8 @@ export const {
   setAutoScanOnStart,
   setPauseOnHeadphoneDisconnect,
   setGaplessPlayback,
+  setThemeMode,
+  toggleThemeMode,
 } = settingsSlice.actions;
 
 export default settingsSlice.reducer;
-

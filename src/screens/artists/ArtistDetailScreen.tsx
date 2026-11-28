@@ -5,17 +5,17 @@ import {
   StyleSheet,
   FlatList,
   Image,
-  TouchableOpacity,
-  StatusBar,
 } from 'react-native';
 import { Play, Shuffle, Mic2 } from 'lucide-react-native';
-import { colors } from '../../theme/colors';
+import { useTheme } from '../../theme/useTheme';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
-import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
+import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import GlassBackground from '../../components/common/GlassBackground';
+import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
 import SongItemCard from '../../components/cards/SongItemCard';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
@@ -24,6 +24,7 @@ import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 export const ArtistDetailScreen = ({ route, navigation }: any) => {
   const { name } = route.params;
   const dispatch = useAppDispatch();
+  const { colors } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const playlists = useAppSelector(state => state.playlists.playlists);
@@ -51,7 +52,8 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
   const handleShuffle = async () => {
     if (artistSongs.length === 0) {return;}
     const randomIndex = Math.floor(Math.random() * artistSongs.length);
-    await audioService.toggleShuffle();
+    await audioService.setShuffleEnabled(true);
+    dispatch(setShuffle(true));
     await handlePlaySong(artistSongs[randomIndex]);
   };
 
@@ -63,8 +65,7 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
   const firstArtwork = artistSongs.find(s => s.artworkUri)?.artworkUri;
 
   return (
-    <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor={colors.background} />
+    <GlassBackground style={styles.container}>
       <Header title="" showBack onBack={() => navigation.goBack()} />
 
       <FlatList
@@ -74,7 +75,15 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
         contentContainerStyle={styles.listContent}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
-            <View style={styles.avatarContainer}>
+            <View
+              style={[
+                styles.avatarContainer,
+                {
+                  backgroundColor: colors.glassBackground,
+                  borderColor: colors.glassBorder,
+                },
+              ]}
+            >
               {firstArtwork ? (
                 <Image source={{ uri: firstArtwork }} style={styles.avatar} />
               ) : (
@@ -84,29 +93,34 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
               )}
             </View>
 
-            <Text style={styles.artistName}>{name}</Text>
-            <Text style={styles.meta}>
+            <Text style={[styles.artistName, { color: colors.textPrimary }]}>{name}</Text>
+            <Text style={[styles.meta, { color: colors.secondary }]}>
               {artistSongs.length} {artistSongs.length === 1 ? 'song' : 'songs'}
             </Text>
 
             <View style={styles.buttonRow}>
-              <TouchableOpacity
-                activeOpacity={0.85}
+              <WaterButton
                 onPress={() => artistSongs.length > 0 && handlePlaySong(artistSongs[0])}
-                style={styles.playButton}
+                rippleColor="rgba(255, 255, 255, 0.45)"
+                style={[styles.playButton, { backgroundColor: colors.primary }]}
               >
                 <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
                 <Text style={styles.playText}>Play</Text>
-              </TouchableOpacity>
+              </WaterButton>
 
-              <TouchableOpacity
-                activeOpacity={0.8}
+              <WaterButton
                 onPress={handleShuffle}
-                style={styles.shuffleButton}
+                style={[
+                  styles.shuffleButton,
+                  {
+                    backgroundColor: colors.glassBackground,
+                    borderColor: colors.glassBorder,
+                  },
+                ]}
               >
                 <Shuffle size={18} color={colors.textPrimary} />
-                <Text style={styles.shuffleText}>Shuffle</Text>
-              </TouchableOpacity>
+                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
+              </WaterButton>
             </View>
           </View>
         }
@@ -147,14 +161,13 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
         }}
         onCreateNewPlaylist={() => {}}
       />
-    </View>
+    </GlassBackground>
   );
 };
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   headerComponent: {
     alignItems: 'center',
@@ -162,18 +175,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   avatarContainer: {
-    width: 130,
-    height: 130,
-    borderRadius: 65,
-    backgroundColor: colors.surfaceElevated,
+    width: 150,
+    height: 150,
+    borderRadius: 75,
     overflow: 'hidden',
     borderWidth: 2,
-    borderColor: colors.border,
-    shadowColor: colors.secondary,
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.3,
-    shadowRadius: 14,
-    elevation: 8,
     marginBottom: 16,
   },
   avatar: {
@@ -189,13 +195,12 @@ const styles = StyleSheet.create({
   artistName: {
     fontSize: 22,
     fontWeight: '800',
-    color: colors.textPrimary,
     textAlign: 'center',
   },
   meta: {
     fontSize: 13,
-    color: colors.secondary,
     marginTop: 4,
+    fontWeight: '600',
   },
   buttonRow: {
     flexDirection: 'row',
@@ -205,9 +210,8 @@ const styles = StyleSheet.create({
   playButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.primary,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
   },
   playText: {
@@ -219,23 +223,19 @@ const styles = StyleSheet.create({
   shuffleButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surfaceElevated,
     paddingHorizontal: 24,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.border,
   },
   shuffleText: {
     fontSize: 14,
     fontWeight: '700',
-    color: colors.textPrimary,
     marginLeft: 6,
   },
   listContent: {
-    paddingBottom: 110,
+    paddingBottom: 120,
   },
 });
 
 export default ArtistDetailScreen;
-
