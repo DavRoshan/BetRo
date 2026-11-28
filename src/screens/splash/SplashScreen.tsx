@@ -12,6 +12,9 @@ export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
+    let isMounted = true;
+    let timerId: ReturnType<typeof setTimeout> | null = null;
+
     const initApp = async () => {
       try {
         await databaseService.initialize();
@@ -23,6 +26,8 @@ export const SplashScreen = ({ navigation }: any) => {
         const folders = await databaseService.getFolders();
         const playlists = await databaseService.getAllPlaylists();
         const favorites = await databaseService.getAllFavorites();
+
+        if (!isMounted) {return;}
 
         dispatch(
           setLibraryData({
@@ -37,13 +42,22 @@ export const SplashScreen = ({ navigation }: any) => {
       } catch (err) {
         console.warn('Init app error:', err);
       } finally {
-        setTimeout(() => {
-          navigation.replace('MainTabs');
-        }, 1200);
+        if (isMounted) {
+          timerId = setTimeout(() => {
+            navigation.replace('MainTabs');
+          }, 1200);
+        }
       }
     };
 
     initApp();
+
+    return () => {
+      isMounted = false;
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+    };
   }, [dispatch, navigation]);
 
   return (

@@ -25,6 +25,10 @@ export class PermissionService {
               buttonNegative: 'Cancel',
             }
           );
+          // Request notification permission on Android 13+ so media controls appear in shade
+          await PermissionsAndroid.request(
+            'android.permission.POST_NOTIFICATIONS' as any
+          ).catch(() => {});
           return granted === PermissionsAndroid.RESULTS.GRANTED;
         } else {
           const granted = await PermissionsAndroid.request(

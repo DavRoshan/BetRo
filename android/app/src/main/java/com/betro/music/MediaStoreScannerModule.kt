@@ -99,9 +99,14 @@ class MediaStoreScannerModule(private val reactContext: ReactApplicationContext)
                     while (c.moveToNext()) {
                         val filePath = c.getString(dataCol) ?: continue
 
-                        // Verify file exists on device/SD card
+                        // Verify file exists on device/SD card safely across Android scoped storage versions
                         val file = File(filePath)
-                        if (!file.exists()) {
+                        val exists = try {
+                            file.exists()
+                        } catch (_: SecurityException) {
+                            false
+                        }
+                        if (!exists) {
                             continue
                         }
 
