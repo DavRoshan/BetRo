@@ -6,7 +6,6 @@ import {
   Image,
   Dimensions,
 } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 import {
   ChevronDown,
   ListMusic,
@@ -33,7 +32,7 @@ import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
 import SleepTimerModal from '../../components/modals/SleepTimerModal';
 
 const { width } = Dimensions.get('window');
-const ARTWORK_SIZE = Math.min(width - 88, 280);
+const ARTWORK_SIZE = Math.min(width - 72, 310);
 
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
@@ -106,7 +105,12 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   return (
     <GlassBackground style={styles.container}>
-      {/* Top Floating Glass Bar */}
+      {/* Apple Music Style Drag Handle Pill */}
+      <View style={styles.dragHandleWrap}>
+        <View style={[styles.dragHandle, { backgroundColor: colors.glassSpecular }]} />
+      </View>
+
+      {/* Top Glass Bar */}
       <View style={styles.topBar}>
         <WaterButton
           onPress={() => navigation.goBack()}
@@ -121,38 +125,14 @@ export const PlayerScreen = ({ navigation }: any) => {
           <ChevronDown size={24} color={colors.textPrimary} />
         </WaterButton>
 
-        <View
-          style={[
-            styles.albumPill,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
+        <View style={styles.headerTitleContainer}>
+          <Text style={[styles.playingFrom, { color: colors.textMuted }]}>PLAYING FROM</Text>
           <Text style={[styles.albumName, { color: colors.textPrimary }]} numberOfLines={1}>
-            {currentSong.album || 'Rosh Library'}
+            {currentSong.album || 'Local Music'}
           </Text>
         </View>
 
         <View style={styles.topActions}>
-          <WaterButton
-            onPress={handleToggleFavorite}
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: colors.glassBackground,
-                borderColor: colors.glassBorder,
-                marginRight: 8,
-              },
-            ]}
-          >
-            <Heart
-              size={19}
-              color={currentSong.isFavorite ? colors.accentRose : colors.textPrimary}
-              fill={currentSong.isFavorite ? colors.accentRose : 'transparent'}
-            />
-          </WaterButton>
           <WaterButton
             onPress={() => setSleepTimerVisible(true)}
             style={[
@@ -168,14 +148,14 @@ export const PlayerScreen = ({ navigation }: any) => {
             ]}
           >
             <Moon
-              size={19}
+              size={20}
               color={sleepTimer.isActive ? colors.secondary : colors.textPrimary}
             />
           </WaterButton>
         </View>
       </View>
 
-      {/* Apple Music Style Elevated Full-Rounded Artwork */}
+      {/* Large iPhone Glass Artwork Card */}
       <View style={styles.artworkSection}>
         <View
           style={[
@@ -205,100 +185,100 @@ export const PlayerScreen = ({ navigation }: any) => {
         </View>
       </View>
 
-      {/* Organic Curved Divider + Apple Music Rounded Glass Control Sheet */}
-      <View style={styles.sheetOuter}>
-        <Svg width={width} height={28} style={styles.curveSvg}>
-          <Path
-            d={`M 0 28 Q ${width / 2} -10 ${width} 28 L ${width} 28 L 0 28 Z`}
-            fill={colors.glassStrong}
-          />
-        </Svg>
-        <View
+      {/* Song Details & Water Favorite Button */}
+      <View style={styles.metaSection}>
+        <View style={styles.titleArtistBox}>
+          <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+            {currentSong.title}
+          </Text>
+          <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
+            {currentSong.artist}
+          </Text>
+        </View>
+        <WaterButton
+          onPress={handleToggleFavorite}
           style={[
-            styles.playerSheet,
+            styles.favoriteButton,
             {
-              backgroundColor: colors.glassStrong,
+              backgroundColor: colors.glassBackground,
               borderColor: colors.glassBorder,
             },
           ]}
         >
-          {/* Centered Song Details */}
-          <View style={styles.metaSection}>
-            <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-              {currentSong.title}
-            </Text>
-            <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
-              {currentSong.artist}
-            </Text>
-          </View>
-
-          {/* Flowing Water-Wave Music Visualizer */}
-          <View
-            style={[
-              styles.waveCard,
-              {
-                backgroundColor: colors.glassBackground,
-                borderColor: colors.glassBorder,
-              },
-            ]}
-          >
-            <WaterWaveVisualizer
-              isPlaying={isPlaying}
-              width={width - 56}
-              height={46}
-            />
-          </View>
-
-          {/* Apple Music Scrubber Progress Bar */}
-          <ProgressBar
-            position={position}
-            duration={duration}
-            onSeek={handleSeek}
+          <Heart
+            size={22}
+            color={currentSong.isFavorite ? colors.accentRose : colors.textMuted}
+            fill={currentSong.isFavorite ? colors.accentRose : 'transparent'}
           />
+        </WaterButton>
+      </View>
 
-          {/* Main Water-Feel Playback Controls */}
-          <PlayerControls
-            isPlaying={isPlaying}
-            isShuffle={isShuffle}
-            repeatMode={repeatMode}
-            onPlayPause={handlePlayPause}
-            onNext={handleNext}
-            onPrevious={handlePrevious}
-            onToggleShuffle={handleToggleShuffle}
-            onCycleRepeat={handleCycleRepeat}
-          />
+      {/* Flowing Water-Wave Music Visualizer */}
+      <View
+        style={[
+          styles.waveCard,
+          {
+            backgroundColor: colors.glassBackground,
+            borderColor: colors.glassBorder,
+          },
+        ]}
+      >
+        <WaterWaveVisualizer
+          isPlaying={isPlaying}
+          width={width - 52}
+          height={54}
+        />
+      </View>
 
-          {/* Circular Bottom Action Pills */}
-          <View style={styles.bottomBar}>
-            <WaterButton
-              onPress={() => navigation.navigate('Equalizer')}
-              style={[
-                styles.auxPill,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <Sliders size={18} color={colors.textSecondary} />
-              <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Equalizer</Text>
-            </WaterButton>
+      {/* Liquid Water-Wave Music Running Line */}
+      <ProgressBar
+        position={position}
+        duration={duration}
+        isPlaying={isPlaying}
+        onSeek={handleSeek}
+      />
 
-            <WaterButton
-              onPress={() => navigation.navigate('Queue')}
-              style={[
-                styles.auxPill,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <ListMusic size={18} color={colors.textSecondary} />
-              <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Up Next</Text>
-            </WaterButton>
-          </View>
-        </View>
+      {/* Main Water-Feel Playback Controls */}
+      <PlayerControls
+        isPlaying={isPlaying}
+        isShuffle={isShuffle}
+        repeatMode={repeatMode}
+        onPlayPause={handlePlayPause}
+        onNext={handleNext}
+        onPrevious={handlePrevious}
+        onToggleShuffle={handleToggleShuffle}
+        onCycleRepeat={handleCycleRepeat}
+      />
+
+      {/* Bottom Glass Auxiliary Bar: Equalizer & Queue */}
+      <View style={styles.bottomBar}>
+        <WaterButton
+          onPress={() => navigation.navigate('Equalizer')}
+          style={[
+            styles.auxPill,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <Sliders size={18} color={colors.textSecondary} />
+          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Equalizer</Text>
+        </WaterButton>
+
+        <WaterButton
+          onPress={() => navigation.navigate('Queue')}
+          style={[
+            styles.auxPill,
+            {
+              backgroundColor: colors.glassBackground,
+              borderColor: colors.glassBorder,
+            },
+          ]}
+        >
+          <ListMusic size={18} color={colors.textSecondary} />
+          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Queue</Text>
+        </WaterButton>
       </View>
 
       <SleepTimerModal
@@ -313,6 +293,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
+    paddingBottom: 22,
   },
   emptyContainer: {
     flex: 1,
@@ -326,31 +307,42 @@ const styles = StyleSheet.create({
   backBtn: {
     paddingHorizontal: 22,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 20,
   },
   backBtnText: {
     color: '#FFF',
     fontWeight: '700',
   },
+  dragHandleWrap: {
+    alignItems: 'center',
+    paddingTop: 10,
+  },
+  dragHandle: {
+    width: 42,
+    height: 5,
+    borderRadius: 999,
+  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingTop: 14,
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
-  albumPill: {
-    flex: 1,
-    marginHorizontal: 10,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 999,
-    borderWidth: 1,
+  headerTitleContainer: {
     alignItems: 'center',
+    flex: 1,
+    marginHorizontal: 12,
+  },
+  playingFrom: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 1.5,
   },
   albumName: {
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: 13,
+    fontWeight: '600',
+    marginTop: 2,
   },
   topActions: {
     flexDirection: 'row',
@@ -366,7 +358,7 @@ const styles = StyleSheet.create({
   artworkSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 6,
+    marginVertical: 8,
   },
   artworkFrame: {
     width: ARTWORK_SIZE,
@@ -375,7 +367,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     borderWidth: 1.5,
     shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.30,
+    shadowOpacity: 0.28,
     shadowRadius: 26,
     elevation: 14,
   },
@@ -389,40 +381,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sheetOuter: {
-    width: '100%',
-  },
-  curveSvg: {
-    marginBottom: -1,
-  },
-  playerSheet: {
-    paddingTop: 4,
-    paddingBottom: 24,
-    borderTopWidth: 1,
-    borderTopLeftRadius: 34,
-    borderTopRightRadius: 34,
-  },
   metaSection: {
+    flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 26,
-    marginBottom: 8,
+  },
+  titleArtistBox: {
+    flex: 1,
+    marginRight: 16,
   },
   songTitle: {
     fontSize: 22,
     fontWeight: '800',
     letterSpacing: -0.3,
     marginBottom: 4,
-    textAlign: 'center',
   },
   artistName: {
     fontSize: 15,
     fontWeight: '500',
-    textAlign: 'center',
+  },
+  favoriteButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
   },
   waveCard: {
     marginHorizontal: 24,
-    marginTop: 4,
-    borderRadius: 22,
+    marginTop: 6,
+    borderRadius: 18,
     borderWidth: 1,
     overflow: 'hidden',
     alignItems: 'center',
@@ -437,9 +427,9 @@ const styles = StyleSheet.create({
   auxPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingVertical: 10,
-    borderRadius: 999,
+    borderRadius: 22,
     borderWidth: 1,
   },
   auxPillText: {

@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 26,
+    borderRadius: 18,
     padding: 12,
     marginHorizontal: 16,
     marginVertical: 5,
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   coverContainer: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: 14,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',

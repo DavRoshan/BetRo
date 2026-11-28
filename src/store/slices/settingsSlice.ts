@@ -1,6 +1,6 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 
-export type ThemeMode = 'dark' | 'light';
+export type ThemeMode = 'system' | 'dark' | 'light';
 
 interface SettingsState {
   minDurationMs: number;
@@ -23,7 +23,7 @@ const initialState: SettingsState = {
   autoScanOnStart: true,
   pauseOnHeadphoneDisconnect: true,
   gaplessPlayback: false,
-  theme: 'dark',
+  theme: 'system',
 };
 
 export const settingsSlice = createSlice({

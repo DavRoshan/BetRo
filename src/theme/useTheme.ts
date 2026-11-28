@@ -1,3 +1,4 @@
+import { useColorScheme } from 'react-native';
 import { useAppSelector } from '../store';
 import { darkColors, lightColors, ThemeColors } from './colors';
 import { ThemeMode } from '../store/slices/settingsSlice';
@@ -8,7 +9,10 @@ export const useTheme = (): {
   themeMode: ThemeMode;
 } => {
   const themeMode = useAppSelector(state => state.settings.theme);
-  const isDark = themeMode === 'dark';
+  const systemScheme = useColorScheme();
+  const isDark =
+    themeMode === 'system' ? systemScheme !== 'light' : themeMode === 'dark';
+
   return {
     colors: isDark ? darkColors : lightColors,
     isDark,

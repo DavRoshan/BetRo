@@ -78,21 +78,11 @@ export const SplashScreen = ({ navigation }: any) => {
           <Headphones size={54} color={colors.primary} />
         </View>
         <Text style={[styles.appName, { color: colors.textPrimary }]}>Rosh</Text>
-        <Text style={[styles.tagline, { color: colors.secondary }]}>
-          A little more music, every day.
-        </Text>
+        <Text style={[styles.tagline, { color: colors.secondary }]}>Feel every beat.</Text>
       </View>
-      <View
-        style={[
-          styles.footerPill,
-          {
-            backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
-          },
-        ]}
-      >
-        <Text style={[styles.footerText, { color: colors.textSecondary }]}>
-          Feel every beat • 100% Offline
+      <View style={styles.footer}>
+        <Text style={[styles.footerText, { color: colors.textMuted }]}>
+          YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.
         </Text>
       </View>
     </GlassBackground>
@@ -110,40 +100,37 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   iconCircle: {
-    width: 116,
-    height: 116,
-    borderRadius: 58,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.35,
-    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.4,
+    shadowRadius: 20,
     elevation: 10,
     marginBottom: 24,
   },
   appName: {
-    fontSize: 44,
-    fontWeight: '800',
-    letterSpacing: -0.5,
+    fontSize: 38,
+    fontWeight: '900',
+    letterSpacing: 6,
     marginBottom: 8,
   },
   tagline: {
     fontSize: 16,
     fontWeight: '500',
-    letterSpacing: 0.3,
+    letterSpacing: 1,
   },
-  footerPill: {
+  footer: {
     position: 'absolute',
-    bottom: 42,
-    paddingHorizontal: 28,
-    paddingVertical: 14,
-    borderRadius: 999,
-    borderWidth: 1,
+    bottom: 40,
   },
   footerText: {
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2,
     textAlign: 'center',
   },
 });

@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     marginRight: 14,
     marginVertical: 6,
     padding: 8,
-    borderRadius: 28,
+    borderRadius: 20,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.14,
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   artworkContainer: {
-    borderRadius: 22,
+    borderRadius: 14,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,

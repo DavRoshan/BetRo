@@ -219,7 +219,7 @@ export const LibraryScreen = ({ navigation }: any) => {
             <EmptyState
               icon={<Music size={42} color={colors.primaryLight} />}
               title="No Songs Found"
-              subtitle="Scan your device storage or import audio files directly into BETRO."
+              subtitle="Scan your device storage or import audio files directly into Rosh."
               actionText="Scan Device Storage"
               onActionPress={handleScan}
             />

@@ -7,13 +7,13 @@ export interface ThemeColors {
   card: string;
   cardBorder: string;
 
-  // Primary Accent (Apple-inspired Rose/Violet + Deep Sage)
+  // Primary Accent (Purple)
   primary: string;
   primaryDark: string;
   primaryLight: string;
   primaryGlow: string;
 
-  // Secondary Accent (Water Mist Cyan / Teal)
+  // Secondary Accent (Electric Blue / Water Cyan)
   secondary: string;
   secondaryDark: string;
   secondaryLight: string;
@@ -52,100 +52,100 @@ export interface ThemeColors {
   inactiveTabIcon: string;
 }
 
-// AMOLED Pitch-Black + Serene Mist Glassmorphism
+// AMOLED Pitch-Black + iPhone Dark Glassmorphism
 export const darkColors: ThemeColors = {
   background: '#000000',
-  surface: 'rgba(16, 20, 22, 0.74)',
-  surfaceElevated: 'rgba(24, 30, 34, 0.76)',
-  surfaceHighlight: 'rgba(255, 255, 255, 0.12)',
-  card: 'rgba(20, 26, 28, 0.68)',
+  surface: 'rgba(18, 18, 24, 0.72)',
+  surfaceElevated: 'rgba(26, 26, 36, 0.72)',
+  surfaceHighlight: 'rgba(255, 255, 255, 0.11)',
+  card: 'rgba(22, 22, 32, 0.66)',
   cardBorder: 'rgba(255, 255, 255, 0.16)',
 
-  primary: '#2DD4BF',
-  primaryDark: '#0D9488',
-  primaryLight: '#5EEAD4',
-  primaryGlow: 'rgba(45, 212, 191, 0.26)',
+  primary: '#8B5CF6',
+  primaryDark: '#7C3AED',
+  primaryLight: '#A78BFA',
+  primaryGlow: 'rgba(139, 92, 246, 0.30)',
 
   secondary: '#38BDF8',
   secondaryDark: '#0284C7',
   secondaryLight: '#7DD3FC',
-  secondaryGlow: 'rgba(56, 189, 248, 0.26)',
+  secondaryGlow: 'rgba(56, 189, 248, 0.30)',
 
-  accentPink: '#FB7185',
-  accentEmerald: '#34D399',
-  accentAmber: '#FBBF24',
-  accentRose: '#FA2D48',
+  accentPink: '#EC4899',
+  accentEmerald: '#10B981',
+  accentAmber: '#F59E0B',
+  accentRose: '#F43F5E',
 
   textPrimary: '#FFFFFF',
   textSecondary: '#CBD5E1',
-  textMuted: '#94A3B8',
+  textMuted: '#8B9BB4',
   textDisabled: '#475569',
 
   border: 'rgba(255, 255, 255, 0.15)',
-  borderLight: 'rgba(255, 255, 255, 0.25)',
+  borderLight: 'rgba(255, 255, 255, 0.24)',
   divider: 'rgba(255, 255, 255, 0.08)',
-  overlay: 'rgba(0, 0, 0, 0.80)',
-  glassBackground: 'rgba(22, 26, 30, 0.74)',
-  glassStrong: 'rgba(28, 34, 38, 0.90)',
+  overlay: 'rgba(0, 0, 0, 0.78)',
+  glassBackground: 'rgba(20, 20, 28, 0.72)',
+  glassStrong: 'rgba(28, 28, 40, 0.86)',
   glassBorder: 'rgba(255, 255, 255, 0.18)',
-  glassSpecular: 'rgba(255, 255, 255, 0.30)',
-  orbPrimary: 'rgba(45, 212, 191, 0.18)',
-  orbSecondary: 'rgba(56, 189, 248, 0.16)',
-  waterRipple: 'rgba(94, 234, 212, 0.42)',
+  glassSpecular: 'rgba(255, 255, 255, 0.28)',
+  orbPrimary: 'rgba(139, 92, 246, 0.22)',
+  orbSecondary: 'rgba(56, 189, 248, 0.18)',
+  waterRipple: 'rgba(125, 211, 252, 0.42)',
   shadowColor: '#000000',
 
-  playerProgressTrack: 'rgba(255, 255, 255, 0.20)',
-  playerProgressActive: '#FFFFFF',
-  activeTabIcon: '#5EEAD4',
+  playerProgressTrack: 'rgba(255, 255, 255, 0.18)',
+  playerProgressActive: '#38BDF8',
+  activeTabIcon: '#A78BFA',
   inactiveTabIcon: '#64748B',
 };
 
-// Milk White + Organic Mist iOS Glassmorphism
+// Milk White + iPhone Light Glassmorphism
 export const lightColors: ThemeColors = {
-  background: '#F6F5F1',
-  surface: 'rgba(255, 255, 255, 0.80)',
-  surfaceElevated: 'rgba(255, 255, 255, 0.88)',
+  background: '#F5F7FC',
+  surface: 'rgba(255, 255, 255, 0.76)',
+  surfaceElevated: 'rgba(255, 255, 255, 0.84)',
   surfaceHighlight: 'rgba(15, 23, 42, 0.06)',
-  card: 'rgba(255, 255, 255, 0.82)',
-  cardBorder: 'rgba(255, 255, 255, 0.96)',
+  card: 'rgba(255, 255, 255, 0.78)',
+  cardBorder: 'rgba(255, 255, 255, 0.95)',
 
-  primary: '#1F5A52',
-  primaryDark: '#16423C',
-  primaryLight: '#2E7D72',
-  primaryGlow: 'rgba(31, 90, 82, 0.16)',
+  primary: '#7C3AED',
+  primaryDark: '#6D28D9',
+  primaryLight: '#8B5CF6',
+  primaryGlow: 'rgba(124, 58, 237, 0.20)',
 
   secondary: '#0EA5E9',
   secondaryDark: '#0284C7',
   secondaryLight: '#38BDF8',
-  secondaryGlow: 'rgba(14, 165, 233, 0.20)',
+  secondaryGlow: 'rgba(14, 165, 233, 0.22)',
 
-  accentPink: '#FB7185',
+  accentPink: '#EC4899',
   accentEmerald: '#10B981',
   accentAmber: '#F59E0B',
-  accentRose: '#FA2D48',
+  accentRose: '#F43F5E',
 
-  textPrimary: '#111827',
-  textSecondary: '#374151',
-  textMuted: '#6B7280',
-  textDisabled: '#9CA3AF',
+  textPrimary: '#0F172A',
+  textSecondary: '#334155',
+  textMuted: '#64748B',
+  textDisabled: '#94A3B8',
 
   border: 'rgba(148, 163, 184, 0.22)',
   borderLight: 'rgba(255, 255, 255, 0.96)',
-  divider: 'rgba(148, 163, 184, 0.18)',
-  overlay: 'rgba(15, 23, 42, 0.38)',
-  glassBackground: 'rgba(255, 255, 255, 0.84)',
-  glassStrong: 'rgba(255, 255, 255, 0.94)',
+  divider: 'rgba(148, 163, 184, 0.16)',
+  overlay: 'rgba(15, 23, 42, 0.35)',
+  glassBackground: 'rgba(255, 255, 255, 0.80)',
+  glassStrong: 'rgba(255, 255, 255, 0.92)',
   glassBorder: 'rgba(255, 255, 255, 0.96)',
-  glassSpecular: 'rgba(17, 24, 39, 0.10)',
-  orbPrimary: 'rgba(45, 212, 191, 0.15)',
+  glassSpecular: 'rgba(15, 23, 42, 0.08)',
+  orbPrimary: 'rgba(139, 92, 246, 0.14)',
   orbSecondary: 'rgba(14, 165, 233, 0.14)',
   waterRipple: 'rgba(14, 165, 233, 0.28)',
   shadowColor: '#64748B',
 
-  playerProgressTrack: 'rgba(17, 24, 39, 0.12)',
-  playerProgressActive: '#1F5A52',
-  activeTabIcon: '#1F5A52',
-  inactiveTabIcon: '#6B7280',
+  playerProgressTrack: 'rgba(15, 23, 42, 0.12)',
+  playerProgressActive: '#0EA5E9',
+  activeTabIcon: '#7C3AED',
+  inactiveTabIcon: '#64748B',
 };
 
 export const colors = darkColors;

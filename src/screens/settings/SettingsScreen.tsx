@@ -17,6 +17,7 @@ import {
   Sparkles,
   Sun,
   Moon,
+  Smartphone,
   Play,
   Pause,
   SkipBack,
@@ -46,7 +47,7 @@ const { width } = Dimensions.get('window');
 
 export const SettingsScreen = ({ navigation: _navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors, isDark } = useTheme();
+  const { colors, themeMode } = useTheme();
   const autoScanOnStart = useAppSelector(state => state.settings.autoScanOnStart);
   const pauseOnDisconnect = useAppSelector(
     state => state.settings.pauseOnHeadphoneDisconnect
@@ -122,27 +123,67 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
         >
           <View style={styles.themeRow}>
             <WaterButton
-              onPress={() => dispatch(setThemeMode('dark'))}
+              onPress={() => dispatch(setThemeMode('system'))}
               style={[
                 styles.themeOption,
                 {
-                  backgroundColor: isDark ? colors.primaryGlow : 'transparent',
-                  borderColor: isDark ? colors.primary : colors.glassBorder,
+                  backgroundColor:
+                    themeMode === 'system' ? colors.secondaryGlow : 'transparent',
+                  borderColor:
+                    themeMode === 'system' ? colors.secondary : colors.glassBorder,
                 },
               ]}
             >
-              <Moon size={18} color={isDark ? colors.primaryLight : colors.textMuted} />
+              <Smartphone
+                size={16}
+                color={themeMode === 'system' ? colors.secondary : colors.textMuted}
+              />
               <View style={styles.themeLabelBox}>
                 <Text
                   style={[
                     styles.themeTitle,
-                    { color: isDark ? colors.textPrimary : colors.textSecondary },
+                    {
+                      color:
+                        themeMode === 'system' ? colors.textPrimary : colors.textSecondary,
+                    },
                   ]}
                 >
-                  AMOLED Black
+                  System
+                </Text>
+                <Text style={[styles.themeSub, { color: colors.textMuted }]}>Auto</Text>
+              </View>
+            </WaterButton>
+
+            <WaterButton
+              onPress={() => dispatch(setThemeMode('dark'))}
+              style={[
+                styles.themeOption,
+                {
+                  backgroundColor:
+                    themeMode === 'dark' ? colors.primaryGlow : 'transparent',
+                  borderColor:
+                    themeMode === 'dark' ? colors.primary : colors.glassBorder,
+                },
+              ]}
+            >
+              <Moon
+                size={16}
+                color={themeMode === 'dark' ? colors.primaryLight : colors.textMuted}
+              />
+              <View style={styles.themeLabelBox}>
+                <Text
+                  style={[
+                    styles.themeTitle,
+                    {
+                      color:
+                        themeMode === 'dark' ? colors.textPrimary : colors.textSecondary,
+                    },
+                  ]}
+                >
+                  AMOLED
                 </Text>
                 <Text style={[styles.themeSub, { color: colors.textMuted }]}>
-                  Pure #000 Glass
+                  #000
                 </Text>
               </View>
             </WaterButton>
@@ -152,23 +193,31 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
               style={[
                 styles.themeOption,
                 {
-                  backgroundColor: !isDark ? colors.secondaryGlow : 'transparent',
-                  borderColor: !isDark ? colors.secondary : colors.glassBorder,
+                  backgroundColor:
+                    themeMode === 'light' ? colors.secondaryGlow : 'transparent',
+                  borderColor:
+                    themeMode === 'light' ? colors.secondary : colors.glassBorder,
                 },
               ]}
             >
-              <Sun size={18} color={!isDark ? colors.secondary : colors.textMuted} />
+              <Sun
+                size={16}
+                color={themeMode === 'light' ? colors.secondary : colors.textMuted}
+              />
               <View style={styles.themeLabelBox}>
                 <Text
                   style={[
                     styles.themeTitle,
-                    { color: !isDark ? colors.textPrimary : colors.textSecondary },
+                    {
+                      color:
+                        themeMode === 'light' ? colors.textPrimary : colors.textSecondary,
+                    },
                   ]}
                 >
-                  Milk White
+                  Milk
                 </Text>
                 <Text style={[styles.themeSub, { color: colors.textMuted }]}>
-                  Frosted Light
+                  White
                 </Text>
               </View>
             </WaterButton>
@@ -218,7 +267,7 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
             </View>
             <View style={styles.notifMeta}>
               <Text style={[styles.notifAppLabel, { color: colors.secondary }]}>
-                ROSH • APPLE MUSIC GLASS
+                ROSH • SYSTEM MEDIA GLASS
               </Text>
               <Text
                 style={[styles.notifTitle, { color: colors.textPrimary }]}
@@ -318,7 +367,7 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
                   Import Audio Files
                 </Text>
                 <Text style={[styles.itemSubtitle, { color: colors.textMuted }]}>
-                  Pick audio files from Files app into BETRO sandbox
+                  Pick audio files from Files app into Rosh sandbox
                 </Text>
               </View>
             </View>
@@ -442,7 +491,7 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
         <View style={styles.aboutBox}>
           <Text style={[styles.aboutTitle, { color: colors.textPrimary }]}>Rosh</Text>
           <Text style={[styles.aboutVersion, { color: colors.secondary }]}>
-            Version 1.0.0 (Apple Glass Edition)
+            Version 1.0.0 (Liquid Glass Edition)
           </Text>
           <Text style={[styles.aboutTagline, { color: colors.textMuted }]}>
             Feel every beat. No accounts. No tracking. Pure local audio.
