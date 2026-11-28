@@ -19,6 +19,7 @@ import {
   ArrowUpDown,
 } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { useScrollNav } from '../../theme/scrollNavContext';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -69,6 +70,7 @@ const SORT_OPTIONS: { key: SongSortOption; label: string }[] = [
 export const LibraryScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
+  const scrollNav = useScrollNav();
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
   const artists = useAppSelector(state => state.library.artists);
@@ -235,7 +237,7 @@ export const LibraryScreen = ({ navigation }: any) => {
               <Text
                 style={[
                   styles.tabText,
-                  { color: isActive ? '#FFFFFF' : colors.textSecondary },
+                  isActive ? styles.activeTabLabelColor : { color: colors.textSecondary },
                   isActive && styles.activeTabText,
                 ]}
               >
@@ -299,6 +301,8 @@ export const LibraryScreen = ({ navigation }: any) => {
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
           renderItem={({ item }) => (
             <SongItemCard
               song={item}
@@ -574,6 +578,9 @@ const styles = StyleSheet.create({
   },
   activeTabText: {
     fontWeight: '700',
+  },
+  activeTabLabelColor: {
+    color: '#FFFFFF',
   },
   sortRow: {
     marginBottom: 6,

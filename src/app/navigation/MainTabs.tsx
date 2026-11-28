@@ -12,6 +12,7 @@ import SettingsScreen from '../../screens/settings/SettingsScreen';
 import MiniPlayer from '../../components/player/MiniPlayer';
 import WaterButton from '../../components/common/WaterButton';
 import GlassNavigationBar from './GlassNavigationBar';
+import { ScrollNavProvider } from '../../theme/scrollNavContext';
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
@@ -54,9 +55,9 @@ const renderGlassSidebar = (props: any, colors: any) => (
           <Text
             style={[
               styles.sidebarLabel,
+              focused ? styles.sidebarLabelFocused : styles.sidebarLabelDefault,
               {
                 color: focused ? colors.textPrimary : colors.textSecondary,
-                fontWeight: focused ? '700' : '600',
               },
             ]}
           >
@@ -76,34 +77,34 @@ export const MainTabs = ({ navigation }: any) => {
   const miniPlayerBottom = isTablet ? 14 : Math.max(82, insets.bottom + 76);
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <Tab.Navigator
-        tabBar={props =>
-          isTablet ? renderGlassSidebar(props, colors) : renderGlassTabBar(props)
-        }
-        screenOptions={{
-          headerShown: false,
-        }}
-      >
-        <Tab.Screen name="HomeTab" component={HomeScreen} />
-        <Tab.Screen name="SearchTab" component={SearchScreen} />
-        <Tab.Screen name="LibraryTab" component={LibraryScreen} />
-        <Tab.Screen name="SettingsTab" component={SettingsScreen} />
-      </Tab.Navigator>
+    <ScrollNavProvider>
+      <View style={[styles.container, { backgroundColor: colors.background }]}>
+        <Tab.Navigator
+          tabBar={props =>
+            isTablet ? renderGlassSidebar(props, colors) : renderGlassTabBar(props)
+          }
+          screenOptions={{
+            headerShown: false,
+          }}
+        >
+          <Tab.Screen name="HomeTab" component={HomeScreen} />
+          <Tab.Screen name="SearchTab" component={SearchScreen} />
+          <Tab.Screen name="LibraryTab" component={LibraryScreen} />
+          <Tab.Screen name="SettingsTab" component={SettingsScreen} />
+        </Tab.Navigator>
 
-      {/* Floating Apple Music Liquid-Glass MiniPlayer */}
-      <View
-        style={[
-          styles.miniPlayerWrapper,
-          {
-            bottom: miniPlayerBottom,
-            left: isTablet ? 228 : 0,
-          },
-        ]}
-      >
-        <MiniPlayer onPress={() => navigation.navigate('Player')} />
+        {/* Floating Apple Music Liquid-Glass MiniPlayer */}
+        <View
+          style={[
+            styles.miniPlayerWrapper,
+            isTablet ? styles.miniPlayerTablet : styles.miniPlayerMobile,
+            { bottom: miniPlayerBottom },
+          ]}
+        >
+          <MiniPlayer onPress={() => navigation.navigate('Player')} />
+        </View>
       </View>
-    </View>
+    </ScrollNavProvider>
   );
 };
 
@@ -115,6 +116,12 @@ const styles = StyleSheet.create({
   miniPlayerWrapper: {
     position: 'absolute',
     right: 0,
+  },
+  miniPlayerMobile: {
+    left: 0,
+  },
+  miniPlayerTablet: {
+    left: 228,
   },
   sidebar: {
     position: 'absolute',
@@ -145,6 +152,12 @@ const styles = StyleSheet.create({
   },
   sidebarLabel: {
     fontSize: 15,
+  },
+  sidebarLabelFocused: {
+    fontWeight: '700',
+  },
+  sidebarLabelDefault: {
+    fontWeight: '600',
   },
 });
 

@@ -1,9 +1,10 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { Animated, Text, StyleSheet } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Search, Library, Settings } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { useScrollNav } from '../../theme/scrollNavContext';
 import WaterButton from '../../components/common/WaterButton';
 
 const TAB_META: Record<string, { label: string; Icon: any }> = {
@@ -15,17 +16,19 @@ const TAB_META: Record<string, { label: string; Icon: any }> = {
 
 /**
  * Floating Apple Music-inspired Liquid Glass bottom navigation bar.
+ * Hides smoothly on scroll down and reappears on scroll up.
  */
 export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   state,
   navigation,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceMotion } = useTheme();
+  const scrollNav = useScrollNav();
   const insets = useSafeAreaInsets();
   const bottomMargin = Math.max(10, insets.bottom + 4);
 
   return (
-    <View
+    <Animated.View
       style={[
         styles.outerBar,
         {
@@ -33,6 +36,12 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
           backgroundColor: colors.glassStrong,
           borderColor: colors.glassBorder,
           shadowColor: colors.shadowColor,
+          transform: [
+            {
+              translateY:
+                !reduceMotion && scrollNav ? scrollNav.tabBarTranslateY : 0,
+            },
+          ],
         },
       ]}
     >
@@ -42,6 +51,7 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
         const Icon = meta.Icon;
 
         const onPress = () => {
+          scrollNav?.showTabBar();
           const event = navigation.emit({
             type: 'tabPress',
             target: route.key,
@@ -70,9 +80,9 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
             <Text
               style={[
                 styles.tabLabel,
+                isFocused ? styles.tabLabelFocused : styles.tabLabelDefault,
                 {
                   color: isFocused ? colors.activeTabIcon : colors.inactiveTabIcon,
-                  fontWeight: isFocused ? '700' : '600',
                 },
               ]}
               numberOfLines={1}
@@ -82,7 +92,7 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
           </WaterButton>
         );
       })}
-    </View>
+    </Animated.View>
   );
 };
 
@@ -113,6 +123,12 @@ const styles = StyleSheet.create({
   tabLabel: {
     fontSize: 11,
     marginTop: 3,
+  },
+  tabLabelFocused: {
+    fontWeight: '700',
+  },
+  tabLabelDefault: {
+    fontWeight: '600',
   },
 });
 

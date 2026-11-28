@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Shuffle, Sparkles, Sun, Moon, ListMusic, Heart } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { useScrollNav } from '../../theme/scrollNavContext';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -39,6 +40,7 @@ const getGreeting = (): string => {
 export const HomeScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, isDark } = useTheme();
+  const scrollNav = useScrollNav();
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
   const artists = useAppSelector(state => state.library.artists);
@@ -107,10 +109,10 @@ export const HomeScreen = ({ navigation }: any) => {
               onPress={() => dispatch(setThemeMode(isDark ? 'light' : 'dark'))}
               style={[
                 styles.headerBadge,
+                styles.themeToggleBtn,
                 {
                   backgroundColor: colors.glassBackground,
                   borderColor: colors.glassBorder,
-                  marginRight: 8,
                 },
               ]}
             >
@@ -136,7 +138,12 @@ export const HomeScreen = ({ navigation }: any) => {
         }
       />
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={scrollNav?.handleScroll}
+        scrollEventThrottle={16}
+      >
         {/* Made For You / Hero Liquid Glass Card */}
         <GlassCard style={styles.heroBanner}>
           <View style={styles.heroInfo}>
@@ -422,6 +429,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+  },
+  themeToggleBtn: {
+    marginRight: 8,
   },
   scrollContent: {
     paddingBottom: 155,

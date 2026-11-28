@@ -8,6 +8,7 @@ import {
 } from 'react-native';
 import { Music, Heart, Disc3, Mic2, ListMusic, Folder, Clock } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { useScrollNav } from '../../theme/scrollNavContext';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -31,6 +32,7 @@ const SEARCH_SUGGESTIONS = ['Remix', 'Chill', 'Bass', 'Acoustic', 'Beat', 'Love'
 export const SearchScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors } = useTheme();
+  const scrollNav = useScrollNav();
   const allSongs = useAppSelector(state => state.library.songs);
   const allAlbums = useAppSelector(state => state.library.albums);
   const allArtists = useAppSelector(state => state.library.artists);
@@ -157,7 +159,12 @@ export const SearchScreen = ({ navigation }: any) => {
       />
 
       {q.length === 0 ? (
-        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
+        <ScrollView
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.scrollContent}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
+        >
           {/* Recently Searched */}
           {recentSearches.length > 0 && (
             <View style={styles.block}>
@@ -237,6 +244,8 @@ export const SearchScreen = ({ navigation }: any) => {
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.listContent}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
           ListHeaderComponent={
             <>
               {filteredAlbums.length > 0 && (
