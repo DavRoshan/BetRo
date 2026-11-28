@@ -19,8 +19,8 @@ export class PermissionService {
           const granted = await PermissionsAndroid.request(
             'android.permission.READ_MEDIA_AUDIO' as any,
             {
-              title: 'BETRO Audio Permission',
-              message: 'BETRO needs access to your audio files to play your local music offline.',
+              title: 'Rosh Audio Permission',
+              message: 'Rosh needs access to your audio files to play your local music offline.',
               buttonPositive: 'Grant Access',
               buttonNegative: 'Cancel',
             }
@@ -34,8 +34,8 @@ export class PermissionService {
           const granted = await PermissionsAndroid.request(
             PermissionsAndroid.PERMISSIONS.READ_EXTERNAL_STORAGE,
             {
-              title: 'BETRO Storage Permission',
-              message: 'BETRO needs access to your device storage to scan and play your music library.',
+              title: 'Rosh Storage Permission',
+              message: 'Rosh needs access to your device storage to scan and play your music library.',
               buttonPositive: 'Grant Access',
               buttonNegative: 'Cancel',
             }

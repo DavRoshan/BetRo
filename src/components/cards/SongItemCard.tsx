@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 12,
     paddingVertical: 10,
-    borderRadius: 18,
+    borderRadius: 28,
     marginHorizontal: 14,
     marginVertical: 4,
     borderWidth: 1,
@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   artworkContainer: {
     width: 48,
     height: 48,
-    borderRadius: 12,
+    borderRadius: 24,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   artwork: {
     width: '100%',
     height: '100%',
-    borderRadius: 12,
+    borderRadius: 24,
   },
   placeholderArtwork: {
     width: '100%',

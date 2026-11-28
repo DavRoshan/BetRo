@@ -157,7 +157,7 @@ const styles = StyleSheet.create({
   container: {
     marginHorizontal: 12,
     marginBottom: 8,
-    borderRadius: 22,
+    borderRadius: 30,
     borderWidth: 1,
     paddingHorizontal: 12,
     paddingBottom: 9,
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
   artworkContainer: {
     width: 44,
     height: 44,
-    borderRadius: 12,
+    borderRadius: 22,
     overflow: 'hidden',
     marginRight: 12,
     borderWidth: 1,

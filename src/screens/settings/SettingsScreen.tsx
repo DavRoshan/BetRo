@@ -218,7 +218,7 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
             </View>
             <View style={styles.notifMeta}>
               <Text style={[styles.notifAppLabel, { color: colors.secondary }]}>
-                BETRO • SYSTEM MEDIA GLASS
+                ROSH • APPLE MUSIC GLASS
               </Text>
               <Text
                 style={[styles.notifTitle, { color: colors.textPrimary }]}
@@ -440,9 +440,9 @@ export const SettingsScreen = ({ navigation: _navigation }: any) => {
 
         {/* App Branding Footer */}
         <View style={styles.aboutBox}>
-          <Text style={[styles.aboutTitle, { color: colors.textPrimary }]}>BETRO</Text>
+          <Text style={[styles.aboutTitle, { color: colors.textPrimary }]}>Rosh</Text>
           <Text style={[styles.aboutVersion, { color: colors.secondary }]}>
-            Version 1.0.0 (Glass Edition)
+            Version 1.0.0 (Apple Glass Edition)
           </Text>
           <Text style={[styles.aboutTagline, { color: colors.textMuted }]}>
             Feel every beat. No accounts. No tracking. Pure local audio.

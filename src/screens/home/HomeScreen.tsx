@@ -6,7 +6,7 @@ import {
   ScrollView,
   FlatList,
 } from 'react-native';
-import { Shuffle, Sparkles, Sun, Moon } from 'lucide-react-native';
+import { Shuffle, Sparkles, Sun, Moon, Search, Play } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
@@ -18,7 +18,6 @@ import { toggleThemeMode } from '../../store/slices/settingsSlice';
 import databaseService from '../../database/databaseService';
 import GlassBackground from '../../components/common/GlassBackground';
 import WaterButton from '../../components/common/WaterButton';
-import Header from '../../components/common/Header';
 import SectionHeader from '../../components/common/SectionHeader';
 import SongItemCard from '../../components/cards/SongItemCard';
 import AlbumCard from '../../components/cards/AlbumCard';
@@ -82,46 +81,84 @@ export const HomeScreen = ({ navigation }: any) => {
 
   return (
     <GlassBackground style={styles.container}>
-      <Header
-        title="BETRO"
-        subtitle="Feel every beat"
-        rightAction={
-          <View style={styles.headerActions}>
-            <WaterButton
-              onPress={() => dispatch(toggleThemeMode())}
-              style={[
-                styles.headerBadge,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                  marginRight: 8,
-                },
-              ]}
-            >
-              {isDark ? (
-                <Sun size={18} color={colors.secondary} />
-              ) : (
-                <Moon size={18} color={colors.primary} />
-              )}
-            </WaterButton>
-            <WaterButton
-              style={[
-                styles.headerBadge,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-              onPress={() => navigation.navigate('Equalizer')}
-            >
-              <Sparkles size={18} color={colors.secondary} />
-            </WaterButton>
-          </View>
-        }
-      />
-
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* Quick Action Glass Hero Banner */}
+        {/* Centered Editorial Brand Top Bar (Elixara / Apple Music Style) */}
+        <View style={styles.brandBar}>
+          <WaterButton
+            onPress={() => dispatch(toggleThemeMode())}
+            style={[
+              styles.roundIconBtn,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            {isDark ? (
+              <Sun size={18} color={colors.secondary} />
+            ) : (
+              <Moon size={18} color={colors.primary} />
+            )}
+          </WaterButton>
+
+          <Text style={[styles.brandWordmark, { color: colors.textPrimary }]}>Rosh</Text>
+
+          <WaterButton
+            onPress={() => navigation.navigate('Equalizer')}
+            style={[
+              styles.roundIconBtn,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <Sparkles size={18} color={colors.secondary} />
+          </WaterButton>
+        </View>
+
+        {/* Full-Pill Search Bar + Circular Action */}
+        <View style={styles.searchRow}>
+          <WaterButton
+            onPress={() => navigation.navigate('SearchTab')}
+            style={[
+              styles.searchPill,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+                shadowColor: colors.shadowColor,
+              },
+            ]}
+          >
+            <Search size={18} color={colors.textMuted} />
+            <Text style={[styles.searchPlaceholder, { color: colors.textMuted }]}>
+              Search songs, artists, albums...
+            </Text>
+          </WaterButton>
+
+          <WaterButton
+            onPress={handleShuffleAll}
+            style={[
+              styles.searchRoundBtn,
+              {
+                backgroundColor: colors.glassBackground,
+                borderColor: colors.glassBorder,
+              },
+            ]}
+          >
+            <Shuffle size={18} color={colors.primaryLight} />
+          </WaterButton>
+        </View>
+
+        {/* Centered Editorial Headline */}
+        <View style={styles.editorialHeadlineWrap}>
+          <Text style={[styles.editorialHeadline, { color: colors.textPrimary }]}>
+            Pure offline music,{'\n'}
+            <Text style={{ color: colors.textMuted }}>feel every beat.</Text>
+          </Text>
+        </View>
+
+        {/* Full-Rounded Oval Glass Hero Banner */}
         <View
           style={[
             styles.heroBanner,
@@ -134,14 +171,14 @@ export const HomeScreen = ({ navigation }: any) => {
         >
           <View>
             <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
-              Your Local Music
+              Your Local Library
             </Text>
             <Text style={[styles.heroSubtitle, { color: colors.secondary }]}>
               {songs.length} songs • 100% Offline
             </Text>
           </View>
           <WaterButton
-            onPress={handleShuffleAll}
+            onPress={() => (songs.length > 0 ? handlePlaySong(songs[0], songs) : handleShuffleAll())}
             rippleColor="rgba(255, 255, 255, 0.45)"
             style={[
               styles.shuffleButton,
@@ -151,12 +188,12 @@ export const HomeScreen = ({ navigation }: any) => {
               },
             ]}
           >
-            <Shuffle size={18} color="#FFFFFF" />
-            <Text style={styles.shuffleText}>Shuffle</Text>
+            <Play size={16} color="#FFFFFF" fill="#FFFFFF" />
+            <Text style={styles.shuffleText}>Play All</Text>
           </WaterButton>
         </View>
 
-        {/* Quick Category Glass Pills */}
+        {/* Full-Pill Category Chips */}
         <View style={styles.categoryRow}>
           <WaterButton
             style={[
@@ -368,20 +405,72 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  headerActions: {
+  brandBar: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 10,
   },
-  headerBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+  brandWordmark: {
+    fontSize: 28,
+    fontWeight: '800',
+    letterSpacing: -0.6,
+  },
+  roundIconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
   },
+  searchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    marginTop: 6,
+    gap: 10,
+  },
+  searchPill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 46,
+    borderRadius: 999,
+    paddingHorizontal: 16,
+    borderWidth: 1,
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.10,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  searchPlaceholder: {
+    fontSize: 14,
+    marginLeft: 10,
+  },
+  searchRoundBtn: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+  },
+  editorialHeadlineWrap: {
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+  },
+  editorialHeadline: {
+    fontSize: 22,
+    fontWeight: '700',
+    textAlign: 'center',
+    lineHeight: 28,
+  },
   scrollContent: {
-    paddingBottom: 150,
+    paddingBottom: 155,
   },
   horizontalList: {
     paddingHorizontal: 16,
@@ -391,9 +480,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     marginHorizontal: 16,
-    marginVertical: 12,
+    marginVertical: 8,
     padding: 20,
-    borderRadius: 24,
+    borderRadius: 32,
     borderWidth: 1,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.16,
@@ -401,7 +490,7 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   heroTitle: {
-    fontSize: 20,
+    fontSize: 19,
     fontWeight: '800',
   },
   heroSubtitle: {
@@ -412,9 +501,9 @@ const styles = StyleSheet.create({
   shuffleButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 22,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    borderRadius: 999,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
@@ -428,14 +517,15 @@ const styles = StyleSheet.create({
   },
   categoryRow: {
     flexDirection: 'row',
+    justifyContent: 'center',
     paddingHorizontal: 16,
-    marginVertical: 8,
+    marginVertical: 10,
   },
   categoryPill: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    marginRight: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 9,
+    borderRadius: 999,
+    marginHorizontal: 4,
     borderWidth: 1,
   },
   categoryPillText: {
