@@ -10,7 +10,7 @@ import audioService from '../../features/audio/audioService';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
-import { removePlaylist } from '../../store/slices/playlistSlice';
+import { removePlaylist, setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import Header from '../../components/common/Header';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -20,6 +20,7 @@ import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
+import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
 
 export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const { playlistId, name } = route.params;
@@ -34,6 +35,7 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
+  const [createPlaylistModalVisible, setCreatePlaylistModalVisible] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -200,9 +202,22 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
         onSelectPlaylist={async pid => {
           if (selectedSong) {
             await databaseService.addSongToPlaylist(pid, selectedSong.id);
+            dispatch(setPlaylists(await databaseService.getAllPlaylists()));
           }
         }}
-        onCreateNewPlaylist={() => {}}
+        onCreateNewPlaylist={() => setCreatePlaylistModalVisible(true)}
+      />
+
+      <CreatePlaylistModal
+        visible={createPlaylistModalVisible}
+        onClose={() => setCreatePlaylistModalVisible(false)}
+        onCreate={async plName => {
+          const pl = await databaseService.createPlaylist(plName);
+          if (selectedSong) {
+            await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
+          }
+          dispatch(setPlaylists(await databaseService.getAllPlaylists()));
+        }}
       />
     </ArtworkBackground>
   );

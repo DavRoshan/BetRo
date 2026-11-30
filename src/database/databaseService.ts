@@ -1,8 +1,12 @@
+import RNFS from 'react-native-fs';
 import { Song, Artist, Album, Folder, Playlist, PlayHistoryItem, PlaybackStatePersisted } from '../types';
 
+const DB_FILE_PATH = `${RNFS.DocumentDirectoryPath}/rosh_db.json`;
+
 /**
- * High-performance offline database service for BETRO.
- * Manages all 9 tables: songs, artists, albums, playlists, playlist_songs, favourites, play_history, settings, playback_state.
+ * High-performance offline database service for Rosh.
+ * Manages songs, artists, albums, playlists, favourites, play history, settings, and playback state
+ * with JSON disk persistence via react-native-fs.
  */
 class DatabaseService {
   private songsMap: Map<string, Song> = new Map();
@@ -15,10 +19,59 @@ class DatabaseService {
   private settingsMap: Map<string, string> = new Map();
   private lastPlaybackState: PlaybackStatePersisted | null = null;
   private isInitialized = false;
+  private persistTimer: ReturnType<typeof setTimeout> | null = null;
 
   public async initialize(): Promise<void> {
     if (this.isInitialized) {return;}
     this.isInitialized = true;
+    try {
+      const exists = await RNFS.exists(DB_FILE_PATH);
+      if (exists) {
+        const raw = await RNFS.readFile(DB_FILE_PATH, 'utf8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.favourites)) {
+          this.favouritesSet = new Set(parsed.favourites);
+        }
+        if (Array.isArray(parsed.playlists)) {
+          this.playlistsMap = new Map(parsed.playlists);
+        }
+        if (Array.isArray(parsed.playlistSongs)) {
+          this.playlistSongsMap = new Map(parsed.playlistSongs);
+        }
+        if (Array.isArray(parsed.history)) {
+          this.historyMap = new Map(parsed.history);
+        }
+        if (Array.isArray(parsed.settings)) {
+          this.settingsMap = new Map(parsed.settings);
+        }
+        if (parsed.lastPlaybackState) {
+          this.lastPlaybackState = parsed.lastPlaybackState;
+        }
+      }
+    } catch (err) {
+      console.warn('Database load warning:', err);
+    }
+  }
+
+  private schedulePersist(): void {
+    if (this.persistTimer) {
+      clearTimeout(this.persistTimer);
+    }
+    this.persistTimer = setTimeout(async () => {
+      try {
+        const payload = JSON.stringify({
+          favourites: Array.from(this.favouritesSet),
+          playlists: Array.from(this.playlistsMap.entries()),
+          playlistSongs: Array.from(this.playlistSongsMap.entries()),
+          history: Array.from(this.historyMap.entries()),
+          settings: Array.from(this.settingsMap.entries()),
+          lastPlaybackState: this.lastPlaybackState,
+        });
+        await RNFS.writeFile(DB_FILE_PATH, payload, 'utf8');
+      } catch (err) {
+        console.warn('Database persist warning:', err);
+      }
+    }, 150);
   }
 
   // --- SONGS ---
@@ -176,6 +229,7 @@ class DatabaseService {
       song.isFavorite = !isFav;
     }
 
+    this.schedulePersist();
     return !isFav;
   }
 
@@ -208,12 +262,14 @@ class DatabaseService {
     };
     this.playlistsMap.set(id, playlist);
     this.playlistSongsMap.set(id, []);
+    this.schedulePersist();
     return playlist;
   }
 
   public async deletePlaylist(id: string): Promise<void> {
     this.playlistsMap.delete(id);
     this.playlistSongsMap.delete(id);
+    this.schedulePersist();
   }
 
   public async renamePlaylist(id: string, newName: string): Promise<void> {
@@ -221,6 +277,7 @@ class DatabaseService {
     if (pl) {
       pl.name = newName;
       pl.updatedAt = Date.now();
+      this.schedulePersist();
     }
   }
 
@@ -255,6 +312,7 @@ class DatabaseService {
         pl.songCount = list.length;
         pl.updatedAt = Date.now();
       }
+      this.schedulePersist();
     }
   }
 
@@ -267,6 +325,7 @@ class DatabaseService {
       pl.songCount = list.length;
       pl.updatedAt = Date.now();
     }
+    this.schedulePersist();
   }
 
   // --- PLAY HISTORY ---
@@ -280,6 +339,7 @@ class DatabaseService {
       playedAt: Date.now(),
       playCount: count,
     });
+    this.schedulePersist();
   }
 
   public async getRecentHistory(limit: number = 30): Promise<Song[]> {
@@ -312,6 +372,7 @@ class DatabaseService {
 
   public async savePlaybackState(state: PlaybackStatePersisted): Promise<void> {
     this.lastPlaybackState = state;
+    this.schedulePersist();
   }
 
   public async getPlaybackState(): Promise<PlaybackStatePersisted | null> {
@@ -326,6 +387,7 @@ class DatabaseService {
 
   public async setSetting(key: string, value: string): Promise<void> {
     this.settingsMap.set(key, value);
+    this.schedulePersist();
   }
 }
 

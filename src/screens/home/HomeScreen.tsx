@@ -1,4 +1,4 @@
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -49,6 +49,19 @@ export const HomeScreen = ({ navigation }: any) => {
   const albums = useAppSelector(state => state.library.albums);
   const playlists = useAppSelector(state => state.playlists.playlists);
   const currentSong = useAppSelector(state => state.player.currentSong);
+  const [recentAlbumTitles, setRecentAlbumTitles] = useState<string[]>([]);
+
+  useEffect(() => {
+    databaseService
+      .getRecentHistory(20)
+      .then(historySongs => {
+        const titles = Array.from(
+          new Set(historySongs.map(s => s.album).filter(Boolean))
+        );
+        setRecentAlbumTitles(titles);
+      })
+      .catch(() => {});
+  }, [currentSong?.id]);
 
   const featuredWidth = Math.min(width * 0.85, 360);
 
@@ -78,7 +91,17 @@ export const HomeScreen = ({ navigation }: any) => {
     await handlePlaySong(firstSong, songs);
   }, [songs, dispatch, handlePlaySong]);
 
-  const recentlyPlayedAlbums = useMemo(() => albums.slice(0, 10), [albums]);
+  const recentlyPlayedAlbums = useMemo(() => {
+    if (recentAlbumTitles.length > 0) {
+      const matched = recentAlbumTitles
+        .map(t => albums.find(a => a.title === t))
+        .filter((a): a is NonNullable<typeof a> => Boolean(a));
+      if (matched.length > 0) {
+        return matched.slice(0, 10);
+      }
+    }
+    return albums.slice(0, 10);
+  }, [albums, recentAlbumTitles]);
   const recentlyAddedAlbums = useMemo(() => [...albums].reverse().slice(0, 10), [albums]);
   const featuredCollections = useMemo(() => {
     const favSongs = songs.filter(s => s.isFavorite);

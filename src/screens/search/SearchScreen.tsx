@@ -18,6 +18,7 @@ import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import { addPlaylist, setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
 import SearchBar from '../../components/common/SearchBar';
@@ -28,6 +29,7 @@ import ArtistCard from '../../components/cards/ArtistCard';
 import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
+import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
 
 const SEARCH_SUGGESTIONS = ['Remix', 'Chill', 'Bass', 'Acoustic', 'Beat', 'Love'];
 
@@ -49,6 +51,7 @@ export const SearchScreen = ({ navigation }: any) => {
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
+  const [createPlaylistModalVisible, setCreatePlaylistModalVisible] = useState(false);
 
   const crossFade = useRef(new Animated.Value(1)).current;
   const q = query.trim().toLowerCase();
@@ -126,37 +129,37 @@ export const SearchScreen = ({ navigation }: any) => {
       label: 'Favorites',
       accent: palette.accent,
       icon: <Heart size={20} color={colors.textPrimary} fill={colors.textPrimary} />,
-      onPress: () => navigation.navigate('LibraryTab'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'songs' }),
     },
     {
       label: 'Albums',
       accent: palette.purple,
       icon: <Disc3 size={20} color={colors.textPrimary} />,
-      onPress: () => navigation.navigate('LibraryTab'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'albums' }),
     },
     {
       label: 'Artists',
       accent: palette.teal,
       icon: <Mic2 size={20} color={colors.textPrimary} />,
-      onPress: () => navigation.navigate('LibraryTab'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'artists' }),
     },
     {
       label: 'Playlists',
       accent: palette.coral,
       icon: <ListMusic size={20} color={colors.textPrimary} />,
-      onPress: () => navigation.navigate('Playlists'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'playlists' }),
     },
     {
       label: 'Folders',
       accent: palette.emerald,
       icon: <Folder size={20} color={colors.textPrimary} />,
-      onPress: () => navigation.navigate('LibraryTab'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'songs' }),
     },
     {
       label: 'Recently Added',
       accent: palette.amber,
       icon: <Clock size={20} color={colors.textPrimary} />,
-      onPress: () => navigation.navigate('LibraryTab'),
+      onPress: () => navigation.navigate('LibraryTab', { initialSegment: 'songs' }),
     },
   ];
 
@@ -388,9 +391,25 @@ export const SearchScreen = ({ navigation }: any) => {
         onSelectPlaylist={async playlistId => {
           if (selectedSong) {
             await databaseService.addSongToPlaylist(playlistId, selectedSong.id);
+            dispatch(setPlaylists(await databaseService.getAllPlaylists()));
           }
         }}
-        onCreateNewPlaylist={() => {}}
+        onCreateNewPlaylist={() => setCreatePlaylistModalVisible(true)}
+      />
+
+      <CreatePlaylistModal
+        visible={createPlaylistModalVisible}
+        onClose={() => setCreatePlaylistModalVisible(false)}
+        onCreate={async name => {
+          const pl = await databaseService.createPlaylist(name);
+          if (selectedSong) {
+            await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
+          }
+          dispatch(setPlaylists(await databaseService.getAllPlaylists()));
+          if (!selectedSong) {
+            dispatch(addPlaylist(pl));
+          }
+        }}
       />
     </ArtworkBackground>
   );

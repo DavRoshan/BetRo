@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   View,
   Text,
@@ -26,6 +26,7 @@ import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import scannerService from '../../features/musicScanner/scannerService';
 import { FileImporterService } from '../../features/musicScanner/fileImporterService';
+import { PermissionService } from '../../features/musicScanner/permissionService';
 import databaseService from '../../database/databaseService';
 import {
   setLibraryData,
@@ -35,7 +36,7 @@ import {
   toggleSongFavoriteInState,
 } from '../../store/slices/librarySlice';
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
-import { addPlaylist } from '../../store/slices/playlistSlice';
+import { setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import SegmentedGlass, { SegmentOption } from '../../components/common/SegmentedGlass';
@@ -60,7 +61,7 @@ const SEGMENT_OPTIONS: SegmentOption<LibrarySegment>[] = [
 
 const SORT_CYCLE: SongSortOption[] = ['title', 'artist', 'dateAdded', 'duration'];
 
-export const LibraryScreen = ({ navigation }: any) => {
+export const LibraryScreen = ({ route, navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, reduceTransparency } = useTheme();
   const { width } = useWindowDimensions();
@@ -85,10 +86,22 @@ export const LibraryScreen = ({ navigation }: any) => {
   const playlists = useAppSelector(state => state.playlists.playlists);
 
   const [activeSegment, setActiveSegment] = useState<LibrarySegment>('songs');
+  const [hasPermission, setHasPermission] = useState(true);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
   const [createPlaylistModalVisible, setCreatePlaylistModalVisible] = useState(false);
+
+  useEffect(() => {
+    const seg = route?.params?.initialSegment as LibrarySegment | undefined;
+    if (seg && SEGMENT_OPTIONS.some(o => o.key === seg)) {
+      setActiveSegment(seg);
+    }
+  }, [route?.params?.initialSegment]);
+
+  useEffect(() => {
+    PermissionService.checkAudioPermission().then(setHasPermission).catch(() => {});
+  }, [songs.length]);
 
   const sortedSongs = useMemo(() => {
     const copy = [...songs];
@@ -323,10 +336,23 @@ export const LibraryScreen = ({ navigation }: any) => {
           ListEmptyComponent={
             <EmptyState
               icon={<Music size={36} color={colors.textSecondary} />}
-              title="No Songs Found"
-              subtitle="Tap refresh to scan local audio files."
-              actionText="Scan Music"
-              onActionPress={handleScan}
+              title={hasPermission ? 'No Songs Found' : 'Audio Permission Required'}
+              subtitle={
+                hasPermission
+                  ? 'Tap refresh to scan local audio files.'
+                  : 'Grant audio access so Rosh can scan and play your offline music.'
+              }
+              actionText={hasPermission ? 'Scan Music' : 'Grant Permission'}
+              onActionPress={async () => {
+                if (!hasPermission) {
+                  const ok = await PermissionService.requestAudioPermission();
+                  setHasPermission(ok);
+                  if (!ok) {
+                    return;
+                  }
+                }
+                await handleScan();
+              }}
             />
           }
         />
@@ -451,6 +477,7 @@ export const LibraryScreen = ({ navigation }: any) => {
         onSelectPlaylist={async playlistId => {
           if (selectedSong) {
             await databaseService.addSongToPlaylist(playlistId, selectedSong.id);
+            dispatch(setPlaylists(await databaseService.getAllPlaylists()));
           }
         }}
         onCreateNewPlaylist={() => setCreatePlaylistModalVisible(true)}
@@ -461,7 +488,10 @@ export const LibraryScreen = ({ navigation }: any) => {
         onClose={() => setCreatePlaylistModalVisible(false)}
         onCreate={async name => {
           const pl = await databaseService.createPlaylist(name);
-          dispatch(addPlaylist(pl));
+          if (selectedSong) {
+            await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
+          }
+          dispatch(setPlaylists(await databaseService.getAllPlaylists()));
         }}
       />
     </ArtworkBackground>

@@ -32,6 +32,7 @@ import {
   setShuffle,
 } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
+import { setPlaylists } from '../../store/slices/playlistSlice';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
@@ -43,6 +44,7 @@ import SleepTimerModal from '../../components/modals/SleepTimerModal';
 import GlassBottomSheet from '../../components/modals/GlassBottomSheet';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
+import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
 import WaterButton from '../../components/common/WaterButton';
 
 export const PlayerScreen = ({ navigation }: any) => {
@@ -63,6 +65,7 @@ export const PlayerScreen = ({ navigation }: any) => {
   const [outputSheetVisible, setOutputSheetVisible] = useState(false);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistVisible, setAddToPlaylistVisible] = useState(false);
+  const [createPlaylistVisible, setCreatePlaylistVisible] = useState(false);
   const [volume, setVolume] = useState(1);
   const [volWidth, setVolWidth] = useState(0);
 
@@ -355,8 +358,19 @@ export const PlayerScreen = ({ navigation }: any) => {
         onClose={() => setAddToPlaylistVisible(false)}
         onSelectPlaylist={async pid => {
           await databaseService.addSongToPlaylist(pid, currentSong.id);
+          dispatch(setPlaylists(await databaseService.getAllPlaylists()));
         }}
-        onCreateNewPlaylist={() => {}}
+        onCreateNewPlaylist={() => setCreatePlaylistVisible(true)}
+      />
+
+      <CreatePlaylistModal
+        visible={createPlaylistVisible}
+        onClose={() => setCreatePlaylistVisible(false)}
+        onCreate={async plName => {
+          const pl = await databaseService.createPlaylist(plName);
+          await databaseService.addSongToPlaylist(pl.id, currentSong.id);
+          dispatch(setPlaylists(await databaseService.getAllPlaylists()));
+        }}
       />
     </ArtworkBackground>
   );

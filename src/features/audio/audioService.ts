@@ -18,6 +18,10 @@ class AudioService {
   private sleepTimerTimeoutId: any = null;
   private sleepTimerIntervalId: any = null;
 
+  public isReady(): boolean {
+    return this.isPlayerReady;
+  }
+
   public async setup(): Promise<boolean> {
     if (this.isPlayerReady) {return true;}
 

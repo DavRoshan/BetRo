@@ -6,6 +6,7 @@ import RootNavigator from './src/app/navigation/RootNavigator';
 import { useAppDispatch, useAppSelector } from './src/store';
 import { setProgress, setIsPlaying, setCurrentSong } from './src/store/slices/playerSlice';
 import audioService from './src/features/audio/audioService';
+import databaseService from './src/database/databaseService';
 
 import { useTheme } from './src/theme/useTheme';
 
@@ -15,8 +16,11 @@ const PlaybackSync = () => {
   const currentSongId = useAppSelector(state => state.player.currentSong?.id);
 
   useEffect(() => {
-    // Poll progress and active track safely
+    // Poll progress and active track safely once TrackPlayer is initialized
     const interval = setInterval(async () => {
+      if (!audioService.isReady()) {
+        return;
+      }
       try {
         const [progress, state, activeIndex] = await Promise.all([
           TrackPlayer.getProgress(),
@@ -35,6 +39,7 @@ const PlaybackSync = () => {
           const activeSong = audioService.syncActiveTrackIndex(activeIndex);
           if (activeSong && activeSong.id !== currentSongId) {
             dispatch(setCurrentSong(activeSong));
+            databaseService.recordPlay(activeSong.id).catch(() => {});
           }
         }
       } catch (_e) {}
