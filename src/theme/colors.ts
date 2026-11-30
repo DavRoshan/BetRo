@@ -64,6 +64,7 @@ export interface ThemeColors {
 
   playerProgressTrack: string;
   playerProgressActive: string;
+  dropletFill: string;
   activeTabIcon: string;
   inactiveTabIcon: string;
 }
@@ -147,8 +148,9 @@ export const darkColors: ThemeColors = {
   waterRippleEdge: 'rgba(255,255,255,0.48)',
   shadowColor: '#000000',
 
-  playerProgressTrack: 'rgba(255,255,255,0.16)',
+  playerProgressTrack: 'rgba(255,255,255,0.12)',
   playerProgressActive: palette.accent,
+  dropletFill: 'rgba(255,255,255,0.34)',
   activeTabIcon: palette.accent,
   inactiveTabIcon: 'rgba(255,255,255,0.62)',
 };
@@ -218,8 +220,9 @@ export const lightColors: ThemeColors = {
   waterRippleEdge: 'rgba(250,45,85,0.40)',
   shadowColor: 'rgba(0,0,0,0.12)',
 
-  playerProgressTrack: 'rgba(60,60,67,0.14)',
+  playerProgressTrack: 'rgba(0,0,0,0.08)',
   playerProgressActive: palette.accent,
+  dropletFill: 'rgba(255,255,255,0.62)',
   activeTabIcon: palette.accent,
   inactiveTabIcon: 'rgba(60,60,67,0.65)',
 };

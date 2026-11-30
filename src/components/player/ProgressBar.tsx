@@ -13,6 +13,27 @@ interface ProgressBarProps {
 
 const SVG_HEIGHT = 24;
 
+const buildWaterCrestLine = (
+  filledWidth: number,
+  height: number,
+  phase: number,
+  amplitude: number
+): string => {
+  if (filledWidth <= 1) {
+    return `M 0 ${height / 2} L 1 ${height / 2}`;
+  }
+  const topBase = Math.max(4, (SVG_HEIGHT - height) / 2);
+  const step = 4;
+  let d = `M 0 ${topBase}`;
+  for (let x = 0; x <= filledWidth; x += step) {
+    const crestY = topBase + Math.sin(x / 22 - phase) * amplitude;
+    d += ` L ${x.toFixed(1)} ${crestY.toFixed(1)}`;
+  }
+  const endY = topBase + Math.sin(filledWidth / 22 - phase) * amplitude;
+  d += ` L ${filledWidth.toFixed(1)} ${endY.toFixed(1)}`;
+  return d;
+};
+
 const buildWaterFillPath = (
   filledWidth: number,
   height: number,
@@ -24,15 +45,8 @@ const buildWaterFillPath = (
   }
   const topBase = Math.max(4, (SVG_HEIGHT - height) / 2);
   const bottomY = topBase + height;
-  const step = 4;
-  let d = `M 0 ${bottomY} L 0 ${topBase}`;
-  for (let x = 0; x <= filledWidth; x += step) {
-    const crestY = topBase + Math.sin(x / 22 - phase) * amplitude;
-    d += ` L ${x.toFixed(1)} ${crestY.toFixed(1)}`;
-  }
-  const endY = topBase + Math.sin(filledWidth / 22 - phase) * amplitude;
-  d += ` L ${filledWidth.toFixed(1)} ${endY.toFixed(1)} L ${filledWidth.toFixed(1)} ${bottomY} Z`;
-  return d;
+  const crest = buildWaterCrestLine(filledWidth, height, phase, amplitude);
+  return `${crest} L ${filledWidth.toFixed(1)} ${bottomY} L 0 ${bottomY} Z`;
 };
 
 /**
@@ -47,7 +61,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   isPlaying = false,
   onSeek,
 }) => {
-  const { colors, reduceMotion, appearance } = useTheme();
+  const { colors, reduceMotion, reduceTransparency, appearance } = useTheme();
   const [barWidth, setBarWidth] = useState(0);
   const [dragRatio, setDragRatio] = useState<number | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -174,6 +188,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 
   const waveAmp = isWater && (isPlaying || isDragging) ? 2.6 : 0;
   const waterPath = buildWaterFillPath(filledWidth, trackHeight, phase, waveAmp);
+  const waterCrest = buildWaterCrestLine(filledWidth, trackHeight, phase, waveAmp);
 
   return (
     <View style={styles.container}>
@@ -192,7 +207,13 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
               styles.rail,
               {
                 height: trackHeight,
-                backgroundColor: colors.playerProgressTrack,
+                backgroundColor: reduceTransparency
+                  ? colors.backgroundElevated
+                  : colors.playerProgressTrack,
+                borderTopColor: colors.glassBorderLight,
+                borderLeftColor: colors.glassBorderLight,
+                borderRightColor: colors.glassBorderDim,
+                borderBottomColor: colors.glassBorderDim,
               },
             ]}
           >
@@ -203,6 +224,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
                   {
                     width: `${progressPercent}%`,
                     backgroundColor: colors.accent,
+                    opacity: reduceTransparency ? 1 : 0.68,
                   },
                 ]}
               />
@@ -213,12 +235,31 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
             <Svg width={barWidth} height={SVG_HEIGHT} style={styles.svgOverlay}>
               <Defs>
                 <LinearGradient id="waterFlowGrad" x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor={colors.accent} stopOpacity="0.88" />
-                  <Stop offset="0.65" stopColor={colors.accent} stopOpacity="1" />
-                  <Stop offset="1" stopColor={colors.textPrimary} stopOpacity="0.92" />
+                  <Stop
+                    offset="0"
+                    stopColor={colors.accent}
+                    stopOpacity={reduceTransparency ? '1' : '0.52'}
+                  />
+                  <Stop
+                    offset="0.7"
+                    stopColor={colors.accent}
+                    stopOpacity={reduceTransparency ? '1' : '0.68'}
+                  />
+                  <Stop
+                    offset="1"
+                    stopColor={colors.accent}
+                    stopOpacity={reduceTransparency ? '1' : '0.78'}
+                  />
                 </LinearGradient>
               </Defs>
               <Path d={waterPath} fill="url(#waterFlowGrad)" />
+              <Path
+                d={waterCrest}
+                fill="none"
+                stroke={colors.glassBorderLight}
+                strokeWidth={1.5}
+                strokeLinecap="round"
+              />
             </Svg>
           )}
 
@@ -230,8 +271,10 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
                 shadows.accentGlow,
                 {
                   left: `${progressPercent}%`,
-                  backgroundColor: colors.textPrimary,
-                  borderColor: colors.accent,
+                  backgroundColor: reduceTransparency
+                    ? colors.textPrimary
+                    : colors.dropletFill,
+                  borderColor: colors.glassBorderLight,
                   shadowColor: colors.accent,
                   transform: [{ scale: thumbScale }],
                 },
@@ -270,6 +313,7 @@ const styles = StyleSheet.create({
   rail: {
     width: '100%',
     borderRadius: radii.pill,
+    borderWidth: 1,
     overflow: 'hidden',
   },
   solidFill: {

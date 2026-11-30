@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Animated,
+  Easing,
   PanResponder,
   View,
   Text,
@@ -9,6 +10,7 @@ import {
   useWindowDimensions,
 } from 'react-native';
 import {
+  ChevronDown,
   ListMusic,
   Heart,
   Music,
@@ -29,10 +31,10 @@ import {
   setShuffle,
 } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
-import { setPlaylists } from '../../store/slices/playlistSlice';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import GlassCard from '../../components/common/GlassCard';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ProgressBar from '../../components/player/ProgressBar';
@@ -43,8 +45,15 @@ import GlassBottomSheet from '../../components/modals/GlassBottomSheet';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
+import { setPlaylists } from '../../store/slices/playlistSlice';
 import WaterButton from '../../components/common/WaterButton';
 
+/**
+ * Unified Now Playing screen supporting 3 switchable UI styles (Section 5.13):
+ * 1. Liquid Glass Classic (default)
+ * 2. Full Art Fade (edge-to-edge art fading smoothly + horizontal swipe track change)
+ * 3. Vinyl Disc (GPU-spinning vinyl record + animated tonearm + wide glass capsule)
+ */
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, reduceMotion, reduceTransparency, appearance } = useTheme();
@@ -67,8 +76,14 @@ export const PlayerScreen = ({ navigation }: any) => {
   const [volume, setVolume] = useState(1);
   const busyRef = useRef(false);
 
-  const artworkSize = Math.min(width * 0.78, height * 0.38, 320);
+  const styleMode = appearance.nowPlayingStyle || 'classic';
+  const artworkSize = Math.min(width * 0.78, height * 0.36, 310);
+  const discSize = Math.min(width * 0.74, height * 0.36, 290);
+
   const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.88)).current;
+  const spinAnim = useRef(new Animated.Value(0)).current;
+  const tonearmAnim = useRef(new Animated.Value(isPlaying ? 1 : 0)).current;
+  const parallaxX = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (reduceMotion) {
@@ -82,6 +97,36 @@ export const PlayerScreen = ({ navigation }: any) => {
       friction: glassTokens.springFriction,
     }).start();
   }, [isPlaying, reduceMotion, artworkScale]);
+
+  useEffect(() => {
+    if (reduceMotion || styleMode !== 'vinylDisc' || !isPlaying) {
+      return;
+    }
+    spinAnim.setValue(0);
+    const loop = Animated.loop(
+      Animated.timing(spinAnim, {
+        toValue: 1,
+        duration: 12000,
+        easing: Easing.linear,
+        useNativeDriver: true,
+      })
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [isPlaying, reduceMotion, styleMode, spinAnim]);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      tonearmAnim.setValue(isPlaying ? 1 : 0);
+      return;
+    }
+    Animated.spring(tonearmAnim, {
+      toValue: isPlaying ? 1 : 0,
+      useNativeDriver: true,
+      tension: 120,
+      friction: 14,
+    }).start();
+  }, [isPlaying, reduceMotion, tonearmAnim]);
 
   useEffect(() => {
     audioService.getVolume().then(v => setVolume(v));
@@ -99,6 +144,31 @@ export const PlayerScreen = ({ navigation }: any) => {
         },
       }),
     [navigation]
+  );
+
+  const horizontalSwipeResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gesture) =>
+          Math.abs(gesture.dx) > 18 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
+        onPanResponderMove: (_evt, gesture) => {
+          if (!reduceMotion) {
+            parallaxX.setValue(Math.max(-36, Math.min(36, gesture.dx * 0.2)));
+          }
+        },
+        onPanResponderRelease: (_evt, gesture) => {
+          Animated.spring(parallaxX, {
+            toValue: 0,
+            useNativeDriver: true,
+          }).start();
+          if (gesture.dx < -60) {
+            audioService.skipToNext();
+          } else if (gesture.dx > 60) {
+            audioService.skipToPrevious();
+          }
+        },
+      }),
+    [reduceMotion, parallaxX]
   );
 
   if (!currentSong) {
@@ -181,8 +251,130 @@ export const PlayerScreen = ({ navigation }: any) => {
     await audioService.setVolume(ratio);
   };
 
+  const spinDeg = spinAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['0deg', '360deg'],
+  });
+  const tonearmDeg = tonearmAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: ['-22deg', '0deg'],
+  });
+
+  const renderBottomRow = () => (
+    <View style={styles.bottomRow}>
+      <IconGlassButton
+        onPress={() => navigation.navigate('Lyrics')}
+        accessibilityLabel="Lyrics"
+        icon={<MessageSquareQuote size={20} color={colors.textPrimary} />}
+      />
+      <IconGlassButton
+        onPress={() => setOutputSheetVisible(true)}
+        accessibilityLabel="Audio Output"
+        icon={<Radio size={20} color={colors.textPrimary} />}
+      />
+      <IconGlassButton
+        onPress={() => navigation.navigate('Equalizer')}
+        accessibilityLabel="Equalizer"
+        icon={<Sliders size={20} color={colors.textPrimary} />}
+      />
+      <IconGlassButton
+        onPress={() => setSleepTimerVisible(true)}
+        accessibilityLabel="Sleep Timer"
+        icon={<Moon size={20} color={colors.textPrimary} />}
+      />
+      <IconGlassButton
+        onPress={() => navigation.navigate('Queue')}
+        accessibilityLabel="Queue"
+        icon={<ListMusic size={20} color={colors.textPrimary} />}
+      />
+    </View>
+  );
+
+  const renderMetaRow = (centered = false) => (
+    <View style={[styles.metaRow, centered && styles.metaRowCentered]}>
+      <View style={[styles.titleArtistBox, centered && styles.centeredTextWrap]}>
+        <Text
+          style={[
+            styles.songTitle,
+            centered && styles.centeredText,
+            { color: colors.textPrimary },
+          ]}
+          numberOfLines={1}
+        >
+          {currentSong.title}
+        </Text>
+        <Text
+          style={[
+            styles.artistName,
+            centered && styles.centeredText,
+            { color: colors.textSecondary },
+          ]}
+          numberOfLines={1}
+        >
+          {currentSong.artist}
+        </Text>
+      </View>
+      <View style={styles.metaActions}>
+        <IconGlassButton
+          onPress={handleToggleFavorite}
+          active={currentSong.isFavorite}
+          accessibilityLabel="Toggle favorite"
+          icon={
+            <Heart
+              size={20}
+              color={currentSong.isFavorite ? colors.accent : colors.textPrimary}
+              fill={currentSong.isFavorite ? colors.accent : 'transparent'}
+            />
+          }
+        />
+        <IconGlassButton
+          onPress={() => setOptionsModalVisible(true)}
+          accessibilityLabel="More song options"
+          icon={<MoreHorizontal size={20} color={colors.textPrimary} />}
+        />
+      </View>
+    </View>
+  );
+
   return (
     <ArtworkBackground artworkUri={currentSong.artworkUri} style={styles.container}>
+      {/* Style 2 Full Art Fade Background Layer */}
+      {styleMode === 'fullArtFade' && (
+        <View
+          pointerEvents="none"
+          style={StyleSheet.absoluteFillObject}
+        >
+          {currentSong.artworkUri ? (
+            <Animated.Image
+              source={{ uri: currentSong.artworkUri }}
+              style={[
+                styles.fullArtImage,
+                { transform: [{ translateX: parallaxX }] },
+              ]}
+              resizeMode="cover"
+            />
+          ) : null}
+          <View
+            style={[
+              styles.fullArtTopScrim,
+              {
+                backgroundColor: colors.background,
+                opacity: appearance.fadeStrength * 0.45,
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.fullArtBottomFade,
+              {
+                backgroundColor: colors.background,
+                opacity: Math.max(0.75, appearance.fadeStrength),
+              },
+            ]}
+          />
+        </View>
+      )}
+
       <View
         style={[
           styles.inner,
@@ -192,132 +384,228 @@ export const PlayerScreen = ({ navigation }: any) => {
           },
         ]}
       >
-        {/* 2. Drag Handle (swipe down to dismiss) */}
-        <View {...dismissResponder.panHandlers} style={styles.dragZone}>
-          <View style={[styles.dragHandle, { backgroundColor: colors.textTertiary }]} />
-        </View>
-
-        {/* 3. Large Artwork (~80% width, radius 20, shadow, 100% playing / 88% paused) */}
-        <View style={styles.artworkSection}>
-          <Animated.View
-            style={[
-              styles.artworkFrame,
-              shadows.artwork,
-              {
-                width: artworkSize,
-                height: artworkSize,
-                borderRadius: appearance.artworkRadius,
-                backgroundColor: reduceTransparency
-                  ? colors.backgroundElevated
-                  : colors.glassFill,
-                borderTopColor: colors.glassBorderLight,
-                borderLeftColor: colors.glassBorderLight,
-                borderRightColor: colors.glassBorderDim,
-                borderBottomColor: colors.glassBorderDim,
-                transform: [{ scale: artworkScale }],
-              },
-            ]}
-          >
-            {currentSong.artworkUri ? (
-              <Image
-                source={{ uri: currentSong.artworkUri }}
-                style={styles.artworkImage}
-                resizeMode="contain"
-              />
-            ) : (
-              <View style={styles.placeholderArtwork}>
-                <Music size={72} color={colors.textSecondary} />
-              </View>
-            )}
-          </Animated.View>
-        </View>
-
-        {/* 4. Title (22 bold) + Artist (17 textSecondary) + Favorite & More IconGlassButtons */}
-        <View style={styles.metaRow}>
-          <View style={styles.titleArtistBox}>
-            <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-              {currentSong.title}
-            </Text>
-            <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
-              {currentSong.artist}
-            </Text>
-          </View>
-          <View style={styles.metaActions}>
+        {/* Top Bar / Drag Handle */}
+        {styleMode === 'fullArtFade' ? (
+          <View {...dismissResponder.panHandlers} style={styles.fullArtTopBar}>
             <IconGlassButton
-              onPress={handleToggleFavorite}
-              active={currentSong.isFavorite}
-              accessibilityLabel="Toggle favorite"
-              icon={
-                <Heart
-                  size={20}
-                  color={currentSong.isFavorite ? colors.accent : colors.textPrimary}
-                  fill={currentSong.isFavorite ? colors.accent : 'transparent'}
-                />
-              }
+              onPress={() => navigation.goBack()}
+              accessibilityLabel="Dismiss Now Playing"
+              icon={<ChevronDown size={20} color={colors.textPrimary} />}
             />
             <IconGlassButton
               onPress={() => setOptionsModalVisible(true)}
-              accessibilityLabel="More song options"
+              accessibilityLabel="More options"
               icon={<MoreHorizontal size={20} color={colors.textPrimary} />}
             />
           </View>
-        </View>
+        ) : (
+          <View {...dismissResponder.panHandlers} style={styles.dragZone}>
+            <View style={[styles.dragHandle, { backgroundColor: colors.textTertiary }]} />
+          </View>
+        )}
 
-        {/* 5. Scrubber (4px -> 8px on drag, accent fill, elapsed & remaining) */}
-        <ProgressBar
-          position={position}
-          duration={duration}
-          isPlaying={isPlaying}
-          onSeek={handleSeek}
-        />
+        {/* Center Visual: Classic / Full Art Fade / Vinyl Disc */}
+        {styleMode === 'fullArtFade' ? (
+          <View
+            {...horizontalSwipeResponder.panHandlers}
+            style={styles.fullArtSwipeSpacer}
+          />
+        ) : styleMode === 'vinylDisc' ? (
+          <View style={styles.artworkSection}>
+            <View style={styles.vinylStage}>
+              <Animated.View
+                style={[
+                  styles.vinylDisc,
+                  shadows.artwork,
+                  {
+                    width: discSize,
+                    height: discSize,
+                    backgroundColor: colors.backgroundElevated,
+                    borderColor: colors.glassBorderLight,
+                    transform: [{ rotate: spinDeg }],
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.vinylGrooveOuter,
+                    { borderColor: colors.glassBorderDim },
+                  ]}
+                />
+                <View
+                  style={[
+                    styles.vinylLabel,
+                    {
+                      width: discSize * 0.48,
+                      height: discSize * 0.48,
+                      backgroundColor: colors.glassFillStrong,
+                      borderColor: colors.glassBorderLight,
+                    },
+                  ]}
+                >
+                  {currentSong.artworkUri ? (
+                    <Image
+                      source={{ uri: currentSong.artworkUri }}
+                      style={styles.artworkImage}
+                      resizeMode="cover"
+                    />
+                  ) : (
+                    <Music size={42} color={colors.textSecondary} />
+                  )}
+                </View>
+                <View
+                  style={[
+                    styles.vinylSpindle,
+                    { backgroundColor: colors.background },
+                  ]}
+                />
+              </Animated.View>
 
-        {/* 6. Playback Controls */}
-        <PlayerControls
-          isPlaying={isPlaying}
-          isShuffle={isShuffle}
-          repeatMode={repeatMode}
-          onPlayPause={handlePlayPause}
-          onNext={handleNext}
-          onPrevious={handlePrevious}
-          onToggleShuffle={handleToggleShuffle}
-          onCycleRepeat={handleCycleRepeat}
-        />
+              {/* Animated Tonearm */}
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.tonearmPivot,
+                  {
+                    backgroundColor: colors.glassFillStrong,
+                    borderColor: colors.glassBorderLight,
+                    transform: [{ rotate: tonearmDeg }],
+                  },
+                ]}
+              >
+                <View
+                  style={[
+                    styles.tonearmBar,
+                    { backgroundColor: colors.textSecondary },
+                  ]}
+                />
+              </Animated.View>
+            </View>
+          </View>
+        ) : (
+          <View style={styles.artworkSection}>
+            <Animated.View
+              style={[
+                styles.artworkFrame,
+                shadows.artwork,
+                {
+                  width: artworkSize,
+                  height: artworkSize,
+                  borderRadius: appearance.artworkRadius,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFill,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
+                  transform: [{ scale: artworkScale }],
+                },
+              ]}
+            >
+              {currentSong.artworkUri ? (
+                <Image
+                  source={{ uri: currentSong.artworkUri }}
+                  style={styles.artworkImage}
+                  resizeMode="contain"
+                />
+              ) : (
+                <View style={styles.placeholderArtwork}>
+                  <Music size={72} color={colors.textSecondary} />
+                </View>
+              )}
+            </Animated.View>
+          </View>
+        )}
 
-        {/* 7. Water Volume Slider */}
-        <WaterVolumeSlider
-          volume={volume}
-          isPlaying={isPlaying}
-          onChangeVolume={handleVolumeChange}
-        />
-
-        {/* 8. Bottom Row of IconGlassButtons: Lyrics, Output, Queue */}
-        <View style={styles.bottomRow}>
-          <IconGlassButton
-            onPress={() => navigation.navigate('Lyrics')}
-            accessibilityLabel="Lyrics"
-            icon={<MessageSquareQuote size={20} color={colors.textPrimary} />}
-          />
-          <IconGlassButton
-            onPress={() => setOutputSheetVisible(true)}
-            accessibilityLabel="Audio Output"
-            icon={<Radio size={20} color={colors.textPrimary} />}
-          />
-          <IconGlassButton
-            onPress={() => navigation.navigate('Equalizer')}
-            accessibilityLabel="Equalizer"
-            icon={<Sliders size={20} color={colors.textPrimary} />}
-          />
-          <IconGlassButton
-            onPress={() => setSleepTimerVisible(true)}
-            accessibilityLabel="Sleep Timer"
-            icon={<Moon size={20} color={colors.textPrimary} />}
-          />
-          <IconGlassButton
-            onPress={() => navigation.navigate('Queue')}
-            accessibilityLabel="Queue"
-            icon={<ListMusic size={20} color={colors.textPrimary} />}
-          />
-        </View>
+        {/* Meta + Controls */}
+        {styleMode === 'classic' ? (
+          <>
+            {renderMetaRow(false)}
+            <View style={styles.panelHost}>
+              <GlassCard noPadding style={styles.controlsPanel}>
+                <ProgressBar
+                  position={position}
+                  duration={duration}
+                  isPlaying={isPlaying}
+                  onSeek={handleSeek}
+                />
+                <PlayerControls
+                  isPlaying={isPlaying}
+                  isShuffle={isShuffle}
+                  repeatMode={repeatMode}
+                  onPlayPause={handlePlayPause}
+                  onNext={handleNext}
+                  onPrevious={handlePrevious}
+                  onToggleShuffle={handleToggleShuffle}
+                  onCycleRepeat={handleCycleRepeat}
+                />
+                <WaterVolumeSlider
+                  volume={volume}
+                  isPlaying={isPlaying}
+                  onChangeVolume={handleVolumeChange}
+                />
+                {renderBottomRow()}
+              </GlassCard>
+            </View>
+          </>
+        ) : styleMode === 'vinylDisc' ? (
+          <>
+            {renderMetaRow(true)}
+            <ProgressBar
+              position={position}
+              duration={duration}
+              isPlaying={isPlaying}
+              onSeek={handleSeek}
+            />
+            <View style={styles.panelHost}>
+              <GlassCard noPadding style={styles.vinylCapsule}>
+                <PlayerControls
+                  isPlaying={isPlaying}
+                  isShuffle={isShuffle}
+                  repeatMode={repeatMode}
+                  onPlayPause={handlePlayPause}
+                  onNext={handleNext}
+                  onPrevious={handlePrevious}
+                  onToggleShuffle={handleToggleShuffle}
+                  onCycleRepeat={handleCycleRepeat}
+                />
+              </GlassCard>
+            </View>
+            <WaterVolumeSlider
+              volume={volume}
+              isPlaying={isPlaying}
+              onChangeVolume={handleVolumeChange}
+            />
+            {renderBottomRow()}
+          </>
+        ) : (
+          <View style={styles.fullArtLower}>
+            {renderMetaRow(false)}
+            <ProgressBar
+              position={position}
+              duration={duration}
+              isPlaying={isPlaying}
+              onSeek={handleSeek}
+            />
+            <PlayerControls
+              isPlaying={isPlaying}
+              isShuffle={isShuffle}
+              repeatMode={repeatMode}
+              onPlayPause={handlePlayPause}
+              onNext={handleNext}
+              onPrevious={handlePrevious}
+              onToggleShuffle={handleToggleShuffle}
+              onCycleRepeat={handleCycleRepeat}
+            />
+            <WaterVolumeSlider
+              volume={volume}
+              isPlaying={isPlaying}
+              onChangeVolume={handleVolumeChange}
+            />
+            {renderBottomRow()}
+          </View>
+        )}
       </View>
 
       <SleepTimerModal
@@ -420,6 +708,37 @@ const styles = StyleSheet.create({
     height: 5,
     borderRadius: radii.pill,
   },
+  fullArtTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
+  },
+  fullArtImage: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '72%',
+  },
+  fullArtTopScrim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '32%',
+  },
+  fullArtBottomFade: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '58%',
+  },
+  fullArtSwipeSpacer: {
+    flex: 1,
+  },
+  fullArtLower: {
+    gap: spacing.xs,
+  },
   artworkSection: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -442,20 +761,77 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  vinylStage: {
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vinylDisc: {
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  vinylGrooveOuter: {
+    ...StyleSheet.absoluteFillObject,
+    margin: 18,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  vinylLabel: {
+    borderRadius: radii.pill,
+    borderWidth: 2,
+    overflow: 'hidden',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  vinylSpindle: {
+    position: 'absolute',
+    width: 14,
+    height: 14,
+    borderRadius: radii.pill,
+  },
+  tonearmPivot: {
+    position: 'absolute',
+    top: 4,
+    right: -12,
+    width: 24,
+    height: 24,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  tonearmBar: {
+    width: 4,
+    height: 86,
+    borderRadius: radii.pill,
+    marginTop: 12,
+  },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
-    marginBottom: spacing.sm,
+    marginBottom: spacing.xs,
+  },
+  metaRowCentered: {
+    flexDirection: 'column',
+    gap: spacing.sm,
   },
   titleArtistBox: {
     flex: 1,
     marginRight: spacing.cardGap,
   },
+  centeredTextWrap: {
+    marginRight: 0,
+    alignItems: 'center',
+  },
+  centeredText: {
+    textAlign: 'center',
+  },
   songTitle: {
     ...typography.title,
-    fontWeight: '700',
   },
   artistName: {
     ...typography.headline,
@@ -465,6 +841,17 @@ const styles = StyleSheet.create({
   metaActions: {
     flexDirection: 'row',
     gap: spacing.sm,
+  },
+  panelHost: {
+    paddingHorizontal: spacing.screenPadding,
+  },
+  controlsPanel: {
+    paddingVertical: spacing.md,
+    gap: spacing.xs,
+  },
+  vinylCapsule: {
+    borderRadius: radii.pill,
+    paddingVertical: spacing.xs,
   },
   bottomRow: {
     flexDirection: 'row',

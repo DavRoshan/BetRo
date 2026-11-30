@@ -7,7 +7,8 @@ import {
   Switch,
   TextInput,
 } from 'react-native';
-import { Play, Sparkles, RotateCcw } from 'lucide-react-native';
+import { Image } from 'react-native';
+import { Play, Sparkles, RotateCcw, Check, Disc3 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { radii, spacing, typography } from '../../theme/tokens';
@@ -15,6 +16,7 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import {
   AppearanceSettings,
   DEFAULT_APPEARANCE,
+  NowPlayingStyleMode,
   resetAppearance,
   setThemeMode,
   ThemeMode,
@@ -28,6 +30,30 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
 import SegmentedGlass from '../../components/common/SegmentedGlass';
 import WaterButton from '../../components/common/WaterButton';
+
+const SAMPLE_ART = require('../../../Appicon.png');
+
+const NOW_PLAYING_STYLES: {
+  key: NowPlayingStyleMode;
+  name: string;
+  desc: string;
+}[] = [
+  {
+    key: 'classic',
+    name: 'Liquid Glass Classic',
+    desc: 'Centered rounded art & floating glass panel',
+  },
+  {
+    key: 'fullArtFade',
+    name: 'Full Art Fade',
+    desc: 'Edge-to-edge art fading smoothly into theme',
+  },
+  {
+    key: 'vinylDisc',
+    name: 'Vinyl Disc',
+    desc: 'Spinning vinyl record with animated tonearm',
+  },
+];
 
 const ACCENT_SWATCHES = [
   '#FA2D55',
@@ -173,6 +199,92 @@ export const AppearanceScreen = ({ navigation }: any) => {
             selectedKey={themeMode}
             onSelect={handleThemeChange}
           />
+        </View>
+
+        {/* Now Playing Style (3 Live Preview Cards) */}
+        <View style={styles.section}>
+          <View style={styles.styleHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
+              NOW PLAYING STYLE
+            </Text>
+            <GlassButton
+              onPress={() => navigation.navigate('Player')}
+              style={styles.previewNavBtn}
+            >
+              <Play size={14} color={colors.accent} fill={colors.accent} />
+              <Text style={[styles.previewNavText, { color: colors.accent }]}>
+                Preview
+              </Text>
+            </GlassButton>
+          </View>
+          <View style={styles.styleCardsCol}>
+            {NOW_PLAYING_STYLES.map(item => {
+              const selected = appearance.nowPlayingStyle === item.key;
+              const artSource = currentSong?.artworkUri
+                ? { uri: currentSong.artworkUri }
+                : SAMPLE_ART;
+              return (
+                <WaterButton
+                  key={item.key}
+                  onPress={() => patchAppearance({ nowPlayingStyle: item.key })}
+                  haptic
+                  style={[
+                    styles.stylePreviewCard,
+                    {
+                      backgroundColor: colors.glassFill,
+                      borderColor: selected ? colors.accent : colors.glassBorderLight,
+                      borderWidth: selected ? 2 : 1,
+                    },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.miniMock,
+                      { backgroundColor: colors.background },
+                    ]}
+                  >
+                    <Image
+                      source={artSource}
+                      style={
+                        item.key === 'fullArtFade'
+                          ? styles.miniMockFull
+                          : item.key === 'vinylDisc'
+                          ? styles.miniMockDisc
+                          : styles.miniMockClassic
+                      }
+                      resizeMode="cover"
+                    />
+                    {item.key === 'vinylDisc' && (
+                      <View
+                        style={[
+                          styles.miniMockHole,
+                          { backgroundColor: colors.background },
+                        ]}
+                      />
+                    )}
+                    {item.key === 'classic' && (
+                      <Disc3 size={0} color={colors.accent} />
+                    )}
+                  </View>
+                  <View style={styles.styleMeta}>
+                    <Text style={[styles.styleName, { color: colors.textPrimary }]}>
+                      {item.name}
+                    </Text>
+                    <Text style={[styles.styleDesc, { color: colors.textSecondary }]}>
+                      {item.desc}
+                    </Text>
+                  </View>
+                  {selected && (
+                    <View
+                      style={[styles.styleCheck, { backgroundColor: colors.accent }]}
+                    >
+                      <Check size={14} color={colors.textPrimary} />
+                    </View>
+                  )}
+                </WaterButton>
+              );
+            })}
+          </View>
         </View>
 
         {/* Colors */}
@@ -625,6 +737,77 @@ const styles = StyleSheet.create({
   },
   resetText: {
     ...typography.bodySemibold,
+  },
+  styleHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  previewNavBtn: {
+    height: 44,
+    paddingHorizontal: spacing.md,
+  },
+  previewNavText: {
+    ...typography.caption,
+    fontWeight: '700',
+  },
+  styleCardsCol: {
+    gap: spacing.cardGap,
+  },
+  stylePreviewCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: radii.card,
+    padding: spacing.md,
+    gap: spacing.cardGap,
+  },
+  miniMock: {
+    width: 60,
+    height: 72,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  miniMockClassic: {
+    width: 42,
+    height: 42,
+    borderRadius: radii.thumbnail,
+  },
+  miniMockFull: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+    opacity: 0.72,
+  },
+  miniMockDisc: {
+    width: 46,
+    height: 46,
+    borderRadius: radii.pill,
+  },
+  miniMockHole: {
+    position: 'absolute',
+    width: 10,
+    height: 10,
+    borderRadius: radii.pill,
+  },
+  styleMeta: {
+    flex: 1,
+  },
+  styleName: {
+    ...typography.headline,
+  },
+  styleDesc: {
+    ...typography.caption,
+    marginTop: 2,
+  },
+  styleCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

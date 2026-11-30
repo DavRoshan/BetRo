@@ -12,8 +12,10 @@ export type FontSizeMode = 'small' | 'normal' | 'large';
 export type ProgressBarStyleMode = 'water' | 'classic' | 'thin';
 export type RippleIntensityMode = 'subtle' | 'normal' | 'strong';
 export type AnimationLevelMode = 'full' | 'reduced' | 'off';
+export type NowPlayingStyleMode = 'classic' | 'fullArtFade' | 'vinylDisc';
 
 export interface AppearanceSettings {
+  nowPlayingStyle: NowPlayingStyleMode;
   accentColor: string;
   dynamicAccentEnabled: boolean;
   buttonStyle: ButtonStyleMode;
@@ -38,6 +40,7 @@ export interface AppearanceSettings {
 }
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
+  nowPlayingStyle: 'classic',
   accentColor: '#FA2D55',
   dynamicAccentEnabled: false,
   buttonStyle: 'filled',
