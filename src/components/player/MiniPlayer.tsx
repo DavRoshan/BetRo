@@ -19,7 +19,7 @@ interface MiniPlayerProps {
  */
 export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   const dispatch = useAppDispatch();
-  const { colors, reduceTransparency } = useTheme();
+  const { colors, reduceTransparency, appearance } = useTheme();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
@@ -81,6 +81,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
         accessibilityLabel={`Now playing ${currentSong.title} by ${currentSong.artist}`}
         style={[
           styles.container,
+          appearance.miniPlayerStyle === 'compact' && styles.compactContainer,
           shadows.glass,
           {
             backgroundColor: reduceTransparency
@@ -181,6 +182,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
     position: 'relative',
+  },
+  compactContainer: {
+    borderRadius: radii.md,
+    height: 56,
   },
   content: {
     flexDirection: 'row',

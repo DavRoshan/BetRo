@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, Image, StyleSheet, View, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import { blurTokens, radii } from '../../theme/tokens';
+import { radii } from '../../theme/tokens';
 
 interface ArtworkBackgroundProps {
   artworkUri?: string;
@@ -10,15 +10,17 @@ interface ArtworkBackgroundProps {
 }
 
 /**
- * Spec ArtworkBackground: artwork blurred heavily (radius 60+), scaled to fill,
- * darkened with gradient scrim so text stays readable, cross-fades on song change.
+ * Spec Section 1.1 & 5.10 ArtworkBackground:
+ * Supports Faded Album Art, Blurred Artwork, Gradient, and Solid modes,
+ * adapting scrim contrast cleanly between AMOLED Black and Milk White Light themes.
  */
 export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
   artworkUri,
   children,
   style,
 }) => {
-  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const { colors, isDark, reduceMotion, reduceTransparency, appearance } =
+    useTheme();
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const driftAnim = useRef(new Animated.Value(0)).current;
 
@@ -59,12 +61,29 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
 
   const backdropScale = driftAnim.interpolate({
     inputRange: [0, 1],
-    outputRange: [1.08, 1.18],
+    outputRange: [1.06, 1.16],
   });
+
+  const showArtwork =
+    Boolean(artworkUri) &&
+    !reduceTransparency &&
+    appearance.backgroundStyle !== 'solid' &&
+    appearance.backgroundStyle !== 'gradient';
+
+  const isFadedMode = appearance.backgroundStyle === 'faded';
+  const effectiveBlur = isFadedMode
+    ? Math.max(8, Math.round(appearance.blurAmount * 0.35))
+    : appearance.blurAmount;
+
+  const scrimOpacity = isFadedMode
+    ? appearance.fadeStrength
+    : isDark
+    ? 0.72
+    : 0.78;
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }, style]}>
-      {artworkUri && !reduceTransparency ? (
+      {showArtwork ? (
         <>
           <Animated.View
             pointerEvents="none"
@@ -72,27 +91,43 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
               StyleSheet.absoluteFillObject,
               {
                 opacity: fadeAnim,
-                transform: [{ scale: reduceMotion ? 1.1 : backdropScale }],
+                transform: [{ scale: reduceMotion ? 1.06 : backdropScale }],
               },
             ]}
           >
             <Image
               source={{ uri: artworkUri }}
               style={styles.backdropImage}
-              blurRadius={blurTokens.artwork}
+              blurRadius={effectiveBlur}
               resizeMode="cover"
             />
           </Animated.View>
           <View
             pointerEvents="none"
-            style={[styles.backdropTint, { backgroundColor: colors.scrimMedium }]}
+            style={[
+              styles.backdropTint,
+              {
+                backgroundColor: colors.background,
+                opacity: scrimOpacity * (isDark ? 0.85 : 0.9),
+              },
+            ]}
           />
-          <View
-            pointerEvents="none"
-            style={[styles.bottomScrim, { backgroundColor: colors.scrimDark }]}
-          />
+          {appearance.fadeDirection !== 'fullscreen' && (
+            <View
+              pointerEvents="none"
+              style={[
+                appearance.fadeDirection === 'edges'
+                  ? styles.edgeScrim
+                  : styles.bottomScrim,
+                {
+                  backgroundColor: colors.background,
+                  opacity: isDark ? 0.78 : 0.85,
+                },
+              ]}
+            />
+          )}
         </>
-      ) : (
+      ) : appearance.backgroundStyle !== 'solid' ? (
         <>
           <View
             pointerEvents="none"
@@ -103,7 +138,7 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
             style={[styles.orbBottomLeft, { backgroundColor: colors.orbSecondary }]}
           />
         </>
-      )}
+      ) : null}
       {children}
     </View>
   );
@@ -116,7 +151,7 @@ const styles = StyleSheet.create({
   },
   backdropImage: {
     ...StyleSheet.absoluteFillObject,
-    opacity: 0.9,
+    opacity: 0.92,
   },
   backdropTint: {
     ...StyleSheet.absoluteFillObject,
@@ -126,8 +161,11 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    height: '45%',
-    opacity: 0.55,
+    height: '48%',
+  },
+  edgeScrim: {
+    ...StyleSheet.absoluteFillObject,
+    opacity: 0.35,
   },
   orbTopRight: {
     position: 'absolute',

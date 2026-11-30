@@ -6,7 +6,6 @@ import {
   Text,
   StyleSheet,
   Image,
-  TouchableOpacity,
   useWindowDimensions,
 } from 'react-native';
 import {
@@ -14,8 +13,6 @@ import {
   Heart,
   Music,
   MessageSquareQuote,
-  Volume2,
-  Volume1,
   Radio,
   MoreHorizontal,
   Check,
@@ -40,6 +37,7 @@ import IconGlassButton from '../../components/common/IconGlassButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import ProgressBar from '../../components/player/ProgressBar';
 import PlayerControls from '../../components/player/PlayerControls';
+import WaterVolumeSlider from '../../components/player/WaterVolumeSlider';
 import SleepTimerModal from '../../components/modals/SleepTimerModal';
 import GlassBottomSheet from '../../components/modals/GlassBottomSheet';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
@@ -49,7 +47,7 @@ import WaterButton from '../../components/common/WaterButton';
 
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const { colors, reduceMotion, reduceTransparency, appearance } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -67,7 +65,6 @@ export const PlayerScreen = ({ navigation }: any) => {
   const [addToPlaylistVisible, setAddToPlaylistVisible] = useState(false);
   const [createPlaylistVisible, setCreatePlaylistVisible] = useState(false);
   const [volume, setVolume] = useState(1);
-  const [volWidth, setVolWidth] = useState(0);
   const busyRef = useRef(false);
 
   const artworkSize = Math.min(width * 0.78, height * 0.38, 320);
@@ -179,12 +176,9 @@ export const PlayerScreen = ({ navigation }: any) => {
     await audioService.seekTo(seconds);
   };
 
-  const handleVolumePress = async (event: any) => {
-    if (volWidth > 0) {
-      const ratio = Math.max(0, Math.min(1, event.nativeEvent.locationX / volWidth));
-      setVolume(ratio);
-      await audioService.setVolume(ratio);
-    }
+  const handleVolumeChange = async (ratio: number) => {
+    setVolume(ratio);
+    await audioService.setVolume(ratio);
   };
 
   return (
@@ -212,6 +206,7 @@ export const PlayerScreen = ({ navigation }: any) => {
               {
                 width: artworkSize,
                 height: artworkSize,
+                borderRadius: appearance.artworkRadius,
                 backgroundColor: reduceTransparency
                   ? colors.backgroundElevated
                   : colors.glassFill,
@@ -288,26 +283,12 @@ export const PlayerScreen = ({ navigation }: any) => {
           onCycleRepeat={handleCycleRepeat}
         />
 
-        {/* 7. Volume Slider */}
-        <View style={styles.volumeRow}>
-          <Volume1 size={18} color={colors.textSecondary} />
-          <TouchableOpacity
-            activeOpacity={1}
-            onPress={handleVolumePress}
-            onLayout={e => setVolWidth(e.nativeEvent.layout.width)}
-            style={styles.volumeTouch}
-          >
-            <View style={[styles.volumeTrack, { backgroundColor: colors.playerProgressTrack }]}>
-              <View
-                style={[
-                  styles.volumeFill,
-                  { width: `${Math.round(volume * 100)}%`, backgroundColor: colors.textPrimary },
-                ]}
-              />
-            </View>
-          </TouchableOpacity>
-          <Volume2 size={18} color={colors.textSecondary} />
-        </View>
+        {/* 7. Water Volume Slider */}
+        <WaterVolumeSlider
+          volume={volume}
+          isPlaying={isPlaying}
+          onChangeVolume={handleVolumeChange}
+        />
 
         {/* 8. Bottom Row of IconGlassButtons: Lyrics, Output, Queue */}
         <View style={styles.bottomRow}>
@@ -484,26 +465,6 @@ const styles = StyleSheet.create({
   metaActions: {
     flexDirection: 'row',
     gap: spacing.sm,
-  },
-  volumeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: spacing.screenPadding,
-    gap: spacing.cardGap,
-  },
-  volumeTouch: {
-    flex: 1,
-    height: 36,
-    justifyContent: 'center',
-  },
-  volumeTrack: {
-    height: 4,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-  },
-  volumeFill: {
-    height: '100%',
-    borderRadius: radii.pill,
   },
   bottomRow: {
     flexDirection: 'row',

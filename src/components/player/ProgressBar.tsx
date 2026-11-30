@@ -1,13 +1,8 @@
-import React, { useMemo, useRef, useState } from 'react';
-import {
-  Animated,
-  PanResponder,
-  View,
-  Text,
-  StyleSheet,
-} from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, PanResponder, View, Text, StyleSheet } from 'react-native';
+import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens, radii, spacing, typography } from '../../theme/tokens';
+import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
 
 interface ProgressBarProps {
   position: number;
@@ -16,29 +11,88 @@ interface ProgressBarProps {
   onSeek: (position: number) => void;
 }
 
+const SVG_HEIGHT = 24;
+
+const buildWaterFillPath = (
+  filledWidth: number,
+  height: number,
+  phase: number,
+  amplitude: number
+): string => {
+  if (filledWidth <= 1) {
+    return `M 0 ${height} L 0 0 L 1 0 L 1 ${height} Z`;
+  }
+  const topBase = Math.max(4, (SVG_HEIGHT - height) / 2);
+  const bottomY = topBase + height;
+  const step = 4;
+  let d = `M 0 ${bottomY} L 0 ${topBase}`;
+  for (let x = 0; x <= filledWidth; x += step) {
+    const crestY = topBase + Math.sin(x / 22 - phase) * amplitude;
+    d += ` L ${x.toFixed(1)} ${crestY.toFixed(1)}`;
+  }
+  const endY = topBase + Math.sin(filledWidth / 22 - phase) * amplitude;
+  d += ` L ${filledWidth.toFixed(1)} ${endY.toFixed(1)} L ${filledWidth.toFixed(1)} ${bottomY} Z`;
+  return d;
+};
+
 /**
- * Spec Section 5.5 #5: thin 4px track that grows to 8px while dragging,
- * accent fill, elapsed and remaining time in caption.
+ * Spec 5.11 Water Flow Progress Bar:
+ * 10px resting track (14px on drag), accent gradient liquid fill with a flowing
+ * sine wave crest while playing (flattens when paused), droplet thumb, and
+ * classic/thin/reduced-motion fallbacks.
  */
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   position,
   duration,
+  isPlaying = false,
   onSeek,
 }) => {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, reduceMotion, appearance } = useTheme();
+  const [barWidth, setBarWidth] = useState(0);
   const [dragRatio, setDragRatio] = useState<number | null>(null);
-  const trackScaleY = useRef(new Animated.Value(1)).current;
+  const [isDragging, setIsDragging] = useState(false);
+  const [phase, setPhase] = useState(0);
+  const thumbScale = useRef(new Animated.Value(1)).current;
   const barWidthRef = useRef(0);
   const durationRef = useRef(duration);
   durationRef.current = duration;
 
-  const setDragging = (active: boolean) => {
-    if (reduceMotion) {
-      trackScaleY.setValue(active ? 2 : 1);
+  const isWater = appearance.progressBarStyle === 'water' && !reduceMotion;
+
+  useEffect(() => {
+    if (!isWater || (!isPlaying && !isDragging)) {
       return;
     }
-    Animated.spring(trackScaleY, {
-      toValue: active ? 2 : 1,
+    let active = true;
+    let rafId = 0;
+    let last = Date.now();
+
+    const tick = () => {
+      if (!active) {
+        return;
+      }
+      const now = Date.now();
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      setPhase(prev => (prev + dt * 5.0) % (Math.PI * 20));
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      active = false;
+      cancelAnimationFrame(rafId);
+    };
+  }, [isWater, isPlaying, isDragging]);
+
+  const setDragVisual = (active: boolean) => {
+    setIsDragging(active);
+    if (reduceMotion) {
+      thumbScale.setValue(active ? 1.2 : 1);
+      return;
+    }
+    Animated.spring(thumbScale, {
+      toValue: active ? 1.32 : 1,
       useNativeDriver: true,
       tension: glassTokens.springTension,
       friction: glassTokens.springFriction,
@@ -51,7 +105,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: evt => {
-          setDragging(true);
+          setDragVisual(true);
           if (barWidthRef.current > 0) {
             const ratio = Math.max(
               0,
@@ -70,7 +124,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           }
         },
         onPanResponderRelease: evt => {
-          setDragging(false);
+          setDragVisual(false);
           if (barWidthRef.current > 0 && durationRef.current > 0) {
             const ratio = Math.max(
               0,
@@ -81,7 +135,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           setDragRatio(null);
         },
         onPanResponderTerminate: () => {
-          setDragging(false);
+          setDragVisual(false);
           setDragRatio(null);
         },
       }),
@@ -103,35 +157,88 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
     dragRatio !== null ? dragRatio * duration : position;
   const remaining = Math.max(0, duration - displayPosition);
   const progressPercent = effectiveRatio * 100;
+  const filledWidth = barWidth * effectiveRatio;
+
+  const trackHeight =
+    appearance.progressBarStyle === 'thin'
+      ? isDragging
+        ? 8
+        : 4
+      : appearance.progressBarStyle === 'classic'
+      ? isDragging
+        ? 10
+        : 6
+      : isDragging
+      ? 14
+      : 10;
+
+  const waveAmp = isWater && (isPlaying || isDragging) ? 2.6 : 0;
+  const waterPath = buildWaterFillPath(filledWidth, trackHeight, phase, waveAmp);
 
   return (
     <View style={styles.container}>
       <View
         {...panResponder.panHandlers}
         onLayout={e => {
-          barWidthRef.current = e.nativeEvent.layout.width;
+          const w = e.nativeEvent.layout.width;
+          barWidthRef.current = w;
+          setBarWidth(w);
         }}
         style={styles.touchArea}
       >
-        <Animated.View
-          style={[
-            styles.trackRail,
-            {
-              backgroundColor: colors.playerProgressTrack,
-              transform: [{ scaleY: trackScaleY }],
-            },
-          ]}
-        >
+        <View style={styles.trackHost}>
           <View
             style={[
-              styles.trackFill,
+              styles.rail,
               {
-                width: `${progressPercent}%`,
-                backgroundColor: colors.accent,
+                height: trackHeight,
+                backgroundColor: colors.playerProgressTrack,
               },
             ]}
-          />
-        </Animated.View>
+          >
+            {appearance.progressBarStyle !== 'water' || reduceMotion ? (
+              <View
+                style={[
+                  styles.solidFill,
+                  {
+                    width: `${progressPercent}%`,
+                    backgroundColor: colors.accent,
+                  },
+                ]}
+              />
+            ) : null}
+          </View>
+
+          {appearance.progressBarStyle === 'water' && !reduceMotion && barWidth > 0 && (
+            <Svg width={barWidth} height={SVG_HEIGHT} style={styles.svgOverlay}>
+              <Defs>
+                <LinearGradient id="waterFlowGrad" x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.accent} stopOpacity="0.88" />
+                  <Stop offset="0.65" stopColor={colors.accent} stopOpacity="1" />
+                  <Stop offset="1" stopColor={colors.textPrimary} stopOpacity="0.92" />
+                </LinearGradient>
+              </Defs>
+              <Path d={waterPath} fill="url(#waterFlowGrad)" />
+            </Svg>
+          )}
+
+          {appearance.progressBarStyle !== 'thin' && (
+            <Animated.View
+              pointerEvents="none"
+              style={[
+                styles.dropletThumb,
+                shadows.accentGlow,
+                {
+                  left: `${progressPercent}%`,
+                  backgroundColor: colors.textPrimary,
+                  borderColor: colors.accent,
+                  shadowColor: colors.accent,
+                  transform: [{ scale: thumbScale }],
+                },
+              ]}
+            />
+          )}
+        </View>
       </View>
 
       <View style={styles.timeLabels}>
@@ -152,18 +259,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
   },
   touchArea: {
-    height: 28,
+    height: 32,
     justifyContent: 'center',
   },
-  trackRail: {
-    height: 4,
+  trackHost: {
+    height: SVG_HEIGHT,
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  rail: {
+    width: '100%',
     borderRadius: radii.pill,
     overflow: 'hidden',
-    width: '100%',
   },
-  trackFill: {
+  solidFill: {
     height: '100%',
     borderRadius: radii.pill,
+  },
+  svgOverlay: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+  },
+  dropletThumb: {
+    position: 'absolute',
+    width: 16,
+    height: 16,
+    marginLeft: -8,
+    borderRadius: radii.pill,
+    borderWidth: 2.5,
   },
   timeLabels: {
     flexDirection: 'row',

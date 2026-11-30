@@ -12,6 +12,7 @@ import {
   HardDrive,
   Volume2,
   Moon,
+  Palette,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
@@ -245,19 +246,37 @@ export const SettingsScreen = ({ navigation }: any) => {
           </GlassCard>
         </View>
 
-        {/* Theme */}
+        {/* Appearance */}
         <View style={styles.group}>
           <Text style={[styles.groupTitle, { color: colors.textSecondary }]}>
-            THEME
+            APPEARANCE
           </Text>
           <GlassCard noPadding>
             <SettingRow
+              icon={<Palette size={18} color={colors.textPrimary} />}
+              badgeColor={palette.accent}
+              title="Appearance & Customization"
+              value="Customize"
+              onPress={() => navigation.navigate('Appearance')}
+            />
+            <SettingRow
               icon={<Moon size={18} color={colors.textPrimary} />}
               badgeColor={palette.coral}
-              title="Liquid Glass Dark"
-              value={themeMode === 'system' ? 'System' : 'Dark'}
+              title="Theme Mode"
+              value={
+                themeMode === 'system'
+                  ? 'System'
+                  : themeMode === 'light'
+                  ? 'Milk White'
+                  : 'AMOLED'
+              }
               onPress={() => {
-                const next = themeMode === 'dark' ? 'system' : 'dark';
+                const order: ('system' | 'light' | 'dark')[] = [
+                  'system',
+                  'light',
+                  'dark',
+                ];
+                const next = order[(order.indexOf(themeMode) + 1) % order.length];
                 dispatch(setThemeMode(next));
                 databaseService.setSetting('theme', next);
               }}

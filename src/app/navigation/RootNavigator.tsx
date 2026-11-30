@@ -8,6 +8,7 @@ import PlayerScreen from '../../screens/player/PlayerScreen';
 import QueueScreen from '../../screens/queue/QueueScreen';
 import LyricsScreen from '../../screens/lyrics/LyricsScreen';
 import EqualizerScreen from '../../screens/equalizer/EqualizerScreen';
+import AppearanceScreen from '../../screens/settings/AppearanceScreen';
 import PlaylistsScreen from '../../screens/playlists/PlaylistsScreen';
 import AlbumDetailScreen from '../../screens/albums/AlbumDetailScreen';
 import ArtistDetailScreen from '../../screens/artists/ArtistDetailScreen';
@@ -49,6 +50,7 @@ export const RootNavigator = () => {
         options={{ animation: 'slide_from_bottom' }}
       />
       <Stack.Screen name="Equalizer" component={EqualizerScreen} />
+      <Stack.Screen name="Appearance" component={AppearanceScreen} />
       <Stack.Screen name="Playlists" component={PlaylistsScreen} />
       <Stack.Screen name="AlbumDetail" component={AlbumDetailScreen} />
       <Stack.Screen name="ArtistDetail" component={ArtistDetailScreen} />

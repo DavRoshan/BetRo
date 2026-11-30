@@ -103,6 +103,7 @@ export type RootStackParamList = {
   Queue: undefined;
   Lyrics: undefined;
   Equalizer: undefined;
+  Appearance: undefined;
   Playlists: undefined;
   AlbumDetail: { albumId: string; title: string };
   ArtistDetail: { artistId: string; name: string };

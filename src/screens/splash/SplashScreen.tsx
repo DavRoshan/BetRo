@@ -1,6 +1,5 @@
 import React, { useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
-import { Headphones } from 'lucide-react-native';
+import { Image, View, Text, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
 import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import databaseService from '../../database/databaseService';
@@ -14,8 +13,11 @@ import {
   setPauseOnHeadphoneDisconnect,
   setThemeMode,
   ThemeMode,
+  updateAppearance,
 } from '../../store/slices/settingsSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+
+const APP_LOGO = require('../../../Appicon.png');
 
 export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
@@ -29,18 +31,24 @@ export const SplashScreen = ({ navigation }: any) => {
       try {
         await databaseService.initialize();
 
-        const [savedGapless, savedPauseDisc, savedAutoScan, savedTheme] =
+        const [savedGapless, savedPauseDisc, savedAutoScan, savedTheme, savedAppearance] =
           await Promise.all([
             databaseService.getSetting('gaplessPlayback', 'true'),
             databaseService.getSetting('pauseOnHeadphoneDisconnect', 'true'),
             databaseService.getSetting('autoScanOnStart', 'true'),
-            databaseService.getSetting('theme', 'dark'),
+            databaseService.getSetting('theme', 'system'),
+            databaseService.getSetting('appearance', ''),
           ]);
         dispatch(setGaplessPlayback(savedGapless !== 'false'));
         dispatch(setPauseOnHeadphoneDisconnect(savedPauseDisc !== 'false'));
         dispatch(setAutoScanOnStart(savedAutoScan !== 'false'));
         if (savedTheme === 'system' || savedTheme === 'dark' || savedTheme === 'light') {
           dispatch(setThemeMode(savedTheme as ThemeMode));
+        }
+        if (savedAppearance) {
+          try {
+            dispatch(updateAppearance(JSON.parse(savedAppearance)));
+          } catch (_e) {}
         }
 
         const songs = await scannerService.scanDeviceMusic();
@@ -103,7 +111,7 @@ export const SplashScreen = ({ navigation }: any) => {
             },
           ]}
         >
-          <Headphones size={52} color={colors.accent} />
+          <Image source={APP_LOGO} style={styles.logoImage} resizeMode="cover" />
         </View>
         <Text style={[styles.appName, { color: colors.textPrimary }]}>Rosh</Text>
         <Text style={[styles.tagline, { color: colors.textSecondary }]}>
@@ -136,7 +144,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
+    overflow: 'hidden',
     marginBottom: spacing.lg,
+  },
+  logoImage: {
+    width: '100%',
+    height: '100%',
   },
   appName: {
     ...typography.largeTitle,

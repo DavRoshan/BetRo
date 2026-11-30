@@ -15,19 +15,17 @@ const TAB_META: Record<string, { label: string; Icon: any }> = {
   SettingsTab: { label: 'Settings', Icon: Settings },
 };
 
-/**
- * Apple Music-inspired Floating Liquid Glass Bottom Navigation Bar.
- * Centered floating pill capsule with 4 tabs (Home, Search, Library, Settings),
- * spring-animated sliding glass indicator, icon scale, label fade, and safe-area support.
- */
 export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   state,
   navigation,
 }) => {
-  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const { colors, reduceMotion, reduceTransparency, appearance } = useTheme();
   const scrollNav = useScrollNav();
   const insets = useSafeAreaInsets();
-  const bottomMargin = Math.max(insets.bottom, 4) + spacing.navBarBottomOffset;
+  const isFullBar = appearance.navBarStyle === 'bar';
+  const bottomMargin = isFullBar
+    ? Math.max(insets.bottom, 0)
+    : Math.max(insets.bottom, 4) + spacing.navBarBottomOffset;
   const [barWidth, setBarWidth] = useState(0);
 
   const indicatorX = useRef(new Animated.Value(0)).current;
@@ -87,20 +85,30 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
     });
   }, [state.index, pillWidth, reduceMotion, indicatorX, indicatorStretch, tabFocusAnims]);
 
+  const navBg =
+    reduceTransparency || appearance.navBarColorMode === 'solid'
+      ? colors.backgroundElevated
+      : appearance.navBarColorMode === 'accent'
+      ? colors.accentSoft
+      : colors.glassDock;
+
   return (
     <View
       pointerEvents="box-none"
-      style={[styles.dockHost, { bottom: bottomMargin }]}
+      style={[
+        styles.dockHost,
+        isFullBar && styles.dockHostFull,
+        { bottom: bottomMargin },
+      ]}
     >
       <Animated.View
         onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.outerBar,
+          isFullBar && styles.outerBarFull,
           shadows.glass,
           {
-            backgroundColor: reduceTransparency
-              ? colors.backgroundElevated
-              : colors.glassDock,
+            backgroundColor: navBg,
             borderTopColor: colors.glassBorderLight,
             borderLeftColor: colors.glassBorderLight,
             borderRightColor: colors.glassBorderDim,
@@ -144,15 +152,15 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
 
           const iconScale = focusAnim
             ? focusAnim.interpolate({
-              inputRange: [0, 1],
-              outputRange: [1, 1.08],
-            })
+                inputRange: [0, 1],
+                outputRange: [1, 1.08],
+              })
             : 1;
           const labelOpacity = focusAnim
             ? focusAnim.interpolate({
-              inputRange: [0, 1],
-              outputRange: [0.72, 1],
-            })
+                inputRange: [0, 1],
+                outputRange: [0.72, 1],
+              })
             : 1;
 
           const onPress = () => {
@@ -184,18 +192,20 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
                   strokeWidth={isFocused ? 2.2 : 1.8}
                 />
               </Animated.View>
-              <Animated.Text
-                style={[
-                  styles.tabLabel,
-                  {
-                    opacity: labelOpacity,
-                    color: isFocused ? colors.accent : colors.textSecondary,
-                  },
-                ]}
-                numberOfLines={1}
-              >
-                {meta.label}
-              </Animated.Text>
+              {appearance.navBarShowLabels && (
+                <Animated.Text
+                  style={[
+                    styles.tabLabel,
+                    {
+                      opacity: labelOpacity,
+                      color: isFocused ? colors.accent : colors.textSecondary,
+                    },
+                  ]}
+                  numberOfLines={1}
+                >
+                  {meta.label}
+                </Animated.Text>
+              )}
             </WaterButton>
           );
         })}
@@ -212,6 +222,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     zIndex: 50,
   },
+  dockHostFull: {
+    left: 0,
+    right: 0,
+  },
   outerBar: {
     width: '100%',
     maxWidth: spacing.navBarMaxWidth,
@@ -222,6 +236,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 6,
     overflow: 'hidden',
+  },
+  outerBarFull: {
+    maxWidth: '100%',
+    borderRadius: 0,
+    borderLeftWidth: 0,
+    borderRightWidth: 0,
+    borderBottomWidth: 0,
   },
   topReflection: {
     position: 'absolute',

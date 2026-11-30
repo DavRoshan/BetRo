@@ -1,14 +1,15 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Animated,
+  GestureResponderEvent,
+  Insets,
+  LayoutChangeEvent,
   Pressable,
   StyleProp,
   StyleSheet,
+  Vibration,
   View,
   ViewStyle,
-  Insets,
-  GestureResponderEvent,
-  Vibration,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
 import { glassTokens, radii } from '../../theme/tokens';
@@ -49,10 +50,9 @@ const OUTER_KEYS = new Set([
 ]);
 
 /**
- * Liquid Glass interactive wrapper with press scale 0.95, brightness boost,
- * soft water ripple, and spring release.
- * Splits outer flex/margin/positioning styles onto Pressable so inner
- * Animated.View never collapses inside row/column parents.
+ * Spec 5.12 WaterDropTap / WaterButton:
+ * Expands a double-ring water-drop ripple from the exact touch point (locationX, locationY),
+ * squishes to 0.95 with spring release, and honors Appearance + Reduce Motion + Haptics settings.
  */
 export const WaterButton: React.FC<WaterButtonProps> = ({
   children,
@@ -67,41 +67,72 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
   glossy = false,
   accessibilityLabel,
 }) => {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, reduceMotion, appearance, hapticsEnabled } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
-  const rippleScale = useRef(new Animated.Value(0.2)).current;
-  const rippleOpacity = useRef(new Animated.Value(0)).current;
 
-  const triggerWaterRipple = () => {
-    if (reduceMotion) {
+  const ring1Scale = useRef(new Animated.Value(0)).current;
+  const ring1Opacity = useRef(new Animated.Value(0)).current;
+  const ring2Scale = useRef(new Animated.Value(0)).current;
+  const ring2Opacity = useRef(new Animated.Value(0)).current;
+
+  const [size, setSize] = useState({ width: 80, height: 48 });
+  const [touchOrigin, setTouchOrigin] = useState({ x: 40, y: 24 });
+
+  const intensityMultiplier =
+    appearance.waterRippleIntensity === 'subtle'
+      ? 0.65
+      : appearance.waterRippleIntensity === 'strong'
+      ? 1.35
+      : 1;
+
+  const triggerWaterRipple = (x: number, y: number) => {
+    if (reduceMotion || !appearance.waterRippleEnabled) {
       return;
     }
-    rippleScale.setValue(0.2);
-    rippleOpacity.setValue(0.5);
+    setTouchOrigin({ x, y });
+    ring1Scale.setValue(0.15);
+    ring1Opacity.setValue(Math.min(0.85, 0.55 * intensityMultiplier));
+    ring2Scale.setValue(0.1);
+    ring2Opacity.setValue(Math.min(0.7, 0.38 * intensityMultiplier));
 
     Animated.parallel([
-      Animated.timing(rippleScale, {
-        toValue: 1.9,
-        duration: glassTokens.motionDuration,
+      Animated.timing(ring1Scale, {
+        toValue: 1,
+        duration: 480,
         useNativeDriver: true,
       }),
-      Animated.timing(rippleOpacity, {
+      Animated.timing(ring1Opacity, {
         toValue: 0,
-        duration: glassTokens.motionDuration,
+        duration: 480,
         useNativeDriver: true,
       }),
+      Animated.sequence([
+        Animated.delay(70),
+        Animated.parallel([
+          Animated.timing(ring2Scale, {
+            toValue: 0.85,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+          Animated.timing(ring2Opacity, {
+            toValue: 0,
+            duration: 500,
+            useNativeDriver: true,
+          }),
+        ]),
+      ]),
     ]).start();
   };
 
-  const handlePressIn = () => {
+  const handlePressIn = (e: GestureResponderEvent) => {
     if (disabled) {
       return;
     }
-    if (haptic) {
+    if (haptic && hapticsEnabled) {
       try {
         Vibration.vibrate(8);
-      } catch (_e) {}
+      } catch (_err) {}
     }
     if (!reduceMotion) {
       Animated.parallel([
@@ -118,7 +149,9 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
         }),
       ]).start();
     }
-    triggerWaterRipple();
+    const lx = e.nativeEvent?.locationX ?? size.width / 2;
+    const ly = e.nativeEvent?.locationY ?? size.height / 2;
+    triggerWaterRipple(lx, ly);
   };
 
   const handlePressOut = () => {
@@ -140,6 +173,13 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
     ]).start();
   };
 
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    if (width > 0 && height > 0) {
+      setSize({ width, height });
+    }
+  };
+
   const flatStyle = (StyleSheet.flatten(style) || {}) as Record<string, any>;
   const outerStyle: Record<string, any> = {};
   const innerStyle: Record<string, any> = {};
@@ -156,6 +196,8 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
     outerStyle.width = flatStyle.width;
   }
 
+  const maxDim = Math.max(size.width, size.height, 48) * 2.1;
+
   return (
     <Pressable
       onPress={onPress}
@@ -170,6 +212,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
       accessibilityState={{ disabled }}
     >
       <Animated.View
+        onLayout={handleLayout}
         style={[
           styles.wrapper,
           innerStyle as ViewStyle,
@@ -183,20 +226,39 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
         {glossy && (
           <View
             pointerEvents="none"
-            style={[
-              styles.glossOverlay,
-              { backgroundColor: colors.glassFill },
-            ]}
+            style={[styles.glossOverlay, { backgroundColor: colors.glassFill }]}
           />
         )}
+
         <Animated.View
           pointerEvents="none"
           style={[
-            styles.ripple,
+            styles.dropletRing,
             {
+              width: maxDim,
+              height: maxDim,
+              left: touchOrigin.x - maxDim / 2,
+              top: touchOrigin.y - maxDim / 2,
               backgroundColor: rippleColor || colors.waterRipple,
-              opacity: rippleOpacity,
-              transform: [{ scale: rippleScale }],
+              borderColor: colors.waterRippleEdge,
+              opacity: ring1Opacity,
+              transform: [{ scale: ring1Scale }],
+            },
+          ]}
+        />
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.dropletRing,
+            {
+              width: maxDim,
+              height: maxDim,
+              left: touchOrigin.x - maxDim / 2,
+              top: touchOrigin.y - maxDim / 2,
+              backgroundColor: 'transparent',
+              borderColor: colors.waterRippleEdge,
+              opacity: ring2Opacity,
+              transform: [{ scale: ring2Scale }],
             },
           ]}
         />
@@ -205,6 +267,8 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
     </Pressable>
   );
 };
+
+export const WaterDropTap = WaterButton;
 
 const styles = StyleSheet.create({
   wrapper: {
@@ -223,9 +287,10 @@ const styles = StyleSheet.create({
     right: 0,
     height: '46%',
   },
-  ripple: {
-    ...StyleSheet.absoluteFillObject,
+  dropletRing: {
+    position: 'absolute',
     borderRadius: radii.pill,
+    borderWidth: 1,
   },
 });
 
