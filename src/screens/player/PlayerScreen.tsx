@@ -48,7 +48,7 @@ import WaterButton from '../../components/common/WaterButton';
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, reduceMotion, reduceTransparency } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   const currentSong = useAppSelector(state => state.player.currentSong);
@@ -66,7 +66,7 @@ export const PlayerScreen = ({ navigation }: any) => {
   const [volume, setVolume] = useState(1);
   const [volWidth, setVolWidth] = useState(0);
 
-  const artworkSize = Math.min(width * 0.8, 340);
+  const artworkSize = Math.min(width * 0.78, height * 0.38, 320);
   const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.88)).current;
 
   useEffect(() => {

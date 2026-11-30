@@ -128,21 +128,21 @@ export const shadows = {
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.35,
     shadowRadius: 24,
-    elevation: 10,
+    elevation: 0,
   },
   artwork: {
     shadowColor: palette.shadow,
     shadowOffset: { width: 0, height: 12 },
     shadowOpacity: 0.45,
     shadowRadius: 28,
-    elevation: 14,
+    elevation: 8,
   },
   accentGlow: {
     shadowColor: palette.accent,
     shadowOffset: { width: 0, height: 8 },
     shadowOpacity: 0.45,
     shadowRadius: 18,
-    elevation: 10,
+    elevation: 6,
   },
 } as const;
 

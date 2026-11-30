@@ -27,9 +27,32 @@ export interface WaterButtonProps {
   accessibilityLabel?: string;
 }
 
+const OUTER_KEYS = new Set([
+  'flex',
+  'flexGrow',
+  'flexShrink',
+  'flexBasis',
+  'alignSelf',
+  'margin',
+  'marginTop',
+  'marginBottom',
+  'marginLeft',
+  'marginRight',
+  'marginHorizontal',
+  'marginVertical',
+  'position',
+  'top',
+  'bottom',
+  'left',
+  'right',
+  'zIndex',
+]);
+
 /**
  * Liquid Glass interactive wrapper with press scale 0.95, brightness boost,
  * soft water ripple, and spring release.
+ * Splits outer flex/margin/positioning styles onto Pressable so inner
+ * Animated.View never collapses inside row/column parents.
  */
 export const WaterButton: React.FC<WaterButtonProps> = ({
   children,
@@ -117,14 +140,21 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
     ]).start();
   };
 
-  const flatStyle = StyleSheet.flatten(style);
-  const pressableFlexStyle =
-    flatStyle && (flatStyle.flex !== undefined || flatStyle.width !== undefined)
-      ? {
-          ...(flatStyle.flex !== undefined ? { flex: flatStyle.flex } : {}),
-          ...(flatStyle.width !== undefined ? { width: flatStyle.width } : {}),
-        }
-      : undefined;
+  const flatStyle = (StyleSheet.flatten(style) || {}) as Record<string, any>;
+  const outerStyle: Record<string, any> = {};
+  const innerStyle: Record<string, any> = {};
+
+  Object.keys(flatStyle).forEach(key => {
+    if (OUTER_KEYS.has(key)) {
+      outerStyle[key] = flatStyle[key];
+    } else {
+      innerStyle[key] = flatStyle[key];
+    }
+  });
+
+  if (flatStyle.width !== undefined) {
+    outerStyle.width = flatStyle.width;
+  }
 
   return (
     <Pressable
@@ -134,7 +164,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
       onPressOut={handlePressOut}
       disabled={disabled}
       hitSlop={hitSlop}
-      style={pressableFlexStyle}
+      style={outerStyle as ViewStyle}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
@@ -142,7 +172,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
       <Animated.View
         style={[
           styles.wrapper,
-          style,
+          innerStyle as ViewStyle,
           disabled && styles.disabledState,
           {
             opacity: disabled ? glassTokens.disabledOpacity : opacityAnim,
