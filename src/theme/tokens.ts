@@ -1,5 +1,3 @@
-import { Platform } from 'react-native';
-
 /**
  * Apple Music Liquid Glass Design Tokens (Single Source of Truth)
  */
@@ -68,27 +66,26 @@ export const radii = {
   pill: 999,
 } as const;
 
-export const fontFamily = Platform.select({
-  ios: 'SF Pro Display',
-  android: 'sans-serif',
-  default: 'system-ui',
-});
+export const fontFamily = 'NunitoSans-Regular';
+export const headingFontFamily = 'BBHBogle-Regular';
+export const semiboldFontFamily = 'NunitoSans-SemiBold';
+export const boldFontFamily = 'NunitoSans-Bold';
 
 export const typography = {
   largeTitle: {
-    fontFamily,
+    fontFamily: headingFontFamily,
     fontSize: 34,
-    fontWeight: '700' as const,
-    letterSpacing: -0.5,
-  },
-  title: {
-    fontFamily,
-    fontSize: 22,
-    fontWeight: '600' as const,
+    fontWeight: '400' as const,
     letterSpacing: -0.3,
   },
+  title: {
+    fontFamily: headingFontFamily,
+    fontSize: 22,
+    fontWeight: '400' as const,
+    letterSpacing: -0.2,
+  },
   headline: {
-    fontFamily,
+    fontFamily: semiboldFontFamily,
     fontSize: 17,
     fontWeight: '600' as const,
     letterSpacing: -0.2,
@@ -99,7 +96,7 @@ export const typography = {
     fontWeight: '400' as const,
   },
   bodySemibold: {
-    fontFamily,
+    fontFamily: semiboldFontFamily,
     fontSize: 15,
     fontWeight: '600' as const,
   },
@@ -109,12 +106,12 @@ export const typography = {
     fontWeight: '400' as const,
   },
   tabLabel: {
-    fontFamily,
-    fontSize: 11,
+    fontFamily: semiboldFontFamily,
+    fontSize: 12,
     fontWeight: '600' as const,
   },
   lyricsActive: {
-    fontFamily,
+    fontFamily: boldFontFamily,
     fontSize: 28,
     fontWeight: '700' as const,
     lineHeight: 38,
