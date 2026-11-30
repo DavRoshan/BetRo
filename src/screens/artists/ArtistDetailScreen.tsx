@@ -172,8 +172,8 @@ export const ArtistDetailScreen = ({ route, navigation }: any) => {
       <CreatePlaylistModal
         visible={createPlaylistModalVisible}
         onClose={() => setCreatePlaylistModalVisible(false)}
-        onCreate={async name => {
-          const pl = await databaseService.createPlaylist(name);
+        onCreate={async plName => {
+          const pl = await databaseService.createPlaylist(plName);
           if (selectedSong) {
             await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
           }
