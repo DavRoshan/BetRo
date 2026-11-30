@@ -8,6 +8,13 @@ import scannerService from '../../features/musicScanner/scannerService';
 import { useAppDispatch } from '../../store';
 import { setLibraryData } from '../../store/slices/librarySlice';
 import { setPlaylists, setFavorites } from '../../store/slices/playlistSlice';
+import {
+  setAutoScanOnStart,
+  setGaplessPlayback,
+  setPauseOnHeadphoneDisconnect,
+  setThemeMode,
+  ThemeMode,
+} from '../../store/slices/settingsSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 
 export const SplashScreen = ({ navigation }: any) => {
@@ -21,6 +28,20 @@ export const SplashScreen = ({ navigation }: any) => {
     const initApp = async () => {
       try {
         await databaseService.initialize();
+
+        const [savedGapless, savedPauseDisc, savedAutoScan, savedTheme] =
+          await Promise.all([
+            databaseService.getSetting('gaplessPlayback', 'true'),
+            databaseService.getSetting('pauseOnHeadphoneDisconnect', 'true'),
+            databaseService.getSetting('autoScanOnStart', 'true'),
+            databaseService.getSetting('theme', 'dark'),
+          ]);
+        dispatch(setGaplessPlayback(savedGapless !== 'false'));
+        dispatch(setPauseOnHeadphoneDisconnect(savedPauseDisc !== 'false'));
+        dispatch(setAutoScanOnStart(savedAutoScan !== 'false'));
+        if (savedTheme === 'system' || savedTheme === 'dark' || savedTheme === 'light') {
+          dispatch(setThemeMode(savedTheme as ThemeMode));
+        }
 
         const songs = await scannerService.scanDeviceMusic();
         const artists = await databaseService.getAllArtists();

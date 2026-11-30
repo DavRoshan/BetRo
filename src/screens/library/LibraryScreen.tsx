@@ -16,6 +16,8 @@ import {
   Clock,
   ArrowUpDown,
   ChevronRight,
+  Check,
+  X,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
@@ -48,6 +50,8 @@ import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
+import GlassBottomSheet from '../../components/modals/GlassBottomSheet';
+import GlassButton from '../../components/common/GlassButton';
 import WaterButton from '../../components/common/WaterButton';
 
 type LibrarySegment = 'playlists' | 'albums' | 'artists' | 'songs';
@@ -59,7 +63,12 @@ const SEGMENT_OPTIONS: SegmentOption<LibrarySegment>[] = [
   { key: 'songs', label: 'Songs' },
 ];
 
-const SORT_CYCLE: SongSortOption[] = ['title', 'artist', 'dateAdded', 'duration'];
+const SORT_OPTIONS: { key: SongSortOption; label: string }[] = [
+  { key: 'title', label: 'Title' },
+  { key: 'artist', label: 'Artist' },
+  { key: 'dateAdded', label: 'Recently Added' },
+  { key: 'duration', label: 'Duration' },
+];
 
 export const LibraryScreen = ({ route, navigation }: any) => {
   const dispatch = useAppDispatch();
@@ -91,6 +100,7 @@ export const LibraryScreen = ({ route, navigation }: any) => {
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
   const [createPlaylistModalVisible, setCreatePlaylistModalVisible] = useState(false);
+  const [sortSheetVisible, setSortSheetVisible] = useState(false);
 
   useEffect(() => {
     const seg = route?.params?.initialSegment as LibrarySegment | undefined;
@@ -128,9 +138,8 @@ export const LibraryScreen = ({ route, navigation }: any) => {
 
   const favoriteSongs = useMemo(() => songs.filter(s => s.isFavorite), [songs]);
 
-  const handleCycleSort = () => {
-    const nextIdx = (SORT_CYCLE.indexOf(sortOption) + 1) % SORT_CYCLE.length;
-    dispatch(setSongSorting({ option: SORT_CYCLE[nextIdx], order: sortOrder }));
+  const handleOpenSortSheet = () => {
+    setSortSheetVisible(true);
   };
 
   const handleScan = async () => {
@@ -277,7 +286,7 @@ export const LibraryScreen = ({ route, navigation }: any) => {
         <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Library</Text>
         <View style={styles.headerActions}>
           <IconGlassButton
-            onPress={handleCycleSort}
+            onPress={handleOpenSortSheet}
             accessibilityLabel={`Sort by ${sortOption}`}
             icon={<ArrowUpDown size={20} color={colors.textPrimary} />}
           />
@@ -467,7 +476,71 @@ export const LibraryScreen = ({ route, navigation }: any) => {
         onAddToQueue={() => selectedSong && audioService.addToQueue(selectedSong)}
         onAddToPlaylist={() => setAddToPlaylistModalVisible(true)}
         onToggleFavorite={() => selectedSong && handleToggleFavorite(selectedSong)}
+        onGoToAlbum={
+          selectedSong
+            ? () =>
+                navigation.navigate('AlbumDetail', {
+                  albumId: selectedSong.albumId || selectedSong.album,
+                  title: selectedSong.album,
+                })
+            : undefined
+        }
+        onGoToArtist={
+          selectedSong
+            ? () =>
+                navigation.navigate('ArtistDetail', {
+                  artistId: selectedSong.artistId || selectedSong.artist,
+                  name: selectedSong.artist,
+                })
+            : undefined
+        }
       />
+
+      <GlassBottomSheet
+        visible={sortSheetVisible}
+        onClose={() => setSortSheetVisible(false)}
+      >
+        <View style={styles.sortHeader}>
+          <Text style={[styles.sortTitle, { color: colors.textPrimary }]}>Sort Songs</Text>
+          <IconGlassButton
+            onPress={() => setSortSheetVisible(false)}
+            accessibilityLabel="Close sort"
+            icon={<X size={20} color={colors.textPrimary} />}
+          />
+        </View>
+        {SORT_OPTIONS.map(opt => {
+          const selected = sortOption === opt.key;
+          return (
+            <WaterButton
+              key={opt.key}
+              onPress={() => {
+                dispatch(setSongSorting({ option: opt.key, order: sortOrder }));
+                setSortSheetVisible(false);
+              }}
+              style={[styles.sortRow, selected && { backgroundColor: colors.glassFill }]}
+            >
+              <Text style={[styles.sortLabel, { color: colors.textPrimary }]}>{opt.label}</Text>
+              {selected && <Check size={18} color={colors.accent} />}
+            </WaterButton>
+          );
+        })}
+        <GlassButton
+          onPress={() =>
+            dispatch(
+              setSongSorting({
+                option: sortOption,
+                order: sortOrder === 'asc' ? 'desc' : 'asc',
+              })
+            )
+          }
+          style={styles.sortOrderBtn}
+        >
+          <ArrowUpDown size={16} color={colors.textPrimary} />
+          <Text style={[styles.sortLabel, { color: colors.textPrimary }]}>
+            Order: {sortOrder === 'asc' ? 'Ascending' : 'Descending'}
+          </Text>
+        </GlassButton>
+      </GlassBottomSheet>
 
       <AddToPlaylistModal
         visible={addToPlaylistModalVisible}
@@ -555,6 +628,29 @@ const styles = StyleSheet.create({
   gridRow: {
     justifyContent: 'space-between',
     marginBottom: spacing.md,
+  },
+  sortHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  sortTitle: {
+    ...typography.title,
+  },
+  sortRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+    borderRadius: radii.md,
+  },
+  sortLabel: {
+    ...typography.bodySemibold,
+  },
+  sortOrderBtn: {
+    marginTop: spacing.md,
   },
 });
 

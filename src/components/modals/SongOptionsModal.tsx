@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Share } from 'react-native';
 import {
   PlayCircle,
   ListPlus,
@@ -7,6 +7,7 @@ import {
   FolderPlus,
   Disc3,
   Mic2,
+  Share2,
   X,
 } from 'lucide-react-native';
 import { Song } from '../../types';
@@ -107,6 +108,18 @@ export const SongOptionsModal: React.FC<SongOptionsModalProps> = ({
           },
         ]
       : []),
+    {
+      label: 'Share Track Info',
+      icon: <Share2 size={20} color={colors.textPrimary} />,
+      onPress: async () => {
+        onClose();
+        try {
+          await Share.share({
+            message: `${song.title} — ${song.artist}${song.album ? ` (${song.album})` : ''}`,
+          });
+        } catch (_e) {}
+      },
+    },
   ];
 
   return (

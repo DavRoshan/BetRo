@@ -155,8 +155,15 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
                 </GlassButton>
                 <IconGlassButton
                   onPress={() => playlistSongs[0] && handleToggleFavorite(playlistSongs[0])}
+                  active={Boolean(playlistSongs[0]?.isFavorite)}
                   accessibilityLabel="Favorite first track"
-                  icon={<Heart size={20} color={colors.textPrimary} />}
+                  icon={
+                    <Heart
+                      size={20}
+                      color={playlistSongs[0]?.isFavorite ? colors.accent : colors.textPrimary}
+                      fill={playlistSongs[0]?.isFavorite ? colors.accent : 'transparent'}
+                    />
+                  }
                 />
               </View>
             )}
@@ -192,6 +199,24 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
         onAddToQueue={() => selectedSong && audioService.addToQueue(selectedSong)}
         onAddToPlaylist={() => setAddToPlaylistModalVisible(true)}
         onToggleFavorite={() => selectedSong && handleToggleFavorite(selectedSong)}
+        onGoToAlbum={
+          selectedSong
+            ? () =>
+                navigation.navigate('AlbumDetail', {
+                  albumId: selectedSong.albumId || selectedSong.album,
+                  title: selectedSong.album,
+                })
+            : undefined
+        }
+        onGoToArtist={
+          selectedSong
+            ? () =>
+                navigation.navigate('ArtistDetail', {
+                  artistId: selectedSong.artistId || selectedSong.artist,
+                  name: selectedSong.artist,
+                })
+            : undefined
+        }
       />
 
       <AddToPlaylistModal

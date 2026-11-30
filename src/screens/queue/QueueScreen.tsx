@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, StyleSheet, FlatList } from 'react-native';
 import {
   Music,
@@ -28,6 +28,8 @@ import {
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import GlassButton from '../../components/common/GlassButton';
+import PrimaryButton from '../../components/common/PrimaryButton';
+import GlassModal from '../../components/modals/GlassModal';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
 
@@ -40,6 +42,7 @@ export const QueueScreen = ({ navigation }: any) => {
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const isShuffle = useAppSelector(state => state.player.shuffle);
   const repeatMode = useAppSelector(state => state.player.repeatMode);
+  const [confirmClearVisible, setConfirmClearVisible] = useState(false);
 
   const handlePlayFromQueue = async (song: Song) => {
     dispatch(setCurrentSong(song));
@@ -132,7 +135,7 @@ export const QueueScreen = ({ navigation }: any) => {
               }
             />
             {queue.length > 1 && (
-              <GlassButton onPress={handleClearUpcoming} style={styles.clearBtn}>
+              <GlassButton onPress={() => setConfirmClearVisible(true)} style={styles.clearBtn}>
                 <Trash2 size={16} color={colors.accent} />
                 <Text style={[styles.clearText, { color: colors.accent }]}>Clear</Text>
               </GlassButton>
@@ -211,6 +214,34 @@ export const QueueScreen = ({ navigation }: any) => {
           }
         />
       </View>
+
+      <GlassModal
+        visible={confirmClearVisible}
+        onClose={() => setConfirmClearVisible(false)}
+      >
+        <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+          Clear Up Next?
+        </Text>
+        <Text style={[styles.modalSub, { color: colors.textSecondary }]}>
+          This will remove all upcoming songs from the queue while keeping the current track playing.
+        </Text>
+        <View style={styles.modalActions}>
+          <GlassButton
+            onPress={() => setConfirmClearVisible(false)}
+            style={styles.modalBtn}
+          >
+            <Text style={[styles.modalBtnText, { color: colors.textPrimary }]}>Cancel</Text>
+          </GlassButton>
+          <PrimaryButton
+            title="Clear"
+            onPress={async () => {
+              setConfirmClearVisible(false);
+              await handleClearUpcoming();
+            }}
+            style={styles.modalBtn}
+          />
+        </View>
+      </GlassModal>
     </ArtworkBackground>
   );
 };
@@ -287,6 +318,24 @@ const styles = StyleSheet.create({
   rowActions: {
     flexDirection: 'row',
     gap: spacing.xs,
+  },
+  modalTitle: {
+    ...typography.title,
+    marginBottom: spacing.xs,
+  },
+  modalSub: {
+    ...typography.body,
+    marginBottom: spacing.lg,
+  },
+  modalActions: {
+    flexDirection: 'row',
+    gap: spacing.cardGap,
+  },
+  modalBtn: {
+    flex: 1,
+  },
+  modalBtnText: {
+    ...typography.bodySemibold,
   },
 });
 

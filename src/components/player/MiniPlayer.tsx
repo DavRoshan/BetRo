@@ -24,6 +24,7 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
   const duration = useAppSelector(state => state.player.duration) || 1;
+  const busyRef = useRef(false);
 
   const panResponder = useRef(
     PanResponder.create({
@@ -44,17 +45,33 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
   const progressPercent = Math.min(100, Math.max(0, (position / duration) * 100));
 
   const handleTogglePlay = async () => {
-    if (isPlaying) {
-      await audioService.pause();
-      dispatch(setIsPlaying(false));
-    } else {
-      await audioService.play();
-      dispatch(setIsPlaying(true));
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    try {
+      if (isPlaying) {
+        await audioService.pause();
+        dispatch(setIsPlaying(false));
+      } else {
+        await audioService.play();
+        dispatch(setIsPlaying(true));
+      }
+    } finally {
+      busyRef.current = false;
     }
   };
 
   const handleSkipNext = async () => {
-    await audioService.skipToNext();
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    try {
+      await audioService.skipToNext();
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   return (

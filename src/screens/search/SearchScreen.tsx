@@ -381,6 +381,24 @@ export const SearchScreen = ({ navigation }: any) => {
         onAddToQueue={() => selectedSong && audioService.addToQueue(selectedSong)}
         onAddToPlaylist={() => setAddToPlaylistModalVisible(true)}
         onToggleFavorite={() => selectedSong && handleToggleFavorite(selectedSong)}
+        onGoToAlbum={
+          selectedSong
+            ? () =>
+                navigation.navigate('AlbumDetail', {
+                  albumId: selectedSong.albumId || selectedSong.album,
+                  title: selectedSong.album,
+                })
+            : undefined
+        }
+        onGoToArtist={
+          selectedSong
+            ? () =>
+                navigation.navigate('ArtistDetail', {
+                  artistId: selectedSong.artistId || selectedSong.artist,
+                  name: selectedSong.artist,
+                })
+            : undefined
+        }
       />
 
       <AddToPlaylistModal

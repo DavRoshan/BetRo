@@ -141,8 +141,15 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
               </GlassButton>
               <IconGlassButton
                 onPress={() => albumSongs[0] && handleToggleFavorite(albumSongs[0])}
+                active={Boolean(albumSongs[0]?.isFavorite)}
                 accessibilityLabel="Favorite album"
-                icon={<Heart size={20} color={colors.textPrimary} />}
+                icon={
+                  <Heart
+                    size={20}
+                    color={albumSongs[0]?.isFavorite ? colors.accent : colors.textPrimary}
+                    fill={albumSongs[0]?.isFavorite ? colors.accent : 'transparent'}
+                  />
+                }
               />
             </View>
           </View>

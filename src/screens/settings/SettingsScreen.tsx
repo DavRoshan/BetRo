@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, View, Text, StyleSheet, ScrollView, Switch } from 'react-native';
 import {
   RefreshCw,
   FolderDown,
@@ -30,6 +30,8 @@ import databaseService from '../../database/databaseService';
 import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import GlassCard from '../../components/common/GlassCard';
+import GlassModal from '../../components/modals/GlassModal';
+import PrimaryButton from '../../components/common/PrimaryButton';
 import WaterButton from '../../components/common/WaterButton';
 
 interface SettingRowProps {
@@ -86,6 +88,7 @@ export const SettingsScreen = ({ navigation }: any) => {
   const scrollNav = useScrollNav();
 
   const songs = useAppSelector(state => state.library.songs);
+  const isScanning = useAppSelector(state => state.library.isScanning);
   const autoScanOnStart = useAppSelector(state => state.settings.autoScanOnStart);
   const pauseOnDisconnect = useAppSelector(
     state => state.settings.pauseOnHeadphoneDisconnect
@@ -93,9 +96,15 @@ export const SettingsScreen = ({ navigation }: any) => {
   const gapless = useAppSelector(state => state.settings.gaplessPlayback);
   const excludedFolders = useAppSelector(state => state.settings.excludedFolders);
   const currentSong = useAppSelector(state => state.player.currentSong);
+  const [excludedModalVisible, setExcludedModalVisible] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<string | null>(null);
 
   const handleManualScan = async () => {
+    if (isScanning) {
+      return;
+    }
     dispatch(setScanning(true));
+    setStorageStatus('Scanning...');
     try {
       const scannedSongs = await scannerService.scanDeviceMusic({ forceRescan: true });
       const scannedArtists = await databaseService.getAllArtists();
@@ -109,17 +118,22 @@ export const SettingsScreen = ({ navigation }: any) => {
           folders: scannedFolders,
         })
       );
+      setStorageStatus(`${scannedSongs.length} tracks`);
     } catch (e) {
       console.warn(e);
+      setStorageStatus('Scan failed');
     } finally {
       dispatch(setScanning(false));
     }
   };
 
   const handleImport = async () => {
+    if (isScanning) {
+      return;
+    }
     dispatch(setScanning(true));
     try {
-      await FileImporterService.importAudioFiles();
+      const imported = await FileImporterService.importAudioFiles();
       const allSongs = await databaseService.getAllSongs();
       const allArtists = await databaseService.getAllArtists();
       const allAlbums = await databaseService.getAllAlbums();
@@ -131,6 +145,9 @@ export const SettingsScreen = ({ navigation }: any) => {
           albums: allAlbums,
           folders: allFolders,
         })
+      );
+      setStorageStatus(
+        imported.length > 0 ? `Imported ${imported.length}` : `${allSongs.length} tracks`
       );
     } finally {
       dispatch(setScanning(false));
@@ -175,6 +192,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                   value={gapless}
                   onValueChange={val => {
                     dispatch(setGaplessPlayback(val));
+                    databaseService.setSetting('gaplessPlayback', String(val));
                   }}
                   trackColor={{ false: colors.glassFillStrong, true: colors.accent }}
                   thumbColor={colors.textPrimary}
@@ -200,6 +218,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                   value={pauseOnDisconnect}
                   onValueChange={val => {
                     dispatch(setPauseOnHeadphoneDisconnect(val));
+                    databaseService.setSetting('pauseOnHeadphoneDisconnect', String(val));
                   }}
                   trackColor={{ false: colors.glassFillStrong, true: colors.accent }}
                   thumbColor={colors.textPrimary}
@@ -237,9 +256,11 @@ export const SettingsScreen = ({ navigation }: any) => {
               badgeColor={palette.coral}
               title="Liquid Glass Dark"
               value={themeMode === 'system' ? 'System' : 'Dark'}
-              onPress={() =>
-                dispatch(setThemeMode(themeMode === 'dark' ? 'system' : 'dark'))
-              }
+              onPress={() => {
+                const next = themeMode === 'dark' ? 'system' : 'dark';
+                dispatch(setThemeMode(next));
+                databaseService.setSetting('theme', next);
+              }}
               showDivider={false}
             />
           </GlassCard>
@@ -255,8 +276,13 @@ export const SettingsScreen = ({ navigation }: any) => {
               icon={<RefreshCw size={18} color={colors.textPrimary} />}
               badgeColor={palette.emerald}
               title="Rescan Local Music"
-              value={`${songs.length} tracks`}
+              value={storageStatus || `${songs.length} tracks`}
               onPress={handleManualScan}
+              rightElement={
+                isScanning ? (
+                  <ActivityIndicator size="small" color={colors.accent} />
+                ) : undefined
+              }
             />
             <SettingRow
               icon={<FolderDown size={18} color={colors.textPrimary} />}
@@ -273,6 +299,7 @@ export const SettingsScreen = ({ navigation }: any) => {
                   value={autoScanOnStart}
                   onValueChange={val => {
                     dispatch(setAutoScanOnStart(val));
+                    databaseService.setSetting('autoScanOnStart', String(val));
                   }}
                   trackColor={{ false: colors.glassFillStrong, true: colors.accent }}
                   thumbColor={colors.textPrimary}
@@ -284,6 +311,7 @@ export const SettingsScreen = ({ navigation }: any) => {
               badgeColor={palette.teal}
               title="Excluded Folders"
               value={`${excludedFolders.length}`}
+              onPress={() => setExcludedModalVisible(true)}
               showDivider={false}
             />
           </GlassCard>
@@ -305,6 +333,24 @@ export const SettingsScreen = ({ navigation }: any) => {
           </GlassCard>
         </View>
       </ScrollView>
+
+      <GlassModal
+        visible={excludedModalVisible}
+        onClose={() => setExcludedModalVisible(false)}
+      >
+        <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>
+          Excluded Folders
+        </Text>
+        <Text style={[styles.modalBody, { color: colors.textSecondary }]}>
+          {excludedFolders.length > 0
+            ? excludedFolders.join('\n')
+            : 'No folders are currently excluded from local music scans.'}
+        </Text>
+        <PrimaryButton
+          title="Done"
+          onPress={() => setExcludedModalVisible(false)}
+        />
+      </GlassModal>
     </ArtworkBackground>
   );
 };
@@ -352,6 +398,14 @@ const styles = StyleSheet.create({
   },
   rowValue: {
     ...typography.body,
+  },
+  modalTitle: {
+    ...typography.title,
+    marginBottom: spacing.sm,
+  },
+  modalBody: {
+    ...typography.body,
+    marginBottom: spacing.lg,
   },
 });
 

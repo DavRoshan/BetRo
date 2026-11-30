@@ -68,6 +68,7 @@ export const PlayerScreen = ({ navigation }: any) => {
   const [createPlaylistVisible, setCreatePlaylistVisible] = useState(false);
   const [volume, setVolume] = useState(1);
   const [volWidth, setVolWidth] = useState(0);
+  const busyRef = useRef(false);
 
   const artworkSize = Math.min(width * 0.78, height * 0.38, 320);
   const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.88)).current;
@@ -115,21 +116,45 @@ export const PlayerScreen = ({ navigation }: any) => {
   }
 
   const handlePlayPause = async () => {
-    if (isPlaying) {
-      await audioService.pause();
-      dispatch(setIsPlaying(false));
-    } else {
-      await audioService.play();
-      dispatch(setIsPlaying(true));
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    try {
+      if (isPlaying) {
+        await audioService.pause();
+        dispatch(setIsPlaying(false));
+      } else {
+        await audioService.play();
+        dispatch(setIsPlaying(true));
+      }
+    } finally {
+      busyRef.current = false;
     }
   };
 
   const handleNext = async () => {
-    await audioService.skipToNext();
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    try {
+      await audioService.skipToNext();
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   const handlePrevious = async () => {
-    await audioService.skipToPrevious();
+    if (busyRef.current) {
+      return;
+    }
+    busyRef.current = true;
+    try {
+      await audioService.skipToPrevious();
+    } finally {
+      busyRef.current = false;
+    }
   };
 
   const handleToggleShuffle = async () => {
@@ -349,6 +374,18 @@ export const PlayerScreen = ({ navigation }: any) => {
         onAddToQueue={() => audioService.addToQueue(currentSong)}
         onAddToPlaylist={() => setAddToPlaylistVisible(true)}
         onToggleFavorite={handleToggleFavorite}
+        onGoToAlbum={() =>
+          navigation.navigate('AlbumDetail', {
+            albumId: currentSong.albumId || currentSong.album,
+            title: currentSong.album,
+          })
+        }
+        onGoToArtist={() =>
+          navigation.navigate('ArtistDetail', {
+            artistId: currentSong.artistId || currentSong.artist,
+            name: currentSong.artist,
+          })
+        }
       />
 
       <AddToPlaylistModal
