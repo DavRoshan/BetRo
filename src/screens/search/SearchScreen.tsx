@@ -180,6 +180,7 @@ export const SearchScreen = ({ navigation }: any) => {
         {q.length === 0 ? (
           <ScrollView
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={[
               styles.scrollContent,
               { paddingBottom: insets.bottom + spacing.floatingBottomClearance },
@@ -263,6 +264,7 @@ export const SearchScreen = ({ navigation }: any) => {
             data={filteredSongs}
             keyExtractor={item => item.id}
             showsVerticalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
             contentContainerStyle={{
               paddingBottom: insets.bottom + spacing.floatingBottomClearance,
             }}

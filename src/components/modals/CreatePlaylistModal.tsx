@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, StyleSheet } from 'react-native';
+import { KeyboardAvoidingView, Platform, View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
 import { radii, spacing, typography } from '../../theme/tokens';
 import GlassModal from './GlassModal';
@@ -30,6 +30,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
 
   return (
     <GlassModal visible={visible} onClose={onClose}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>New Playlist</Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
         Give your custom playlist a name
@@ -69,6 +70,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
           style={styles.actionBtn}
         />
       </View>
+      </KeyboardAvoidingView>
     </GlassModal>
   );
 };

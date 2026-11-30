@@ -10,19 +10,21 @@ interface ArtistCardProps {
   artist: Artist;
   onPress: () => void;
   size?: number;
+  noMargin?: boolean;
 }
 
 export const ArtistCard: React.FC<ArtistCardProps> = ({
   artist,
   onPress,
   size = 104,
+  noMargin = false,
 }) => {
   const { colors, reduceTransparency } = useTheme();
 
   return (
     <WaterButton
       onPress={onPress}
-      style={[styles.container, { width: size + spacing.md }]}
+      style={[!noMargin && styles.container, { width: noMargin ? size : size + spacing.md }]}
     >
       <View
         style={[

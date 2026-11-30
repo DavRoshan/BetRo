@@ -110,7 +110,7 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
                 <Image
                   source={{ uri: firstArtwork }}
                   style={styles.artwork}
-                  resizeMode="cover"
+                  resizeMode="contain"
                 />
               ) : (
                 <Disc3 size={64} color={colors.textSecondary} />

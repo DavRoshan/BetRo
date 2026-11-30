@@ -4,7 +4,6 @@ import {
   Music,
   X,
   ChevronUp,
-  ChevronDown,
   Trash2,
   Shuffle,
   Repeat,
@@ -191,20 +190,13 @@ export const QueueScreen = ({ navigation }: any) => {
                     <IconGlassButton
                       onPress={() => handleMoveTrack(index, index - 1)}
                       accessibilityLabel="Move up"
-                      icon={<ChevronUp size={18} color={colors.textSecondary} />}
-                    />
-                  )}
-                  {index < queue.length - 1 && (
-                    <IconGlassButton
-                      onPress={() => handleMoveTrack(index, index + 1)}
-                      accessibilityLabel="Move down"
-                      icon={<ChevronDown size={18} color={colors.textSecondary} />}
+                      icon={<ChevronUp size={16} color={colors.textSecondary} />}
                     />
                   )}
                   <IconGlassButton
                     onPress={() => handleRemoveTrack(index)}
                     accessibilityLabel="Remove from queue"
-                    icon={<X size={18} color={colors.textSecondary} />}
+                    icon={<X size={16} color={colors.textSecondary} />}
                   />
                 </View>
               </View>

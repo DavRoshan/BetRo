@@ -11,6 +11,7 @@ interface AlbumCardProps {
   onPress: () => void;
   onPlayPress?: () => void;
   size?: number;
+  noMargin?: boolean;
 }
 
 /**
@@ -21,13 +22,14 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
   onPress,
   onPlayPress,
   size = 160,
+  noMargin = false,
 }) => {
   const { colors, reduceTransparency } = useTheme();
 
   return (
     <WaterButton
       onPress={onPress}
-      style={[styles.container, { width: size }]}
+      style={[!noMargin && styles.container, { width: size }]}
     >
       <View
         style={[

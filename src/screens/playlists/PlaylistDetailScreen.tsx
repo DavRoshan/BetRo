@@ -125,7 +125,7 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
               ]}
             >
               {coverArt ? (
-                <Image source={{ uri: coverArt }} style={styles.artwork} resizeMode="cover" />
+                <Image source={{ uri: coverArt }} style={styles.artwork} resizeMode="contain" />
               ) : (
                 <ListMusic size={64} color={colors.textSecondary} />
               )}

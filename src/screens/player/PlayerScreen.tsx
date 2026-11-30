@@ -199,7 +199,7 @@ export const PlayerScreen = ({ navigation }: any) => {
               <Image
                 source={{ uri: currentSong.artworkUri }}
                 style={styles.artworkImage}
-                resizeMode="cover"
+                resizeMode="contain"
               />
             ) : (
               <View style={styles.placeholderArtwork}>

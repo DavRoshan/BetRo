@@ -5,6 +5,7 @@ import {
   StyleSheet,
   FlatList,
   ActivityIndicator,
+  useWindowDimensions,
 } from 'react-native';
 import {
   RefreshCw,
@@ -62,8 +63,16 @@ const SORT_CYCLE: SongSortOption[] = ['title', 'artist', 'dateAdded', 'duration'
 export const LibraryScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, reduceTransparency } = useTheme();
+  const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const scrollNav = useScrollNav();
+
+  const albumGridSize = Math.floor(
+    (width - spacing.screenPadding * 2 - spacing.cardGap) / 2
+  );
+  const artistGridSize = Math.floor(
+    (width - spacing.screenPadding * 2 - spacing.cardGap * 2) / 3
+  );
 
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
@@ -368,18 +377,17 @@ export const LibraryScreen = ({ navigation }: any) => {
           scrollEventThrottle={16}
           ListHeaderComponent={renderQuickEntries}
           renderItem={({ item }) => (
-            <View style={styles.gridCell}>
-              <AlbumCard
-                album={item}
-                size={156}
-                onPress={() =>
-                  navigation.navigate('AlbumDetail', {
-                    albumId: item.id,
-                    title: item.title,
-                  })
-                }
-              />
-            </View>
+            <AlbumCard
+              album={item}
+              size={albumGridSize}
+              noMargin
+              onPress={() =>
+                navigation.navigate('AlbumDetail', {
+                  albumId: item.id,
+                  title: item.title,
+                })
+              }
+            />
           )}
           ListEmptyComponent={
             <EmptyState
@@ -406,7 +414,8 @@ export const LibraryScreen = ({ navigation }: any) => {
           renderItem={({ item }) => (
             <ArtistCard
               artist={item}
-              size={92}
+              size={artistGridSize}
+              noMargin
               onPress={() =>
                 navigation.navigate('ArtistDetail', {
                   artistId: item.id,
@@ -516,9 +525,6 @@ const styles = StyleSheet.create({
   gridRow: {
     justifyContent: 'space-between',
     marginBottom: spacing.md,
-  },
-  gridCell: {
-    width: '48%',
   },
 });
 
