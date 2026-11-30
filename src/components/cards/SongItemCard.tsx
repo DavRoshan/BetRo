@@ -1,9 +1,9 @@
-import React from 'react';
-import { View, Text, StyleSheet, Image } from 'react-native';
-import { Music, MoreVertical, Heart, Volume2 } from 'lucide-react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View, Text, StyleSheet, Image } from 'react-native';
+import { Music, MoreHorizontal, Heart } from 'lucide-react-native';
 import { Song } from '../../types';
 import { useTheme } from '../../theme/useTheme';
-import { radii, spacing } from '../../theme/tokens';
+import { radii, spacing, typography } from '../../theme/tokens';
 import WaterButton from '../common/WaterButton';
 
 interface SongItemCardProps {
@@ -15,15 +15,70 @@ interface SongItemCardProps {
   onOptionsPress?: () => void;
 }
 
+const EqualizerIndicator: React.FC<{ active: boolean; color: string }> = ({
+  active,
+  color,
+}) => {
+  const { reduceMotion } = useTheme();
+  const bar1 = useRef(new Animated.Value(0.4)).current;
+  const bar2 = useRef(new Animated.Value(0.9)).current;
+  const bar3 = useRef(new Animated.Value(0.6)).current;
+
+  useEffect(() => {
+    if (!active || reduceMotion) {
+      bar1.setValue(0.5);
+      bar2.setValue(0.85);
+      bar3.setValue(0.45);
+      return;
+    }
+    const animateBar = (val: Animated.Value, duration: number) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.timing(val, { toValue: 1, duration, useNativeDriver: true }),
+          Animated.timing(val, { toValue: 0.25, duration, useNativeDriver: true }),
+        ])
+      );
+    const a1 = animateBar(bar1, 380);
+    const a2 = animateBar(bar2, 290);
+    const a3 = animateBar(bar3, 440);
+    a1.start();
+    a2.start();
+    a3.start();
+    return () => {
+      a1.stop();
+      a2.stop();
+      a3.stop();
+    };
+  }, [active, reduceMotion, bar1, bar2, bar3]);
+
+  return (
+    <View style={styles.eqRow}>
+      {[bar1, bar2, bar3].map((anim, i) => (
+        <Animated.View
+          key={i}
+          style={[
+            styles.eqBar,
+            { backgroundColor: color, transform: [{ scaleY: anim }] },
+          ]}
+        />
+      ))}
+    </View>
+  );
+};
+
+/**
+ * Spec SongListItem: 56px artwork (radius 8), title (headline), artist (caption),
+ * trailing more button, no heavy dividers, animated equalizer icon when playing.
+ */
 export const SongItemCard: React.FC<SongItemCardProps> = ({
   song,
   isActive = false,
-  isPlaying: _isPlaying = false,
+  isPlaying = false,
   onPress,
   onFavoritePress,
   onOptionsPress,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   const formatDuration = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -34,22 +89,21 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
   return (
     <WaterButton
       onPress={onPress}
-      scaleTo={0.97}
       style={[
         styles.container,
-        {
-          backgroundColor: isActive ? colors.primaryGlow : colors.glassBackground,
-          borderColor: isActive ? colors.primary : colors.glassBorder,
+        isActive && {
+          backgroundColor: reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFill,
         },
       ]}
     >
-      {/* 8px Rounded Thumbnail */}
       <View
         style={[
           styles.artworkContainer,
           {
-            backgroundColor: colors.surfaceHighlight,
-            borderColor: colors.glassBorder,
+            backgroundColor: colors.glassFill,
+            borderColor: colors.glassBorderDim,
           },
         ]}
       >
@@ -57,23 +111,21 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
           <Image source={{ uri: song.artworkUri }} style={styles.artwork} />
         ) : (
           <View style={styles.placeholderArtwork}>
-            <Music size={20} color={colors.primaryLight} />
+            <Music size={20} color={colors.textSecondary} />
           </View>
         )}
         {isActive && (
-          <View style={styles.playingOverlay}>
-            <Volume2 size={16} color={colors.primary} />
+          <View style={[styles.playingOverlay, { backgroundColor: colors.scrimMedium }]}>
+            <EqualizerIndicator active={isPlaying} color={colors.accent} />
           </View>
         )}
       </View>
 
-      {/* Title & Artist */}
       <View style={styles.infoContainer}>
         <Text
           style={[
             styles.title,
-            { color: isActive ? colors.primary : colors.textPrimary },
-            isActive && styles.activeTitle,
+            { color: isActive ? colors.accent : colors.textPrimary },
           ]}
           numberOfLines={1}
         >
@@ -84,57 +136,56 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         </Text>
       </View>
 
-      {/* Favorite Button (44px touch target) */}
       {onFavoritePress && (
         <WaterButton
           onPress={onFavoritePress}
           haptic
+          accessibilityLabel={song.isFavorite ? 'Remove from favorites' : 'Add to favorites'}
           style={styles.actionIcon}
         >
           <Heart
             size={18}
-            color={song.isFavorite ? colors.accentRose : colors.textMuted}
-            fill={song.isFavorite ? colors.accentRose : 'transparent'}
+            color={song.isFavorite ? colors.accent : colors.textSecondary}
+            fill={song.isFavorite ? colors.accent : 'transparent'}
           />
         </WaterButton>
       )}
 
-      {/* More Options (44px touch target) */}
       {onOptionsPress && (
         <WaterButton
           onPress={onOptionsPress}
+          accessibilityLabel={`More options for ${song.title}`}
           style={styles.actionIcon}
         >
-          <MoreVertical size={18} color={colors.textMuted} />
+          <MoreHorizontal size={20} color={colors.textSecondary} />
         </WaterButton>
       )}
     </WaterButton>
   );
 };
 
+export const SongListItem = SongItemCard;
+
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.sm + 4,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radii.md + 2,
-    marginHorizontal: spacing.md,
-    marginVertical: spacing.xs,
-    borderWidth: 1,
+    paddingHorizontal: spacing.screenPadding,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
   },
   artworkContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: radii.thumb,
+    width: 56,
+    height: 56,
+    borderRadius: radii.thumbnail,
     overflow: 'hidden',
-    position: 'relative',
     borderWidth: 1,
+    position: 'relative',
+    marginRight: spacing.cardGap,
   },
   artwork: {
     width: '100%',
     height: '100%',
-    borderRadius: radii.thumb,
   },
   placeholderArtwork: {
     width: '100%',
@@ -144,32 +195,37 @@ const styles = StyleSheet.create({
   },
   playingOverlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0, 0, 0, 0.55)',
     alignItems: 'center',
     justifyContent: 'center',
   },
+  eqRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    height: 16,
+    gap: 3,
+  },
+  eqBar: {
+    width: 3,
+    height: 16,
+    borderRadius: radii.pill,
+  },
   infoContainer: {
     flex: 1,
-    marginLeft: spacing.sm + 4,
-    marginRight: spacing.xs,
+    justifyContent: 'center',
   },
   title: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginBottom: 3,
-  },
-  activeTitle: {
-    fontWeight: '700',
+    ...typography.headline,
   },
   artist: {
-    fontSize: 12,
+    ...typography.caption,
+    marginTop: 3,
   },
   actionIcon: {
     width: 44,
     height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 22,
+    borderRadius: radii.pill,
   },
 });
 

@@ -1,12 +1,19 @@
 import React from 'react';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-} from 'react-native';
-import { Music, X, ChevronUp, ChevronDown, Trash2 } from 'lucide-react-native';
+  Music,
+  X,
+  ChevronUp,
+  ChevronDown,
+  Trash2,
+  Shuffle,
+  Repeat,
+  Repeat1,
+  GripVertical,
+} from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -16,22 +23,26 @@ import {
   clearQueueAction,
   setCurrentSong,
   setIsPlaying,
+  setShuffle,
+  setRepeatModeAction,
 } from '../../store/slices/playerSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
-import GlassCard from '../../components/common/GlassCard';
-import Header from '../../components/common/Header';
+import IconGlassButton from '../../components/common/IconGlassButton';
+import GlassButton from '../../components/common/GlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
 
 export const QueueScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const queue = useAppSelector(state => state.player.queue);
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
+  const isShuffle = useAppSelector(state => state.player.shuffle);
+  const repeatMode = useAppSelector(state => state.player.repeatMode);
 
-  const handlePlayFromQueue = async (song: Song, _index: number) => {
+  const handlePlayFromQueue = async (song: Song) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
     await audioService.playSong(song, queue);
@@ -52,119 +63,162 @@ export const QueueScreen = ({ navigation }: any) => {
     dispatch(clearQueueAction());
   };
 
+  const handleToggleShuffle = async () => {
+    const next = await audioService.toggleShuffle();
+    dispatch(setShuffle(next));
+  };
+
+  const handleCycleRepeat = async () => {
+    const modes: ('off' | 'all' | 'one')[] = ['off', 'all', 'one'];
+    const next = modes[(modes.indexOf(repeatMode) + 1) % modes.length];
+    await audioService.setRepeatMode(next);
+    dispatch(setRepeatModeAction(next));
+  };
+
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <Header
-        title="Up Next"
-        subtitle={`${queue.length} songs in queue`}
-        showBack
-        onBack={() => navigation.goBack()}
-        rightAction={
-          queue.length > 1 ? (
-            <WaterButton
-              onPress={handleClearUpcoming}
-              style={[
-                styles.clearBtn,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <Trash2 size={15} color={colors.accentRose} />
-              <Text style={[styles.clearText, { color: colors.accentRose }]}>Clear</Text>
-            </WaterButton>
-          ) : undefined
-        }
-      />
+      <View
+        style={[
+          styles.sheet,
+          shadows.glass,
+          {
+            marginTop: insets.top + spacing.sm,
+            paddingBottom: insets.bottom + spacing.md,
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFill,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
+          },
+        ]}
+      >
+        <View style={styles.handleWrap}>
+          <View style={[styles.handle, { backgroundColor: colors.textTertiary }]} />
+        </View>
 
-      <FlatList
-        data={queue}
-        keyExtractor={(item, index) => `${item.id}_${index}`}
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
-        ListHeaderComponent={
-          currentSong ? (
-            <GlassCard style={styles.nowPlayingBanner}>
-              <Text style={[styles.nowPlayingLabel, { color: colors.primary }]}>
-                NOW PLAYING
-              </Text>
-              <Text style={[styles.nowPlayingTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-                {currentSong.title}
-              </Text>
-              <Text style={[styles.nowPlayingArtist, { color: colors.textSecondary }]} numberOfLines={1}>
-                {currentSong.artist}
-              </Text>
-            </GlassCard>
-          ) : null
-        }
-        renderItem={({ item, index }) => {
-          const isCurrent = currentSong?.id === item.id;
-          return (
-            <View style={styles.queueItemRow}>
-              <View style={styles.songCardWrapper}>
-                <SongItemCard
-                  song={item}
-                  isActive={isCurrent}
-                  isPlaying={isPlaying}
-                  onPress={() => handlePlayFromQueue(item, index)}
+        <View style={styles.header}>
+          <View style={styles.headerLeft}>
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Up Next</Text>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+              {queue.length} {queue.length === 1 ? 'track' : 'tracks'}
+            </Text>
+          </View>
+          <View style={styles.headerActions}>
+            <IconGlassButton
+              onPress={handleToggleShuffle}
+              active={isShuffle}
+              accessibilityLabel="Shuffle queue"
+              icon={
+                <Shuffle
+                  size={18}
+                  color={isShuffle ? colors.accent : colors.textPrimary}
                 />
+              }
+            />
+            <IconGlassButton
+              onPress={handleCycleRepeat}
+              active={repeatMode !== 'off'}
+              accessibilityLabel="Repeat mode"
+              icon={
+                repeatMode === 'one' ? (
+                  <Repeat1 size={18} color={colors.accent} />
+                ) : (
+                  <Repeat
+                    size={18}
+                    color={repeatMode === 'all' ? colors.accent : colors.textPrimary}
+                  />
+                )
+              }
+            />
+            {queue.length > 1 && (
+              <GlassButton onPress={handleClearUpcoming} style={styles.clearBtn}>
+                <Trash2 size={16} color={colors.accent} />
+                <Text style={[styles.clearText, { color: colors.accent }]}>Clear</Text>
+              </GlassButton>
+            )}
+            <IconGlassButton
+              onPress={() => navigation.goBack()}
+              accessibilityLabel="Close queue"
+              icon={<X size={20} color={colors.textPrimary} />}
+            />
+          </View>
+        </View>
+
+        <FlatList
+          data={queue}
+          keyExtractor={(item, index) => `${item.id}_${index}`}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            currentSong ? (
+              <View style={styles.nowPlayingWrap}>
+                <Text style={[styles.sectionEyebrow, { color: colors.accent }]}>
+                  NOW PLAYING
+                </Text>
+                <SongItemCard
+                  song={currentSong}
+                  isActive
+                  isPlaying={isPlaying}
+                  onPress={() => {}}
+                />
+                <Text style={[styles.sectionEyebrow, { color: colors.textSecondary }]}>
+                  UP NEXT
+                </Text>
               </View>
-              {!isCurrent && (
+            ) : null
+          }
+          renderItem={({ item, index }) => {
+            const isCurrent = currentSong?.id === item.id;
+            if (isCurrent) {
+              return null;
+            }
+            return (
+              <View style={styles.queueRow}>
+                <View style={styles.gripWrap}>
+                  <GripVertical size={18} color={colors.textTertiary} />
+                </View>
+                <View style={styles.songWrap}>
+                  <SongItemCard
+                    song={item}
+                    isActive={false}
+                    isPlaying={false}
+                    onPress={() => handlePlayFromQueue(item)}
+                  />
+                </View>
                 <View style={styles.rowActions}>
                   {index > 0 && (
-                    <WaterButton
+                    <IconGlassButton
                       onPress={() => handleMoveTrack(index, index - 1)}
-                      style={[
-                        styles.ctrlBtn,
-                        {
-                          backgroundColor: colors.glassBackground,
-                          borderColor: colors.glassBorder,
-                        },
-                      ]}
-                    >
-                      <ChevronUp size={16} color={colors.textSecondary} />
-                    </WaterButton>
+                      accessibilityLabel="Move up"
+                      icon={<ChevronUp size={18} color={colors.textSecondary} />}
+                    />
                   )}
                   {index < queue.length - 1 && (
-                    <WaterButton
+                    <IconGlassButton
                       onPress={() => handleMoveTrack(index, index + 1)}
-                      style={[
-                        styles.ctrlBtn,
-                        {
-                          backgroundColor: colors.glassBackground,
-                          borderColor: colors.glassBorder,
-                        },
-                      ]}
-                    >
-                      <ChevronDown size={16} color={colors.textSecondary} />
-                    </WaterButton>
+                      accessibilityLabel="Move down"
+                      icon={<ChevronDown size={18} color={colors.textSecondary} />}
+                    />
                   )}
-                  <WaterButton
+                  <IconGlassButton
                     onPress={() => handleRemoveTrack(index)}
-                    style={[
-                      styles.ctrlBtn,
-                      {
-                        backgroundColor: colors.glassBackground,
-                        borderColor: colors.glassBorder,
-                      },
-                    ]}
-                  >
-                    <X size={16} color={colors.textMuted} />
-                  </WaterButton>
+                    accessibilityLabel="Remove from queue"
+                    icon={<X size={18} color={colors.textSecondary} />}
+                  />
                 </View>
-              )}
-            </View>
-          );
-        }}
-        ListEmptyComponent={
-          <EmptyState
-            icon={<Music size={42} color={colors.textMuted} />}
-            title="Queue is Empty"
-            subtitle="Start playing songs from your library to fill up the queue."
-          />
-        }
-      />
+              </View>
+            );
+          }}
+          ListEmptyComponent={
+            <EmptyState
+              icon={<Music size={36} color={colors.textSecondary} />}
+              title="Queue is Empty"
+              subtitle="Play songs from your library to build the queue."
+            />
+          }
+        />
+      </View>
     </ArtworkBackground>
   );
 };
@@ -173,60 +227,74 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  clearBtn: {
+  sheet: {
+    flex: 1,
+    borderTopLeftRadius: radii.sheetTop,
+    borderTopRightRadius: radii.sheetTop,
+    borderWidth: 1,
+    paddingTop: spacing.sm + 4,
+  },
+  handleWrap: {
+    alignItems: 'center',
+    marginBottom: spacing.sm,
+  },
+  handle: {
+    width: 40,
+    height: 4,
+    borderRadius: radii.pill,
+  },
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 18,
-    borderWidth: 1,
-    gap: 5,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.md,
+  },
+  headerLeft: {
+    flex: 1,
+  },
+  title: {
+    ...typography.title,
+  },
+  subtitle: {
+    ...typography.caption,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  clearBtn: {
+    paddingHorizontal: spacing.md,
   },
   clearText: {
-    fontSize: 12,
+    ...typography.bodySemibold,
+  },
+  nowPlayingWrap: {
+    marginBottom: spacing.sm,
+  },
+  sectionEyebrow: {
+    ...typography.caption,
     fontWeight: '700',
+    letterSpacing: 0.8,
+    paddingHorizontal: spacing.screenPadding,
+    marginTop: spacing.sm,
+    marginBottom: spacing.xs,
   },
-  listContent: {
-    paddingBottom: 40,
-    paddingTop: 8,
-  },
-  nowPlayingBanner: {
-    marginHorizontal: 16,
-    marginBottom: 12,
-    padding: 14,
-    borderRadius: 22,
-  },
-  nowPlayingLabel: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 4,
-  },
-  nowPlayingTitle: {
-    fontSize: 16,
-    fontWeight: '700',
-  },
-  nowPlayingArtist: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  queueItemRow: {
+  queueRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingRight: 12,
+    paddingRight: spacing.screenPadding,
   },
-  songCardWrapper: {
+  gripWrap: {
+    paddingLeft: spacing.screenPadding,
+  },
+  songWrap: {
     flex: 1,
   },
   rowActions: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  ctrlBtn: {
-    padding: 7,
-    borderRadius: 14,
-    borderWidth: 1,
+    gap: spacing.xs,
   },
 });
 

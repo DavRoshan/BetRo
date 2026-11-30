@@ -6,23 +6,25 @@ import {
   Text,
   StyleSheet,
   Image,
-  Dimensions,
   TouchableOpacity,
+  useWindowDimensions,
 } from 'react-native';
 import {
-  ChevronDown,
   ListMusic,
-  Sliders,
-  Moon,
   Heart,
   Music,
   MessageSquareQuote,
   Volume2,
   Volume1,
   Radio,
+  MoreHorizontal,
   Check,
+  Moon,
+  Sliders,
 } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setIsPlaying,
@@ -33,41 +35,52 @@ import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
+import IconGlassButton from '../../components/common/IconGlassButton';
+import PrimaryButton from '../../components/common/PrimaryButton';
 import ProgressBar from '../../components/player/ProgressBar';
 import PlayerControls from '../../components/player/PlayerControls';
-import WaterWaveVisualizer from '../../components/player/WaterWaveVisualizer';
 import SleepTimerModal from '../../components/modals/SleepTimerModal';
 import GlassBottomSheet from '../../components/modals/GlassBottomSheet';
-
-const { width } = Dimensions.get('window');
-const ARTWORK_SIZE = Math.min(width - 84, 285);
+import SongOptionsModal from '../../components/modals/SongOptionsModal';
+import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
+import WaterButton from '../../components/common/WaterButton';
 
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
   const duration = useAppSelector(state => state.player.duration) || 1;
   const isShuffle = useAppSelector(state => state.player.shuffle);
   const repeatMode = useAppSelector(state => state.player.repeatMode);
-  const sleepTimer = useAppSelector(state => state.player.sleepTimer);
+  const playlists = useAppSelector(state => state.playlists.playlists);
 
   const [sleepTimerVisible, setSleepTimerVisible] = useState(false);
   const [outputSheetVisible, setOutputSheetVisible] = useState(false);
+  const [optionsModalVisible, setOptionsModalVisible] = useState(false);
+  const [addToPlaylistVisible, setAddToPlaylistVisible] = useState(false);
   const [volume, setVolume] = useState(1);
   const [volWidth, setVolWidth] = useState(0);
-  const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.92)).current;
+
+  const artworkSize = Math.min(width * 0.8, 340);
+  const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.88)).current;
 
   useEffect(() => {
+    if (reduceMotion) {
+      artworkScale.setValue(isPlaying ? 1 : 0.88);
+      return;
+    }
     Animated.spring(artworkScale, {
-      toValue: isPlaying ? 1 : 0.92,
+      toValue: isPlaying ? 1 : 0.88,
       useNativeDriver: true,
-      tension: 120,
-      friction: 14,
+      tension: glassTokens.springTension,
+      friction: glassTokens.springFriction,
     }).start();
-  }, [isPlaying, artworkScale]);
+  }, [isPlaying, reduceMotion, artworkScale]);
 
   useEffect(() => {
     audioService.getVolume().then(v => setVolume(v));
@@ -79,7 +92,7 @@ export const PlayerScreen = ({ navigation }: any) => {
         onMoveShouldSetPanResponder: (_evt, gesture) =>
           gesture.dy > 14 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
         onPanResponderRelease: (_evt, gesture) => {
-          if (gesture.dy > 70) {
+          if (gesture.dy > 64) {
             navigation.goBack();
           }
         },
@@ -93,12 +106,7 @@ export const PlayerScreen = ({ navigation }: any) => {
         <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
           No song is currently playing
         </Text>
-        <WaterButton
-          onPress={() => navigation.goBack()}
-          style={[styles.backBtn, { backgroundColor: colors.primary }]}
-        >
-          <Text style={styles.backBtnText}>Back</Text>
-        </WaterButton>
+        <PrimaryButton title="Back" onPress={() => navigation.goBack()} />
       </ArtworkBackground>
     );
   }
@@ -153,232 +161,154 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong.artworkUri} style={styles.container}>
-      {/* Apple Music Swipe-Down Drag Handle & Top Bar */}
-      <View {...dismissResponder.panHandlers}>
-        <View style={styles.dragHandleWrap}>
-          <View style={[styles.dragHandle, { backgroundColor: colors.glassSpecular }]} />
-        </View>
-
-        {/* Top Glass Bar */}
-        <View style={styles.topBar}>
-        <WaterButton
-          onPress={() => navigation.goBack()}
-          style={[
-            styles.iconCircle,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
-          <ChevronDown size={22} color={colors.textPrimary} />
-        </WaterButton>
-
-        <View style={styles.headerTitleContainer}>
-          <Text style={[styles.playingFrom, { color: colors.textMuted }]}>NOW PLAYING</Text>
-          <Text style={[styles.albumName, { color: colors.textPrimary }]} numberOfLines={1}>
-            {currentSong.album || 'Local Music'}
-          </Text>
-        </View>
-
-        <View style={styles.topActions}>
-          <WaterButton
-            onPress={() => setOutputSheetVisible(true)}
-            style={[
-              styles.iconCircle,
-              styles.outputBtnSpacing,
-              {
-                backgroundColor: colors.glassBackground,
-                borderColor: colors.glassBorder,
-              },
-            ]}
-          >
-            <Radio size={18} color={colors.textPrimary} />
-          </WaterButton>
-          <WaterButton
-            onPress={() => setSleepTimerVisible(true)}
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: sleepTimer.isActive
-                  ? colors.secondaryGlow
-                  : colors.glassBackground,
-                borderColor: sleepTimer.isActive
-                  ? colors.secondary
-                  : colors.glassBorder,
-              },
-            ]}
-          >
-            <Moon
-              size={18}
-              color={sleepTimer.isActive ? colors.secondary : colors.textPrimary}
-            />
-          </WaterButton>
-        </View>
-      </View>
-      </View>
-
-      {/* Large Apple Music Liquid-Glass Artwork Card */}
-      <View style={styles.artworkSection}>
-        <Animated.View
-          style={[
-            styles.artworkFrame,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-              shadowColor: colors.primary,
-              transform: [{ scale: artworkScale }],
-            },
-          ]}
-        >
-          {currentSong.artworkUri ? (
-            <Image
-              source={{ uri: currentSong.artworkUri }}
-              style={styles.artworkImage}
-              resizeMode="contain"
-            />
-          ) : (
-            <View
-              style={[
-                styles.placeholderArtwork,
-                { backgroundColor: colors.glassBackground },
-              ]}
-            >
-              <Music size={72} color={colors.primaryLight} />
-            </View>
-          )}
-        </Animated.View>
-      </View>
-
-      {/* Song Details & Water Favorite Button */}
-      <View style={styles.metaSection}>
-        <View style={styles.titleArtistBox}>
-          <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
-            {currentSong.title}
-          </Text>
-          <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
-            {currentSong.artist}
-          </Text>
-        </View>
-        <WaterButton
-          onPress={handleToggleFavorite}
-          style={[
-            styles.favoriteButton,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
-          <Heart
-            size={21}
-            color={currentSong.isFavorite ? colors.accentRose : colors.textMuted}
-            fill={currentSong.isFavorite ? colors.accentRose : 'transparent'}
-          />
-        </WaterButton>
-      </View>
-
-      {/* Flowing Water-Wave Music Visualizer */}
       <View
         style={[
-          styles.waveCard,
+          styles.inner,
           {
-            backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
+            paddingTop: insets.top + spacing.sm,
+            paddingBottom: insets.bottom + spacing.md,
           },
         ]}
       >
-        <WaterWaveVisualizer
-          isPlaying={isPlaying}
-          width={width - 52}
-          height={44}
-        />
-      </View>
+        {/* 2. Drag Handle (swipe down to dismiss) */}
+        <View {...dismissResponder.panHandlers} style={styles.dragZone}>
+          <View style={[styles.dragHandle, { backgroundColor: colors.textTertiary }]} />
+        </View>
 
-      {/* Liquid Water-Wave Music Running Line */}
-      <ProgressBar
-        position={position}
-        duration={duration}
-        isPlaying={isPlaying}
-        onSeek={handleSeek}
-      />
+        {/* 3. Large Artwork (~80% width, radius 20, shadow, 100% playing / 88% paused) */}
+        <View style={styles.artworkSection}>
+          <Animated.View
+            style={[
+              styles.artworkFrame,
+              shadows.artwork,
+              {
+                width: artworkSize,
+                height: artworkSize,
+                backgroundColor: reduceTransparency
+                  ? colors.backgroundElevated
+                  : colors.glassFill,
+                borderTopColor: colors.glassBorderLight,
+                borderLeftColor: colors.glassBorderLight,
+                borderRightColor: colors.glassBorderDim,
+                borderBottomColor: colors.glassBorderDim,
+                transform: [{ scale: artworkScale }],
+              },
+            ]}
+          >
+            {currentSong.artworkUri ? (
+              <Image
+                source={{ uri: currentSong.artworkUri }}
+                style={styles.artworkImage}
+                resizeMode="cover"
+              />
+            ) : (
+              <View style={styles.placeholderArtwork}>
+                <Music size={72} color={colors.textSecondary} />
+              </View>
+            )}
+          </Animated.View>
+        </View>
 
-      {/* Main Water-Feel Playback Controls */}
-      <PlayerControls
-        isPlaying={isPlaying}
-        isShuffle={isShuffle}
-        repeatMode={repeatMode}
-        onPlayPause={handlePlayPause}
-        onNext={handleNext}
-        onPrevious={handlePrevious}
-        onToggleShuffle={handleToggleShuffle}
-        onCycleRepeat={handleCycleRepeat}
-      />
-
-      {/* Apple Music Volume Bar */}
-      <View style={styles.volumeRow}>
-        <Volume1 size={16} color={colors.textMuted} />
-        <TouchableOpacity
-          activeOpacity={1}
-          onPress={handleVolumePress}
-          onLayout={e => setVolWidth(e.nativeEvent.layout.width)}
-          style={styles.volumeTouch}
-        >
-          <View style={[styles.volumeTrack, { backgroundColor: colors.playerProgressTrack }]}>
-            <View
-              style={[
-                styles.volumeFill,
-                { width: `${Math.round(volume * 100)}%`, backgroundColor: colors.textPrimary },
-              ]}
+        {/* 4. Title (22 bold) + Artist (17 textSecondary) + Favorite & More IconGlassButtons */}
+        <View style={styles.metaRow}>
+          <View style={styles.titleArtistBox}>
+            <Text style={[styles.songTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+              {currentSong.title}
+            </Text>
+            <Text style={[styles.artistName, { color: colors.textSecondary }]} numberOfLines={1}>
+              {currentSong.artist}
+            </Text>
+          </View>
+          <View style={styles.metaActions}>
+            <IconGlassButton
+              onPress={handleToggleFavorite}
+              active={currentSong.isFavorite}
+              accessibilityLabel="Toggle favorite"
+              icon={
+                <Heart
+                  size={20}
+                  color={currentSong.isFavorite ? colors.accent : colors.textPrimary}
+                  fill={currentSong.isFavorite ? colors.accent : 'transparent'}
+                />
+              }
+            />
+            <IconGlassButton
+              onPress={() => setOptionsModalVisible(true)}
+              accessibilityLabel="More song options"
+              icon={<MoreHorizontal size={20} color={colors.textPrimary} />}
             />
           </View>
-        </TouchableOpacity>
-        <Volume2 size={16} color={colors.textMuted} />
-      </View>
+        </View>
 
-      {/* Bottom Glass Auxiliary Bar: Lyrics, Equalizer & Queue */}
-      <View style={styles.bottomBar}>
-        <WaterButton
-          onPress={() => navigation.navigate('Lyrics')}
-          style={[
-            styles.auxPill,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
-          <MessageSquareQuote size={16} color={colors.textSecondary} />
-          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Lyrics</Text>
-        </WaterButton>
+        {/* 5. Scrubber (4px -> 8px on drag, accent fill, elapsed & remaining) */}
+        <ProgressBar
+          position={position}
+          duration={duration}
+          isPlaying={isPlaying}
+          onSeek={handleSeek}
+        />
 
-        <WaterButton
-          onPress={() => navigation.navigate('Equalizer')}
-          style={[
-            styles.auxPill,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
-          <Sliders size={16} color={colors.textSecondary} />
-          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>EQ</Text>
-        </WaterButton>
+        {/* 6. Playback Controls */}
+        <PlayerControls
+          isPlaying={isPlaying}
+          isShuffle={isShuffle}
+          repeatMode={repeatMode}
+          onPlayPause={handlePlayPause}
+          onNext={handleNext}
+          onPrevious={handlePrevious}
+          onToggleShuffle={handleToggleShuffle}
+          onCycleRepeat={handleCycleRepeat}
+        />
 
-        <WaterButton
-          onPress={() => navigation.navigate('Queue')}
-          style={[
-            styles.auxPill,
-            {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-            },
-          ]}
-        >
-          <ListMusic size={16} color={colors.textSecondary} />
-          <Text style={[styles.auxPillText, { color: colors.textSecondary }]}>Queue</Text>
-        </WaterButton>
+        {/* 7. Volume Slider */}
+        <View style={styles.volumeRow}>
+          <Volume1 size={18} color={colors.textSecondary} />
+          <TouchableOpacity
+            activeOpacity={1}
+            onPress={handleVolumePress}
+            onLayout={e => setVolWidth(e.nativeEvent.layout.width)}
+            style={styles.volumeTouch}
+          >
+            <View style={[styles.volumeTrack, { backgroundColor: colors.playerProgressTrack }]}>
+              <View
+                style={[
+                  styles.volumeFill,
+                  { width: `${Math.round(volume * 100)}%`, backgroundColor: colors.textPrimary },
+                ]}
+              />
+            </View>
+          </TouchableOpacity>
+          <Volume2 size={18} color={colors.textSecondary} />
+        </View>
+
+        {/* 8. Bottom Row of IconGlassButtons: Lyrics, Output, Queue */}
+        <View style={styles.bottomRow}>
+          <IconGlassButton
+            onPress={() => navigation.navigate('Lyrics')}
+            accessibilityLabel="Lyrics"
+            icon={<MessageSquareQuote size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={() => setOutputSheetVisible(true)}
+            accessibilityLabel="Audio Output"
+            icon={<Radio size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={() => navigation.navigate('Equalizer')}
+            accessibilityLabel="Equalizer"
+            icon={<Sliders size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={() => setSleepTimerVisible(true)}
+            accessibilityLabel="Sleep Timer"
+            icon={<Moon size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={() => navigation.navigate('Queue')}
+            accessibilityLabel="Queue"
+            icon={<ListMusic size={20} color={colors.textPrimary} />}
+          />
+        </View>
       </View>
 
       <SleepTimerModal
@@ -386,37 +316,48 @@ export const PlayerScreen = ({ navigation }: any) => {
         onClose={() => setSleepTimerVisible(false)}
       />
 
-      {/* AirPlay-style Output Selection Sheet */}
       <GlassBottomSheet
         visible={outputSheetVisible}
         onClose={() => setOutputSheetVisible(false)}
       >
         <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>Audio Output</Text>
-        <Text style={[styles.sheetSub, { color: colors.textMuted }]}>
-          Select active playback device
-        </Text>
         <WaterButton
           onPress={() => setOutputSheetVisible(false)}
-          style={[
-            styles.outputRow,
-            {
-              backgroundColor: colors.primaryGlow,
-              borderColor: colors.primary,
-            },
-          ]}
+          style={[styles.outputRow, { backgroundColor: colors.glassFill }]}
         >
-          <Radio size={20} color={colors.primary} />
+          <Radio size={20} color={colors.accent} />
           <View style={styles.outputMeta}>
             <Text style={[styles.outputName, { color: colors.textPrimary }]}>
-              This Device / Connected Audio
+              This Device
             </Text>
-            <Text style={[styles.outputDetail, { color: colors.textSecondary }]}>
-              System-routed speaker, wired, or Bluetooth
+            <Text style={[styles.outputSub, { color: colors.textSecondary }]}>
+              Active playback route
             </Text>
           </View>
-          <Check size={18} color={colors.primary} />
+          <Check size={18} color={colors.accent} />
         </WaterButton>
       </GlassBottomSheet>
+
+      <SongOptionsModal
+        visible={optionsModalVisible}
+        song={currentSong}
+        onClose={() => setOptionsModalVisible(false)}
+        onPlayNext={() => audioService.playNext(currentSong)}
+        onAddToQueue={() => audioService.addToQueue(currentSong)}
+        onAddToPlaylist={() => setAddToPlaylistVisible(true)}
+        onToggleFavorite={handleToggleFavorite}
+      />
+
+      <AddToPlaylistModal
+        visible={addToPlaylistVisible}
+        song={currentSong}
+        playlists={playlists}
+        onClose={() => setAddToPlaylistVisible(false)}
+        onSelectPlaylist={async pid => {
+          await databaseService.addSongToPlaylist(pid, currentSong.id);
+        }}
+        onCreateNewPlaylist={() => {}}
+      />
     </ArtworkBackground>
   );
 };
@@ -424,87 +365,40 @@ export const PlayerScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  inner: {
+    flex: 1,
     justifyContent: 'space-between',
-    paddingBottom: 18,
   },
   emptyContainer: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.md,
   },
   emptyText: {
-    fontSize: 16,
-    marginBottom: 16,
+    ...typography.headline,
   },
-  backBtn: {
-    paddingHorizontal: 22,
-    paddingVertical: 10,
-    borderRadius: 20,
-  },
-  backBtnText: {
-    color: '#FFF',
-    fontWeight: '700',
-  },
-  dragHandleWrap: {
+  dragZone: {
     alignItems: 'center',
-    paddingTop: 10,
+    paddingVertical: spacing.sm,
   },
   dragHandle: {
     width: 40,
-    height: 4,
-    borderRadius: 999,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 18,
-    paddingTop: 6,
-  },
-  headerTitleContainer: {
-    alignItems: 'center',
-    flex: 1,
-    marginHorizontal: 10,
-  },
-  playingFrom: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 1.5,
-  },
-  albumName: {
-    fontSize: 13,
-    fontWeight: '600',
-    marginTop: 2,
-  },
-  topActions: {
-    flexDirection: 'row',
-  },
-  iconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  outputBtnSpacing: {
-    marginRight: 8,
+    height: 5,
+    borderRadius: radii.pill,
   },
   artworkSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    marginVertical: 4,
+    flex: 1,
   },
   artworkFrame: {
-    width: ARTWORK_SIZE,
-    height: ARTWORK_SIZE,
-    borderRadius: 32,
+    borderRadius: radii.artwork,
+    borderWidth: 1,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 18 },
-    shadowOpacity: 0.28,
-    shadowRadius: 26,
-    elevation: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   artworkImage: {
     width: '100%',
@@ -516,108 +410,76 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  metaSection: {
+  metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.screenPadding,
+    marginBottom: spacing.sm,
   },
   titleArtistBox: {
     flex: 1,
-    marginRight: 16,
+    marginRight: spacing.cardGap,
   },
   songTitle: {
-    fontSize: 21,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: 2,
+    ...typography.title,
+    fontWeight: '700',
   },
   artistName: {
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  favoriteButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  waveCard: {
-    marginHorizontal: 24,
+    ...typography.headline,
+    fontWeight: '400',
     marginTop: 2,
-    borderRadius: 18,
-    borderWidth: 1,
-    overflow: 'hidden',
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  metaActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
   },
   volumeRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 28,
-    gap: 10,
+    paddingHorizontal: spacing.screenPadding,
+    gap: spacing.cardGap,
   },
   volumeTouch: {
     flex: 1,
-    paddingVertical: 8,
+    height: 36,
+    justifyContent: 'center',
   },
   volumeTrack: {
     height: 4,
-    borderRadius: 999,
+    borderRadius: radii.pill,
     overflow: 'hidden',
   },
   volumeFill: {
     height: '100%',
-    borderRadius: 999,
+    borderRadius: radii.pill,
   },
-  bottomBar: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    paddingHorizontal: 20,
-    gap: 10,
-  },
-  auxPill: {
+  bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 15,
-    paddingVertical: 9,
-    borderRadius: 22,
-    borderWidth: 1,
-  },
-  auxPillText: {
-    fontSize: 12,
-    fontWeight: '600',
-    marginLeft: 6,
+    justifyContent: 'space-around',
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.xs,
   },
   sheetTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  sheetSub: {
-    fontSize: 12,
-    marginTop: 2,
-    marginBottom: 16,
+    ...typography.title,
+    marginBottom: spacing.md,
   },
   outputRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 14,
-    borderRadius: 18,
-    borderWidth: 1,
+    padding: spacing.md,
+    borderRadius: radii.md,
+    gap: spacing.cardGap,
   },
   outputMeta: {
     flex: 1,
-    marginLeft: 12,
   },
   outputName: {
-    fontSize: 15,
-    fontWeight: '700',
+    ...typography.headline,
   },
-  outputDetail: {
-    fontSize: 12,
-    marginTop: 2,
+  outputSub: {
+    ...typography.caption,
   },
 });
 

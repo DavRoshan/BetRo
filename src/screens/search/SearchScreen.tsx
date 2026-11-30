@@ -1,14 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Animated,
   View,
   Text,
   StyleSheet,
   FlatList,
   ScrollView,
 } from 'react-native';
-import { Music, Heart, Disc3, Mic2, ListMusic, Folder, Clock } from 'lucide-react-native';
+import { Music, Heart, Disc3, Mic2, ListMusic, Folder, Clock, X } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
+import { glassTokens, palette, radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -17,7 +20,6 @@ import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playe
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
 import WaterButton from '../../components/common/WaterButton';
-import Header from '../../components/common/Header';
 import SearchBar from '../../components/common/SearchBar';
 import SectionHeader from '../../components/common/SectionHeader';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -31,8 +33,10 @@ const SEARCH_SUGGESTIONS = ['Remix', 'Chill', 'Bass', 'Acoustic', 'Beat', 'Love'
 
 export const SearchScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const scrollNav = useScrollNav();
+
   const allSongs = useAppSelector(state => state.library.songs);
   const allAlbums = useAppSelector(state => state.library.albums);
   const allArtists = useAppSelector(state => state.library.artists);
@@ -46,7 +50,22 @@ export const SearchScreen = ({ navigation }: any) => {
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
 
+  const crossFade = useRef(new Animated.Value(1)).current;
   const q = query.trim().toLowerCase();
+  const hasQuery = q.length > 0;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      crossFade.setValue(1);
+      return;
+    }
+    crossFade.setValue(0.6);
+    Animated.timing(crossFade, {
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [hasQuery, reduceMotion, crossFade]);
 
   const filteredSongs = useMemo(
     () =>
@@ -78,7 +97,9 @@ export const SearchScreen = ({ navigation }: any) => {
 
   const recordSearchTerm = (term: string) => {
     const clean = term.trim();
-    if (!clean) {return;}
+    if (!clean) {
+      return;
+    }
     setRecentSearches(prev => [clean, ...prev.filter(t => t !== clean)].slice(0, 6));
   };
 
@@ -89,7 +110,7 @@ export const SearchScreen = ({ navigation }: any) => {
     dispatch(
       setQueue({
         songs: filteredSongs,
-        startIndex: filteredSongs.findIndex(s => s.id === song.id),
+        startIndex: Math.max(0, filteredSongs.findIndex(s => s.id === song.id)),
       })
     );
     await audioService.playSong(song, filteredSongs);
@@ -103,44 +124,38 @@ export const SearchScreen = ({ navigation }: any) => {
   const browseCategories = [
     {
       label: 'Favorites',
-      tint: 'rgba(250, 45, 85, 0.22)',
-      border: 'rgba(250, 45, 85, 0.45)',
-      icon: <Heart size={20} color="#FA2D55" fill="#FA2D55" />,
+      accent: palette.accent,
+      icon: <Heart size={20} color={colors.textPrimary} fill={colors.textPrimary} />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Albums',
-      tint: 'rgba(139, 92, 246, 0.22)',
-      border: 'rgba(139, 92, 246, 0.45)',
-      icon: <Disc3 size={20} color="#A78BFA" />,
+      accent: palette.purple,
+      icon: <Disc3 size={20} color={colors.textPrimary} />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Artists',
-      tint: 'rgba(14, 165, 233, 0.22)',
-      border: 'rgba(14, 165, 233, 0.45)',
-      icon: <Mic2 size={20} color="#38BDF8" />,
+      accent: palette.teal,
+      icon: <Mic2 size={20} color={colors.textPrimary} />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Playlists',
-      tint: 'rgba(236, 72, 153, 0.22)',
-      border: 'rgba(236, 72, 153, 0.45)',
-      icon: <ListMusic size={20} color="#F472B6" />,
+      accent: palette.coral,
+      icon: <ListMusic size={20} color={colors.textPrimary} />,
       onPress: () => navigation.navigate('Playlists'),
     },
     {
       label: 'Folders',
-      tint: 'rgba(16, 185, 129, 0.22)',
-      border: 'rgba(16, 185, 129, 0.45)',
-      icon: <Folder size={20} color="#34D399" />,
+      accent: palette.emerald,
+      icon: <Folder size={20} color={colors.textPrimary} />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
     {
       label: 'Recently Added',
-      tint: 'rgba(245, 158, 11, 0.22)',
-      border: 'rgba(245, 158, 11, 0.45)',
-      icon: <Clock size={20} color="#FBBF24" />,
+      accent: palette.amber,
+      icon: <Clock size={20} color={colors.textPrimary} />,
       onPress: () => navigation.navigate('LibraryTab'),
     },
   ];
@@ -150,176 +165,208 @@ export const SearchScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <Header title="Search" subtitle="Songs, artists, albums & playlists" />
+      {/* 1. Large title "Search" + 2. Pinned SearchBar */}
+      <View style={[styles.pinnedHeader, { paddingTop: insets.top + spacing.md }]}>
+        <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Search</Text>
+      </View>
       <SearchBar
         value={query}
         onChangeText={setQuery}
-        placeholder="Search songs, artists, albums..."
+        placeholder="Artists, songs, albums..."
         onClear={() => setQuery('')}
       />
 
-      {q.length === 0 ? (
-        <ScrollView
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.scrollContent}
-          onScroll={scrollNav?.handleScroll}
-          scrollEventThrottle={16}
-        >
-          {/* Recently Searched */}
-          {recentSearches.length > 0 && (
-            <View style={styles.block}>
-              <SectionHeader
-                title="Recently Searched"
-                actionText="Clear"
-                onActionPress={() => setRecentSearches([])}
-              />
-              <View style={styles.chipWrap}>
+      <Animated.View style={[styles.bodyWrap, { opacity: crossFade }]}>
+        {q.length === 0 ? (
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={[
+              styles.scrollContent,
+              { paddingBottom: insets.bottom + spacing.floatingBottomClearance },
+            ]}
+            onScroll={scrollNav?.handleScroll}
+            scrollEventThrottle={16}
+          >
+            {recentSearches.length > 0 && (
+              <View style={styles.block}>
+                <SectionHeader
+                  title="Recent Searches"
+                  actionText="Clear"
+                  onActionPress={() => setRecentSearches([])}
+                />
                 {recentSearches.map(term => (
-                  <WaterButton
-                    key={term}
-                    onPress={() => setQuery(term)}
-                    style={[
-                      styles.chip,
-                      { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-                    ]}
-                  >
-                    <Text style={[styles.chipText, { color: colors.textPrimary }]}>{term}</Text>
-                  </WaterButton>
+                  <View key={term} style={styles.recentRow}>
+                    <WaterButton
+                      onPress={() => setQuery(term)}
+                      style={styles.recentTap}
+                    >
+                      <Clock size={16} color={colors.textSecondary} />
+                      <Text style={[styles.recentText, { color: colors.textPrimary }]}>
+                        {term}
+                      </Text>
+                    </WaterButton>
+                    <WaterButton
+                      onPress={() =>
+                        setRecentSearches(prev => prev.filter(t => t !== term))
+                      }
+                      accessibilityLabel={`Remove ${term}`}
+                      style={styles.recentClearBtn}
+                    >
+                      <X size={16} color={colors.textSecondary} />
+                    </WaterButton>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            <View style={styles.block}>
+              <SectionHeader title="Browse Categories" />
+              <View style={styles.catGrid}>
+                {browseCategories.map(cat => (
+                  <View key={cat.label} style={styles.catCell}>
+                    <WaterButton
+                      onPress={cat.onPress}
+                      style={[
+                        styles.catCard,
+                        shadows.glass,
+                        {
+                          backgroundColor: reduceTransparency
+                            ? colors.backgroundElevated
+                            : colors.glassFill,
+                          borderTopColor: colors.glassBorderLight,
+                          borderLeftColor: colors.glassBorderLight,
+                          borderRightColor: colors.glassBorderDim,
+                          borderBottomColor: colors.glassBorderDim,
+                        },
+                      ]}
+                    >
+                      <View style={[styles.catBadge, { backgroundColor: cat.accent }]}>
+                        {cat.icon}
+                      </View>
+                      <Text style={[styles.catLabel, { color: colors.textPrimary }]}>
+                        {cat.label}
+                      </Text>
+                    </WaterButton>
+                  </View>
                 ))}
               </View>
             </View>
-          )}
-
-          {/* Search Suggestions */}
-          <View style={styles.block}>
-            <SectionHeader title="Suggestions" />
-            <View style={styles.chipWrap}>
-              {SEARCH_SUGGESTIONS.map(tag => (
-                <WaterButton
-                  key={tag}
-                  onPress={() => setQuery(tag)}
-                  style={[
-                    styles.chip,
-                    { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-                  ]}
+          </ScrollView>
+        ) : !hasResults ? (
+          <EmptyState
+            icon={<Music size={36} color={colors.textSecondary} />}
+            title="No Results"
+            subtitle={`No songs, albums, or artists matching "${query}".`}
+          />
+        ) : (
+          <FlatList
+            data={filteredSongs}
+            keyExtractor={item => item.id}
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{
+              paddingBottom: insets.bottom + spacing.floatingBottomClearance,
+            }}
+            onScroll={scrollNav?.handleScroll}
+            scrollEventThrottle={16}
+            ListHeaderComponent={
+              <View style={styles.resultsHeader}>
+                <ScrollView
+                  horizontal
+                  showsHorizontalScrollIndicator={false}
+                  contentContainerStyle={styles.horizontalList}
                 >
-                  <Text style={[styles.chipText, { color: colors.textSecondary }]}>{tag}</Text>
-                </WaterButton>
-              ))}
-            </View>
-          </View>
+                  {SEARCH_SUGGESTIONS.map(tag => (
+                    <WaterButton
+                      key={tag}
+                      onPress={() => setQuery(tag)}
+                      style={[
+                        styles.suggestionChip,
+                        {
+                          backgroundColor: colors.glassFill,
+                          borderColor: colors.glassBorderDim,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.suggestionText, { color: colors.textSecondary }]}>
+                        {tag}
+                      </Text>
+                    </WaterButton>
+                  ))}
+                </ScrollView>
 
-          {/* Browse Categories */}
-          <View style={styles.block}>
-            <SectionHeader title="Browse Categories" />
-            <View style={styles.catGrid}>
-              {browseCategories.map(cat => (
-                <View key={cat.label} style={styles.catCell}>
-                  <WaterButton
-                    onPress={cat.onPress}
-                    style={[
-                      styles.catCard,
-                      { backgroundColor: cat.tint, borderColor: cat.border },
-                    ]}
-                  >
-                    {cat.icon}
-                    <Text style={[styles.catLabel, { color: colors.textPrimary }]}>
-                      {cat.label}
-                    </Text>
-                  </WaterButton>
-                </View>
-              ))}
-            </View>
-          </View>
-        </ScrollView>
-      ) : !hasResults ? (
-        <EmptyState
-          icon={<Music size={42} color={colors.textMuted} />}
-          title="No Results Found"
-          subtitle={`We couldn't find any songs, albums, or artists matching "${query}".`}
-        />
-      ) : (
-        <FlatList
-          data={filteredSongs}
-          keyExtractor={item => item.id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          onScroll={scrollNav?.handleScroll}
-          scrollEventThrottle={16}
-          ListHeaderComponent={
-            <>
-              {filteredAlbums.length > 0 && (
-                <View style={styles.resultSection}>
-                  <SectionHeader title="Albums" count={filteredAlbums.length} />
-                  <FlatList
-                    horizontal
-                    data={filteredAlbums}
-                    keyExtractor={a => a.id}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.horizontalList}
-                    renderItem={({ item }) => (
-                      <AlbumCard
-                        album={item}
-                        size={136}
-                        onPress={() => {
-                          recordSearchTerm(query);
-                          navigation.navigate('AlbumDetail', {
-                            albumId: item.id,
-                            title: item.title,
-                          });
-                        }}
-                      />
-                    )}
-                  />
-                </View>
-              )}
+                {filteredAlbums.length > 0 && (
+                  <View style={styles.resultSection}>
+                    <SectionHeader title="Albums" count={filteredAlbums.length} />
+                    <FlatList
+                      horizontal
+                      data={filteredAlbums}
+                      keyExtractor={a => a.id}
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.horizontalList}
+                      renderItem={({ item }) => (
+                        <AlbumCard
+                          album={item}
+                          size={144}
+                          onPress={() => {
+                            recordSearchTerm(query);
+                            navigation.navigate('AlbumDetail', {
+                              albumId: item.id,
+                              title: item.title,
+                            });
+                          }}
+                        />
+                      )}
+                    />
+                  </View>
+                )}
 
-              {filteredArtists.length > 0 && (
-                <View style={styles.resultSection}>
-                  <SectionHeader title="Artists" count={filteredArtists.length} />
-                  <FlatList
-                    horizontal
-                    data={filteredArtists}
-                    keyExtractor={a => a.id}
-                    showsHorizontalScrollIndicator={false}
-                    contentContainerStyle={styles.horizontalList}
-                    renderItem={({ item }) => (
-                      <ArtistCard
-                        artist={item}
-                        size={84}
-                        onPress={() => {
-                          recordSearchTerm(query);
-                          navigation.navigate('ArtistDetail', {
-                            artistId: item.id,
-                            name: item.name,
-                          });
-                        }}
-                      />
-                    )}
-                  />
-                </View>
-              )}
+                {filteredArtists.length > 0 && (
+                  <View style={styles.resultSection}>
+                    <SectionHeader title="Artists" count={filteredArtists.length} />
+                    <FlatList
+                      horizontal
+                      data={filteredArtists}
+                      keyExtractor={a => a.id}
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={styles.horizontalList}
+                      renderItem={({ item }) => (
+                        <ArtistCard
+                          artist={item}
+                          size={88}
+                          onPress={() => {
+                            recordSearchTerm(query);
+                            navigation.navigate('ArtistDetail', {
+                              artistId: item.id,
+                              name: item.name,
+                            });
+                          }}
+                        />
+                      )}
+                    />
+                  </View>
+                )}
 
-              {filteredSongs.length > 0 && (
-                <SectionHeader title="Songs" count={filteredSongs.length} />
-              )}
-            </>
-          }
-          renderItem={({ item }) => (
-            <SongItemCard
-              song={item}
-              isActive={currentSong?.id === item.id}
-              isPlaying={isPlaying}
-              onPress={() => handlePlaySong(item)}
-              onFavoritePress={() => handleToggleFavorite(item)}
-              onOptionsPress={() => {
-                setSelectedSong(item);
-                setOptionsModalVisible(true);
-              }}
-            />
-          )}
-        />
-      )}
+                {filteredSongs.length > 0 && (
+                  <SectionHeader title="Songs" count={filteredSongs.length} />
+                )}
+              </View>
+            }
+            renderItem={({ item }) => (
+              <SongItemCard
+                song={item}
+                isActive={currentSong?.id === item.id}
+                isPlaying={isPlaying}
+                onPress={() => handlePlaySong(item)}
+                onFavoritePress={() => handleToggleFavorite(item)}
+                onOptionsPress={() => {
+                  setSelectedSong(item);
+                  setOptionsModalVisible(true);
+                }}
+              />
+            )}
+          />
+        )}
+      </Animated.View>
 
       <SongOptionsModal
         visible={optionsModalVisible}
@@ -351,60 +398,90 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  pinnedHeader: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.xs,
+  },
+  largeTitle: {
+    ...typography.largeTitle,
+  },
+  bodyWrap: {
+    flex: 1,
+  },
   scrollContent: {
-    paddingBottom: 155,
+    paddingTop: spacing.sm,
+    gap: spacing.sectionGap,
   },
   block: {
-    marginTop: 8,
+    gap: spacing.xs,
   },
-  chipWrap: {
+  recentRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
-    paddingHorizontal: 16,
-    gap: 8,
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
   },
-  chip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
+  recentTap: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.cardGap,
+    paddingVertical: spacing.sm,
   },
-  chipText: {
-    fontSize: 13,
-    fontWeight: '600',
+  recentText: {
+    ...typography.body,
+  },
+  recentClearBtn: {
+    width: glassTokens.minTouchSize,
+    height: glassTokens.minTouchSize,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.pill,
   },
   catGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    paddingHorizontal: 16,
-    justifyContent: 'space-between',
-    gap: 10,
+    paddingHorizontal: spacing.screenPadding - spacing.xs,
   },
   catCell: {
-    width: '48%',
+    width: '50%',
+    padding: spacing.xs + 2,
   },
   catCard: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderRadius: 22,
+    borderRadius: radii.card,
     borderWidth: 1,
-    gap: 10,
+    padding: spacing.md,
+    gap: spacing.sm + 4,
+  },
+  catBadge: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.thumbnail,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   catLabel: {
-    fontSize: 14,
-    fontWeight: '700',
+    ...typography.headline,
+  },
+  resultsHeader: {
+    gap: spacing.cardGap,
+    paddingTop: spacing.xs,
   },
   resultSection: {
-    marginBottom: 8,
+    gap: spacing.xs,
   },
   horizontalList: {
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.screenPadding,
   },
-  listContent: {
-    paddingBottom: 155,
-    paddingTop: 4,
+  suggestionChip: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    marginRight: spacing.sm,
+  },
+  suggestionText: {
+    ...typography.caption,
   },
 });
 

@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing } from '../../theme/tokens';
 
 interface GlassBottomSheetProps {
   visible: boolean;
@@ -17,7 +18,7 @@ interface GlassBottomSheetProps {
 }
 
 /**
- * Reusable frosted Liquid Glass bottom sheet modal.
+ * Spec GlassBottomSheet: glassFill, 32 top radius, drag handle, dimmed backdrop.
  */
 export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
   visible,
@@ -25,7 +26,7 @@ export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
   children,
   contentStyle,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <Modal
@@ -40,15 +41,21 @@ export const GlassBottomSheet: React.FC<GlassBottomSheetProps> = ({
             <View
               style={[
                 styles.sheet,
+                shadows.glass,
                 {
-                  backgroundColor: colors.glassStrong,
-                  borderColor: colors.glassBorder,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFillStrong,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
                 },
                 contentStyle,
               ]}
             >
               <View style={styles.handleWrap}>
-                <View style={[styles.handle, { backgroundColor: colors.glassSpecular }]} />
+                <View style={[styles.handle, { backgroundColor: colors.textTertiary }]} />
               </View>
               {children}
             </View>
@@ -65,22 +72,22 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   sheet: {
-    borderTopLeftRadius: 30,
-    borderTopRightRadius: 30,
-    paddingTop: 10,
-    paddingHorizontal: 20,
-    paddingBottom: 34,
-    maxHeight: '78%',
+    borderTopLeftRadius: radii.sheetTop,
+    borderTopRightRadius: radii.sheetTop,
+    paddingTop: spacing.sm + 4,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.xl,
+    maxHeight: '82%',
     borderWidth: 1,
   },
   handleWrap: {
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
   handle: {
-    width: 38,
+    width: 40,
     height: 4,
-    borderRadius: 999,
+    borderRadius: radii.pill,
   },
 });
 

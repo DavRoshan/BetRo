@@ -1,14 +1,10 @@
 import React, { useState } from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  TextInput,
-  StyleSheet,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import { View, Text, TextInput, StyleSheet } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import WaterButton from '../common/WaterButton';
+import { radii, spacing, typography } from '../../theme/tokens';
+import GlassModal from './GlassModal';
+import GlassButton from '../common/GlassButton';
+import PrimaryButton from '../common/PrimaryButton';
 
 interface CreatePlaylistModalProps {
   visible: boolean;
@@ -21,7 +17,7 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
   onClose,
   onCreate,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
   const [name, setName] = useState('');
 
   const handleCreate = () => {
@@ -33,128 +29,76 @@ export const CreatePlaylistModal: React.FC<CreatePlaylistModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
-          <TouchableWithoutFeedback>
-            <View
-              style={[
-                styles.card,
-                {
-                  backgroundColor: colors.glassStrong,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <Text style={[styles.title, { color: colors.textPrimary }]}>New Playlist</Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-                Give your custom playlist a name
-              </Text>
+    <GlassModal visible={visible} onClose={onClose}>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>New Playlist</Text>
+      <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
+        Give your custom playlist a name
+      </Text>
 
-              <TextInput
-                style={[
-                  styles.input,
-                  {
-                    backgroundColor: colors.glassBackground,
-                    color: colors.textPrimary,
-                    borderColor: colors.glassBorder,
-                  },
-                ]}
-                placeholder="e.g. Late Night Vibe"
-                placeholderTextColor={colors.textMuted}
-                value={name}
-                onChangeText={setName}
-                autoFocus
-                autoCapitalize="sentences"
-              />
+      <TextInput
+        style={[
+          styles.input,
+          {
+            backgroundColor: reduceTransparency
+              ? colors.background
+              : colors.glassFill,
+            color: colors.textPrimary,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
+          },
+        ]}
+        placeholder="e.g. Late Night Vibe"
+        placeholderTextColor={colors.textTertiary}
+        value={name}
+        onChangeText={setName}
+        autoFocus
+        autoCapitalize="sentences"
+      />
 
-              <View style={styles.actions}>
-                <WaterButton onPress={onClose} style={styles.cancelButton}>
-                  <Text style={[styles.cancelText, { color: colors.textMuted }]}>Cancel</Text>
-                </WaterButton>
+      <View style={styles.actions}>
+        <GlassButton onPress={onClose} style={styles.actionBtn}>
+          <Text style={[styles.cancelText, { color: colors.textPrimary }]}>Cancel</Text>
+        </GlassButton>
 
-                <WaterButton
-                  onPress={handleCreate}
-                  style={[
-                    styles.createButton,
-                    { backgroundColor: colors.primary },
-                    !name.trim() && styles.disabledButton,
-                  ]}
-                  disabled={!name.trim()}
-                >
-                  <Text style={styles.createText}>Create</Text>
-                </WaterButton>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+        <PrimaryButton
+          title="Create"
+          onPress={handleCreate}
+          disabled={!name.trim()}
+          style={styles.actionBtn}
+        />
+      </View>
+    </GlassModal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 24,
-  },
-  card: {
-    width: '100%',
-    borderRadius: 24,
-    padding: 24,
-    borderWidth: 1,
-  },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
-    marginBottom: 4,
+    ...typography.title,
+    marginBottom: spacing.xs,
   },
   subtitle: {
-    fontSize: 13,
-    marginBottom: 20,
+    ...typography.body,
+    marginBottom: spacing.md,
   },
   input: {
-    borderRadius: 14,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    fontSize: 15,
+    height: 48,
+    borderRadius: radii.md,
     borderWidth: 1,
-    marginBottom: 24,
+    paddingHorizontal: spacing.md,
+    ...typography.body,
+    marginBottom: spacing.lg,
   },
   actions: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
-    alignItems: 'center',
+    gap: spacing.cardGap,
   },
-  cancelButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    marginRight: 10,
-    borderRadius: 12,
+  actionBtn: {
+    flex: 1,
   },
   cancelText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
-  createButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 14,
-  },
-  disabledButton: {
-    opacity: 0.5,
-  },
-  createText: {
-    fontSize: 14,
-    color: '#FFFFFF',
-    fontWeight: '700',
+    ...typography.bodySemibold,
   },
 });
 

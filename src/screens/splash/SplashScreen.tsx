@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Headphones } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import databaseService from '../../database/databaseService';
 import scannerService from '../../features/musicScanner/scannerService';
 import { useAppDispatch } from '../../store';
@@ -11,7 +12,7 @@ import ArtworkBackground from '../../components/common/ArtworkBackground';
 
 export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   useEffect(() => {
     let isMounted = true;
@@ -21,7 +22,6 @@ export const SplashScreen = ({ navigation }: any) => {
       try {
         await databaseService.initialize();
 
-        // Initial scan
         const songs = await scannerService.scanDeviceMusic();
         const artists = await databaseService.getAllArtists();
         const albums = await databaseService.getAllAlbums();
@@ -29,7 +29,9 @@ export const SplashScreen = ({ navigation }: any) => {
         const playlists = await databaseService.getAllPlaylists();
         const favorites = await databaseService.getAllFavorites();
 
-        if (!isMounted) {return;}
+        if (!isMounted) {
+          return;
+        }
 
         dispatch(
           setLibraryData({
@@ -68,20 +70,27 @@ export const SplashScreen = ({ navigation }: any) => {
         <View
           style={[
             styles.iconCircle,
+            shadows.accentGlow,
             {
-              backgroundColor: colors.glassBackground,
-              borderColor: colors.glassBorder,
-              shadowColor: colors.primary,
+              backgroundColor: reduceTransparency
+                ? colors.backgroundElevated
+                : colors.glassFill,
+              borderTopColor: colors.glassBorderLight,
+              borderLeftColor: colors.glassBorderLight,
+              borderRightColor: colors.glassBorderDim,
+              borderBottomColor: colors.glassBorderDim,
             },
           ]}
         >
-          <Headphones size={54} color={colors.primary} />
+          <Headphones size={52} color={colors.accent} />
         </View>
         <Text style={[styles.appName, { color: colors.textPrimary }]}>Rosh</Text>
-        <Text style={[styles.tagline, { color: colors.secondary }]}>Feel every beat.</Text>
+        <Text style={[styles.tagline, { color: colors.textSecondary }]}>
+          Feel every beat.
+        </Text>
       </View>
       <View style={styles.footer}>
-        <Text style={[styles.footerText, { color: colors.textMuted }]}>
+        <Text style={[styles.footerText, { color: colors.textTertiary }]}>
           YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.
         </Text>
       </View>
@@ -94,7 +103,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
+    padding: spacing.lg,
   },
   logoContainer: {
     alignItems: 'center',
@@ -102,36 +111,27 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 112,
     height: 112,
-    borderRadius: 56,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.4,
-    shadowRadius: 20,
-    elevation: 10,
-    marginBottom: 24,
+    borderWidth: 1,
+    marginBottom: spacing.lg,
   },
   appName: {
-    fontSize: 38,
-    fontWeight: '900',
-    letterSpacing: 6,
-    marginBottom: 8,
+    ...typography.largeTitle,
+    letterSpacing: 2,
+    marginBottom: spacing.xs,
   },
   tagline: {
-    fontSize: 16,
-    fontWeight: '500',
-    letterSpacing: 1,
+    ...typography.headline,
   },
   footer: {
     position: 'absolute',
-    bottom: 40,
+    bottom: spacing.xxl,
   },
   footerText: {
-    fontSize: 10,
-    fontWeight: '700',
-    letterSpacing: 2,
-    textAlign: 'center',
+    ...typography.caption,
+    letterSpacing: 1,
   },
 });
 

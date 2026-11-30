@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   Animated,
   PanResponder,
@@ -6,8 +6,8 @@ import {
   Text,
   StyleSheet,
 } from 'react-native';
-import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens, radii, spacing, typography } from '../../theme/tokens';
 
 interface ProgressBarProps {
   position: number;
@@ -16,83 +16,32 @@ interface ProgressBarProps {
   onSeek: (position: number) => void;
 }
 
-const TRACK_HEIGHT = 30;
-const MID_Y = TRACK_HEIGHT / 2;
-
-const buildLiquidWaveLine = (
-  activeWidth: number,
-  phase: number,
-  amplitude: number
-): string => {
-  if (activeWidth <= 1) {
-    return `M 0 ${MID_Y} L 1 ${MID_Y}`;
-  }
-  const step = 4;
-  let d = `M 0 ${MID_Y}`;
-  for (let x = 0; x <= activeWidth; x += step) {
-    const y = MID_Y + Math.sin(x / 18 - phase) * amplitude;
-    d += ` L ${x.toFixed(1)} ${y.toFixed(1)}`;
-  }
-  const endY = MID_Y + Math.sin(activeWidth / 18 - phase) * amplitude;
-  d += ` L ${activeWidth.toFixed(1)} ${endY.toFixed(1)}`;
-  return d;
-};
-
 /**
- * Apple Music Liquid-Glass Progress Bar with a flowing water-wave running line
- * and a scrubber thumb that grows on drag.
+ * Spec Section 5.5 #5: thin 4px track that grows to 8px while dragging,
+ * accent fill, elapsed and remaining time in caption.
  */
 export const ProgressBar: React.FC<ProgressBarProps> = ({
   position,
   duration,
-  isPlaying = false,
   onSeek,
 }) => {
   const { colors, reduceMotion } = useTheme();
-  const [barWidth, setBarWidth] = useState(0);
   const [dragRatio, setDragRatio] = useState<number | null>(null);
-  const [phase, setPhase] = useState(0);
-  const thumbScale = useRef(new Animated.Value(1)).current;
-  const rafRef = useRef<number | null>(null);
-  const lastTimeRef = useRef<number>(Date.now());
+  const trackScaleY = useRef(new Animated.Value(1)).current;
   const barWidthRef = useRef(0);
   const durationRef = useRef(duration);
   durationRef.current = duration;
 
-  useEffect(() => {
+  const setDragging = (active: boolean) => {
     if (reduceMotion) {
-      setPhase(0);
+      trackScaleY.setValue(active ? 2 : 1);
       return;
     }
-    let active = true;
-
-    const tick = () => {
-      if (!active) {return;}
-      const now = Date.now();
-      const dt = Math.min(0.05, (now - lastTimeRef.current) / 1000);
-      lastTimeRef.current = now;
-      const speed = isPlaying ? 5.2 : 1.0;
-      setPhase(prev => (prev + dt * speed) % (Math.PI * 20));
-      rafRef.current = requestAnimationFrame(tick);
-    };
-
-    lastTimeRef.current = Date.now();
-    rafRef.current = requestAnimationFrame(tick);
-
-    return () => {
-      active = false;
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-      }
-    };
-  }, [isPlaying, reduceMotion]);
-
-  const setThumbActive = (active: boolean) => {
-    Animated.spring(thumbScale, {
-      toValue: active ? 1.45 : 1,
+    Animated.spring(trackScaleY, {
+      toValue: active ? 2 : 1,
       useNativeDriver: true,
-      tension: 240,
-      friction: 14,
+      tension: glassTokens.springTension,
+      friction: glassTokens.springFriction,
     }).start();
   };
 
@@ -102,7 +51,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
         onPanResponderGrant: evt => {
-          setThumbActive(true);
+          setDragging(true);
           if (barWidthRef.current > 0) {
             const ratio = Math.max(
               0,
@@ -121,7 +70,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           }
         },
         onPanResponderRelease: evt => {
-          setThumbActive(false);
+          setDragging(false);
           if (barWidthRef.current > 0 && durationRef.current > 0) {
             const ratio = Math.max(
               0,
@@ -132,7 +81,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
           setDragRatio(null);
         },
         onPanResponderTerminate: () => {
-          setThumbActive(false);
+          setDragging(false);
           setDragRatio(null);
         },
       }),
@@ -152,74 +101,45 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
   const effectiveRatio = dragRatio !== null ? dragRatio : liveRatio;
   const displayPosition =
     dragRatio !== null ? dragRatio * duration : position;
+  const remaining = Math.max(0, duration - displayPosition);
   const progressPercent = effectiveRatio * 100;
-  const activeWidth = barWidth * effectiveRatio;
-  const waveAmp = reduceMotion ? 0 : isPlaying ? 4.2 : 1.2;
-  const wavePath = buildLiquidWaveLine(activeWidth, phase, waveAmp);
-  const thumbOffsetY = Math.sin(activeWidth / 18 - phase) * waveAmp;
 
   return (
     <View style={styles.container}>
       <View
         {...panResponder.panHandlers}
         onLayout={e => {
-          const w = e.nativeEvent.layout.width;
-          barWidthRef.current = w;
-          setBarWidth(w);
+          barWidthRef.current = e.nativeEvent.layout.width;
         }}
         style={styles.touchArea}
       >
-        <View style={styles.trackWrap}>
-          {/* Translucent Glass Background Rail */}
+        <Animated.View
+          style={[
+            styles.trackRail,
+            {
+              backgroundColor: colors.playerProgressTrack,
+              transform: [{ scaleY: trackScaleY }],
+            },
+          ]}
+        >
           <View
             style={[
-              styles.unplayedRail,
-              { backgroundColor: colors.playerProgressTrack },
-            ]}
-          />
-
-          {/* Liquid Water-Wave Running Line */}
-          {barWidth > 0 && (
-            <Svg width={barWidth} height={TRACK_HEIGHT} style={styles.svgOverlay}>
-              <Defs>
-                <LinearGradient id="liquidProgressGrad" x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor={colors.primary} stopOpacity="1" />
-                  <Stop offset="0.6" stopColor={colors.secondary} stopOpacity="1" />
-                  <Stop offset="1" stopColor={colors.secondaryLight} stopOpacity="1" />
-                </LinearGradient>
-              </Defs>
-              <Path
-                d={wavePath}
-                fill="none"
-                stroke="url(#liquidProgressGrad)"
-                strokeWidth={4.5}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </Svg>
-          )}
-
-          {/* Water-Droplet Scrubber Thumb (grows on drag) */}
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.scrubberThumb,
+              styles.trackFill,
               {
-                left: `${progressPercent}%`,
-                transform: [{ translateY: thumbOffsetY }, { scale: thumbScale }],
-                shadowColor: colors.primary,
-                borderColor: colors.primary,
+                width: `${progressPercent}%`,
+                backgroundColor: colors.accent,
               },
             ]}
           />
-        </View>
+        </Animated.View>
       </View>
+
       <View style={styles.timeLabels}>
-        <Text style={[styles.timeText, { color: colors.textMuted }]}>
+        <Text style={[styles.timeText, { color: colors.textSecondary }]}>
           {formatTime(displayPosition)}
         </Text>
-        <Text style={[styles.timeText, { color: colors.textMuted }]}>
-          {formatTime(duration)}
+        <Text style={[styles.timeText, { color: colors.textSecondary }]}>
+          -{formatTime(remaining)}
         </Text>
       </View>
     </View>
@@ -229,48 +149,29 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    paddingHorizontal: 24,
-    marginVertical: 4,
+    paddingHorizontal: spacing.screenPadding,
   },
   touchArea: {
-    paddingVertical: 8,
-  },
-  trackWrap: {
-    height: TRACK_HEIGHT,
-    position: 'relative',
+    height: 28,
     justifyContent: 'center',
   },
-  unplayedRail: {
-    height: 4.5,
-    borderRadius: 999,
+  trackRail: {
+    height: 4,
+    borderRadius: radii.pill,
+    overflow: 'hidden',
     width: '100%',
   },
-  svgOverlay: {
-    position: 'absolute',
-    left: 0,
-    top: 0,
-  },
-  scrubberThumb: {
-    position: 'absolute',
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 2,
-    marginLeft: -8,
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.75,
-    shadowRadius: 8,
-    elevation: 6,
+  trackFill: {
+    height: '100%',
+    borderRadius: radii.pill,
   },
   timeLabels: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
   timeText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.caption,
   },
 });
 

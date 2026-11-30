@@ -1,13 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Image,
-} from 'react-native';
-import { Play, Shuffle, ListMusic, Trash2 } from 'lucide-react-native';
+import { View, Text, StyleSheet, FlatList, Image } from 'react-native';
+import { Play, Shuffle, ListMusic, Trash2, Heart } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
@@ -16,23 +12,28 @@ import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { removePlaylist } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
-import GlassCard from '../../components/common/GlassCard';
 import Header from '../../components/common/Header';
+import PrimaryButton from '../../components/common/PrimaryButton';
+import GlassButton from '../../components/common/GlassButton';
+import IconGlassButton from '../../components/common/IconGlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
 import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
+import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 
 export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const { playlistId, name } = route.params;
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
+  const playlists = useAppSelector(state => state.playlists.playlists);
 
   const [playlistSongs, setPlaylistSongs] = useState<Song[]>([]);
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
+  const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -52,12 +53,19 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
   const handlePlaySong = async (song: Song) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
-    dispatch(setQueue({ songs: playlistSongs, startIndex: playlistSongs.findIndex(s => s.id === song.id) }));
+    dispatch(
+      setQueue({
+        songs: playlistSongs,
+        startIndex: Math.max(0, playlistSongs.findIndex(s => s.id === song.id)),
+      })
+    );
     await audioService.playSong(song, playlistSongs);
   };
 
   const handleShuffle = async () => {
-    if (playlistSongs.length === 0) {return;}
+    if (playlistSongs.length === 0) {
+      return;
+    }
     const randomIndex = Math.floor(Math.random() * playlistSongs.length);
     await audioService.setShuffleEnabled(true);
     dispatch(setShuffle(true));
@@ -70,46 +78,56 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
     navigation.goBack();
   };
 
+  const handleToggleFavorite = async (song: Song) => {
+    await databaseService.toggleFavorite(song.id);
+    dispatch(toggleSongFavoriteInState(song.id));
+  };
+
   return (
     <ArtworkBackground artworkUri={coverArt} style={styles.container}>
-      <Header
-        title=""
-        showBack
-        onBack={() => navigation.goBack()}
-        rightAction={
-          <WaterButton
-            onPress={handleDeletePlaylist}
-            style={[styles.deleteBtn, { borderColor: colors.glassBorder }]}
-          >
-            <Trash2 size={20} color={colors.accentRose} />
-          </WaterButton>
-        }
-      />
+      <View style={{ paddingTop: insets.top }}>
+        <Header
+          title=""
+          showBack
+          onBack={() => navigation.goBack()}
+          rightAction={
+            <IconGlassButton
+              onPress={handleDeletePlaylist}
+              accessibilityLabel="Delete playlist"
+              icon={<Trash2 size={20} color={colors.accent} />}
+            />
+          }
+        />
+      </View>
 
       <FlatList
         data={playlistSongs}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + spacing.floatingBottomClearance,
+        }}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
             <View
               style={[
                 styles.artworkBox,
+                shadows.artwork,
                 {
-                  backgroundColor: colors.primaryGlow,
-                  borderColor: colors.glassBorder,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFill,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
                 },
               ]}
             >
               {coverArt ? (
-                <Image
-                  source={{ uri: coverArt }}
-                  style={styles.artwork}
-                  resizeMode="contain"
-                />
+                <Image source={{ uri: coverArt }} style={styles.artwork} resizeMode="cover" />
               ) : (
-                <ListMusic size={56} color={colors.primaryLight} />
+                <ListMusic size={64} color={colors.textSecondary} />
               )}
             </View>
 
@@ -120,30 +138,25 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
             </Text>
 
             {playlistSongs.length > 0 && (
-              <GlassCard style={styles.floatingBar}>
-                <WaterButton
+              <View style={styles.actionRow}>
+                <PrimaryButton
+                  title="Play"
+                  icon={<Play size={18} color={colors.textPrimary} fill={colors.textPrimary} />}
                   onPress={() => handlePlaySong(playlistSongs[0])}
-                  rippleColor="rgba(255, 255, 255, 0.45)"
-                  style={[styles.playButton, { backgroundColor: colors.primary }]}
-                >
-                  <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
-                  <Text style={styles.playText}>Play</Text>
-                </WaterButton>
-
-                <WaterButton
-                  onPress={handleShuffle}
-                  style={[
-                    styles.shuffleButton,
-                    {
-                      backgroundColor: colors.glassBackground,
-                      borderColor: colors.glassBorder,
-                    },
-                  ]}
-                >
+                  style={styles.mainBtn}
+                />
+                <GlassButton onPress={handleShuffle} style={styles.mainBtn}>
                   <Shuffle size={18} color={colors.textPrimary} />
-                  <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
-                </WaterButton>
-              </GlassCard>
+                  <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>
+                    Shuffle
+                  </Text>
+                </GlassButton>
+                <IconGlassButton
+                  onPress={() => playlistSongs[0] && handleToggleFavorite(playlistSongs[0])}
+                  accessibilityLabel="Favorite first track"
+                  icon={<Heart size={20} color={colors.textPrimary} />}
+                />
+              </View>
             )}
           </View>
         }
@@ -153,10 +166,7 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
             isActive={currentSong?.id === item.id}
             isPlaying={isPlaying}
             onPress={() => handlePlaySong(item)}
-            onFavoritePress={async () => {
-              await databaseService.toggleFavorite(item.id);
-              dispatch(toggleSongFavoriteInState(item.id));
-            }}
+            onFavoritePress={() => handleToggleFavorite(item)}
             onOptionsPress={() => {
               setSelectedSong(item);
               setOptionsModalVisible(true);
@@ -165,7 +175,7 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
         )}
         ListEmptyComponent={
           <EmptyState
-            icon={<ListMusic size={42} color={colors.textMuted} />}
+            icon={<ListMusic size={36} color={colors.textSecondary} />}
             title="Playlist is Empty"
             subtitle="Add songs to this playlist from the library or player options menu."
           />
@@ -178,13 +188,21 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
         onClose={() => setOptionsModalVisible(false)}
         onPlayNext={() => selectedSong && audioService.playNext(selectedSong)}
         onAddToQueue={() => selectedSong && audioService.addToQueue(selectedSong)}
-        onAddToPlaylist={() => {}}
-        onToggleFavorite={async () => {
+        onAddToPlaylist={() => setAddToPlaylistModalVisible(true)}
+        onToggleFavorite={() => selectedSong && handleToggleFavorite(selectedSong)}
+      />
+
+      <AddToPlaylistModal
+        visible={addToPlaylistModalVisible}
+        song={selectedSong}
+        playlists={playlists}
+        onClose={() => setAddToPlaylistModalVisible(false)}
+        onSelectPlaylist={async pid => {
           if (selectedSong) {
-            await databaseService.toggleFavorite(selectedSong.id);
-            dispatch(toggleSongFavoriteInState(selectedSong.id));
+            await databaseService.addSongToPlaylist(pid, selectedSong.id);
           }
         }}
+        onCreateNewPlaylist={() => {}}
       />
     </ArtworkBackground>
   );
@@ -194,76 +212,46 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  deleteBtn: {
-    padding: 9,
-    borderRadius: 20,
-    backgroundColor: 'rgba(250, 45, 85, 0.14)',
-    borderWidth: 1,
-  },
   headerComponent: {
     alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 20,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.lg,
   },
   artworkBox: {
-    width: 170,
-    height: 170,
-    borderRadius: 28,
+    width: 260,
+    height: 260,
+    borderRadius: radii.artwork,
+    borderWidth: 1,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   artwork: {
     width: '100%',
     height: '100%',
   },
   playlistName: {
-    fontSize: 24,
-    fontWeight: '800',
+    ...typography.title,
     textAlign: 'center',
   },
   meta: {
-    fontSize: 13,
-    marginTop: 4,
-    fontWeight: '600',
+    ...typography.caption,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
-  floatingBar: {
-    flexDirection: 'row',
-    marginTop: 18,
-    padding: 8,
-    borderRadius: 28,
-    gap: 10,
-  },
-  playButton: {
+  actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 26,
-    paddingVertical: 11,
-    borderRadius: 22,
+    gap: spacing.cardGap,
+    width: '100%',
   },
-  playText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginLeft: 6,
-  },
-  shuffleButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 22,
-    borderWidth: 1,
+  mainBtn: {
+    flex: 1,
+    height: 48,
   },
   shuffleText: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginLeft: 6,
-  },
-  listContent: {
-    paddingBottom: 120,
+    ...typography.bodySemibold,
   },
 });
 

@@ -11,11 +11,12 @@ import {
   Vibration,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens } from '../../theme/tokens';
+import { glassTokens, radii } from '../../theme/tokens';
 
-interface WaterButtonProps {
+export interface WaterButtonProps {
   children: React.ReactNode;
   onPress?: (event: GestureResponderEvent) => void;
+  onLongPress?: (event: GestureResponderEvent) => void;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   rippleColor?: string;
@@ -23,49 +24,57 @@ interface WaterButtonProps {
   scaleTo?: number;
   haptic?: boolean;
   glossy?: boolean;
+  accessibilityLabel?: string;
 }
 
 /**
- * Liquid Glass interactive button with 3D top specular sheen, spring squish,
- * expanding water ripple, and optional light haptic tap.
+ * Liquid Glass interactive wrapper with press scale 0.95, brightness boost,
+ * soft water ripple, and spring release.
  */
 export const WaterButton: React.FC<WaterButtonProps> = ({
   children,
   onPress,
+  onLongPress,
   disabled = false,
   style,
   rippleColor,
   hitSlop,
-  scaleTo = 0.95,
+  scaleTo = glassTokens.pressScale,
   haptic = false,
   glossy = false,
+  accessibilityLabel,
 }) => {
-  const { colors, isDark, reduceMotion } = useTheme();
+  const { colors, reduceMotion } = useTheme();
   const scaleAnim = useRef(new Animated.Value(1)).current;
   const opacityAnim = useRef(new Animated.Value(1)).current;
   const rippleScale = useRef(new Animated.Value(0.2)).current;
   const rippleOpacity = useRef(new Animated.Value(0)).current;
 
   const triggerWaterRipple = () => {
-    if (reduceMotion) {return;}
+    if (reduceMotion) {
+      return;
+    }
     rippleScale.setValue(0.2);
-    rippleOpacity.setValue(0.55);
+    rippleOpacity.setValue(0.5);
 
     Animated.parallel([
       Animated.timing(rippleScale, {
         toValue: 1.9,
-        duration: 400,
+        duration: glassTokens.motionDuration,
         useNativeDriver: true,
       }),
       Animated.timing(rippleOpacity, {
         toValue: 0,
-        duration: 400,
+        duration: glassTokens.motionDuration,
         useNativeDriver: true,
       }),
     ]).start();
   };
 
   const handlePressIn = () => {
+    if (disabled) {
+      return;
+    }
     if (haptic) {
       try {
         Vibration.vibrate(8);
@@ -76,11 +85,11 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
         Animated.spring(scaleAnim, {
           toValue: scaleTo,
           useNativeDriver: true,
-          speed: 40,
-          bounciness: 6,
+          tension: glassTokens.springTension,
+          friction: glassTokens.springFriction,
         }),
         Animated.timing(opacityAnim, {
-          toValue: 0.86,
+          toValue: 0.88,
           duration: 90,
           useNativeDriver: true,
         }),
@@ -90,7 +99,9 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
   };
 
   const handlePressOut = () => {
-    if (reduceMotion) {return;}
+    if (reduceMotion) {
+      return;
+    }
     Animated.parallel([
       Animated.spring(scaleAnim, {
         toValue: 1,
@@ -106,13 +117,27 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
     ]).start();
   };
 
+  const flatStyle = StyleSheet.flatten(style);
+  const pressableFlexStyle =
+    flatStyle && (flatStyle.flex !== undefined || flatStyle.width !== undefined)
+      ? {
+          ...(flatStyle.flex !== undefined ? { flex: flatStyle.flex } : {}),
+          ...(flatStyle.width !== undefined ? { width: flatStyle.width } : {}),
+        }
+      : undefined;
+
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       disabled={disabled}
       hitSlop={hitSlop}
+      style={pressableFlexStyle}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={{ disabled }}
     >
       <Animated.View
         style={[
@@ -120,7 +145,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
           style,
           disabled && styles.disabledState,
           {
-            opacity: opacityAnim,
+            opacity: disabled ? glassTokens.disabledOpacity : opacityAnim,
             transform: [{ scale: scaleAnim }],
           },
         ]}
@@ -130,7 +155,7 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
             pointerEvents="none"
             style={[
               styles.glossOverlay,
-              isDark ? styles.glossDark : styles.glossLight,
+              { backgroundColor: colors.glassFill },
             ]}
           />
         )}
@@ -155,9 +180,11 @@ const styles = StyleSheet.create({
   wrapper: {
     overflow: 'hidden',
     position: 'relative',
+    minHeight: glassTokens.minTouchSize,
+    minWidth: glassTokens.minTouchSize,
   },
   disabledState: {
-    opacity: 0.4,
+    opacity: glassTokens.disabledOpacity,
   },
   glossOverlay: {
     position: 'absolute',
@@ -166,15 +193,9 @@ const styles = StyleSheet.create({
     right: 0,
     height: '46%',
   },
-  glossDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-  },
-  glossLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.35)',
-  },
   ripple: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: 999,
+    borderRadius: radii.pill,
   },
 });
 

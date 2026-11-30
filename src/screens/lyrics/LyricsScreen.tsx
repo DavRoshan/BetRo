@@ -1,27 +1,26 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  Image,
-} from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Image } from 'react-native';
 import { ChevronDown, Music, Play, Pause } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens, radii, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { setIsPlaying } from '../../store/slices/playerSlice';
 import audioService from '../../features/audio/audioService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
+import IconGlassButton from '../../components/common/IconGlassButton';
 import GlassCard from '../../components/common/GlassCard';
 import ProgressBar from '../../components/player/ProgressBar';
+import WaterButton from '../../components/common/WaterButton';
 
 /**
- * Apple Music-inspired synced Lyrics screen with blurred artwork backdrop.
+ * Spec Section 5.7: ArtworkBackground, 28 bold active line in white,
+ * inactive lines dimmed (40% opacity), smooth auto-scroll, tap line to seek.
  */
 export const LyricsScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceMotion } = useTheme();
+  const insets = useSafeAreaInsets();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const position = useAppSelector(state => state.player.position);
@@ -42,12 +41,14 @@ export const LyricsScreen = ({ navigation }: any) => {
       'Every note tuned for your device',
       '• • •',
       'No embedded LRC lyrics found in this local file.',
-      'Enjoy the music & synced playback wave.',
+      'Tap any line to seek playback.',
     ];
   }, [currentSong]);
 
   const activeLineIndex = useMemo(() => {
-    if (duration <= 0) {return 0;}
+    if (duration <= 0) {
+      return 0;
+    }
     const ratio = Math.min(0.99, Math.max(0, position / duration));
     return Math.floor(ratio * lyricLines.length);
   }, [position, duration, lyricLines.length]);
@@ -56,10 +57,10 @@ export const LyricsScreen = ({ navigation }: any) => {
 
   useEffect(() => {
     scrollRef.current?.scrollTo({
-      y: Math.max(0, activeLineIndex * 54 - 90),
-      animated: true,
+      y: Math.max(0, activeLineIndex * 64 - 100),
+      animated: !reduceMotion,
     });
-  }, [activeLineIndex]);
+  }, [activeLineIndex, reduceMotion]);
 
   const handleTogglePlay = async () => {
     if (isPlaying) {
@@ -73,23 +74,21 @@ export const LyricsScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      {/* Top Drag Handle & Header */}
-      <View style={styles.dragHandleWrap}>
-        <View style={[styles.dragHandle, { backgroundColor: colors.glassSpecular }]} />
-      </View>
-
-      <View style={styles.topBar}>
+      <View style={[styles.topBar, { paddingTop: insets.top + spacing.md }]}>
         <View style={styles.songHeader}>
           <View
             style={[
               styles.thumbBox,
-              { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
+              {
+                backgroundColor: colors.glassFill,
+                borderColor: colors.glassBorderDim,
+              },
             ]}
           >
             {currentSong?.artworkUri ? (
               <Image source={{ uri: currentSong.artworkUri }} style={styles.thumb} />
             ) : (
-              <Music size={18} color={colors.primary} />
+              <Music size={20} color={colors.textSecondary} />
             )}
           </View>
           <View style={styles.songMeta}>
@@ -102,18 +101,13 @@ export const LyricsScreen = ({ navigation }: any) => {
           </View>
         </View>
 
-        <WaterButton
+        <IconGlassButton
           onPress={() => navigation.goBack()}
-          style={[
-            styles.closeBtn,
-            { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-          ]}
-        >
-          <ChevronDown size={22} color={colors.textPrimary} />
-        </WaterButton>
+          accessibilityLabel="Close lyrics"
+          icon={<ChevronDown size={20} color={colors.textPrimary} />}
+        />
       </View>
 
-      {/* Readable Highlighted Lyrics Scroll */}
       <ScrollView
         ref={scrollRef}
         showsVerticalScrollIndicator={false}
@@ -121,7 +115,6 @@ export const LyricsScreen = ({ navigation }: any) => {
       >
         {lyricLines.map((line, idx) => {
           const isActive = idx === activeLineIndex;
-          const isPast = idx < activeLineIndex;
           return (
             <WaterButton
               key={`${idx}_${line}`}
@@ -129,31 +122,15 @@ export const LyricsScreen = ({ navigation }: any) => {
                 const target = (idx / lyricLines.length) * duration;
                 audioService.seekTo(target);
               }}
-              style={[
-                styles.lyricRow,
-                isActive && styles.activeLyricRow,
-                isActive && {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
+              style={styles.lyricRow}
             >
               <Text
                 style={[
                   styles.lyricText,
-                  isActive
-                    ? styles.lyricOpacityActive
-                    : isPast
-                      ? styles.lyricOpacityPast
-                      : styles.lyricOpacityFuture,
+                  isActive ? styles.lyricActive : styles.lyricDimmed,
                   {
-                    color: isActive
-                      ? colors.textPrimary
-                      : isPast
-                        ? colors.textSecondary
-                        : colors.textMuted,
+                    color: colors.textPrimary,
                   },
-                  isActive && styles.activeLyricText,
                 ]}
               >
                 {line}
@@ -163,28 +140,30 @@ export const LyricsScreen = ({ navigation }: any) => {
         })}
       </ScrollView>
 
-      {/* Bottom Mini Glass Transport */}
-      <GlassCard strong style={styles.bottomDock}>
-        <ProgressBar
-          position={position}
-          duration={duration}
-          isPlaying={isPlaying}
-          onSeek={sec => audioService.seekTo(sec)}
-        />
-        <View style={styles.playRow}>
-          <WaterButton
-            onPress={handleTogglePlay}
-            rippleColor="rgba(255, 255, 255, 0.45)"
-            style={[styles.playBtn, { backgroundColor: colors.primary }]}
-          >
-            {isPlaying ? (
-              <Pause size={22} color="#FFFFFF" fill="#FFFFFF" />
-            ) : (
-              <Play size={22} color="#FFFFFF" fill="#FFFFFF" />
-            )}
-          </WaterButton>
-        </View>
-      </GlassCard>
+      <View style={[styles.dockWrap, { paddingBottom: insets.bottom + spacing.md }]}>
+        <GlassCard strong style={styles.bottomDock}>
+          <ProgressBar
+            position={position}
+            duration={duration}
+            isPlaying={isPlaying}
+            onSeek={sec => audioService.seekTo(sec)}
+          />
+          <View style={styles.playRow}>
+            <IconGlassButton
+              onPress={handleTogglePlay}
+              size={56}
+              accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+              icon={
+                isPlaying ? (
+                  <Pause size={24} color={colors.textPrimary} fill={colors.textPrimary} />
+                ) : (
+                  <Play size={24} color={colors.textPrimary} fill={colors.textPrimary} />
+                )
+              }
+            />
+          </View>
+        </GlassCard>
+      </View>
     </ArtworkBackground>
   );
 };
@@ -193,37 +172,28 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  dragHandleWrap: {
-    alignItems: 'center',
-    paddingTop: 10,
-  },
-  dragHandle: {
-    width: 40,
-    height: 4,
-    borderRadius: 999,
-  },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.md,
   },
   songHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    marginRight: 12,
+    marginRight: spacing.cardGap,
   },
   thumbBox: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
+    width: 48,
+    height: 48,
+    borderRadius: radii.thumbnail,
     borderWidth: 1,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: spacing.cardGap,
   },
   thumb: {
     width: '100%',
@@ -233,68 +203,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   songTitle: {
-    fontSize: 16,
-    fontWeight: '700',
+    ...typography.headline,
   },
   songArtist: {
-    fontSize: 13,
-    marginTop: 2,
-  },
-  closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    ...typography.caption,
   },
   lyricsContent: {
-    paddingHorizontal: 20,
-    paddingTop: 16,
-    paddingBottom: 36,
+    paddingHorizontal: spacing.screenPadding,
+    paddingVertical: spacing.lg,
+    gap: spacing.cardGap,
   },
   lyricRow: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: 18,
-    marginVertical: 4,
-  },
-  activeLyricRow: {
-    borderWidth: 1,
-  },
-  lyricOpacityActive: {
-    opacity: 1,
-  },
-  lyricOpacityPast: {
-    opacity: 0.65,
-  },
-  lyricOpacityFuture: {
-    opacity: 0.45,
+    paddingVertical: spacing.sm,
+    borderRadius: radii.md,
   },
   lyricText: {
-    fontSize: 22,
-    fontWeight: '700',
-    lineHeight: 30,
+    ...typography.lyricsActive,
   },
-  activeLyricText: {
-    fontSize: 25,
-    fontWeight: '800',
+  lyricActive: {
+    opacity: 1,
+  },
+  lyricDimmed: {
+    opacity: glassTokens.disabledOpacity,
+  },
+  dockWrap: {
+    paddingHorizontal: spacing.screenPadding,
   },
   bottomDock: {
-    marginHorizontal: 14,
-    marginBottom: 18,
-    paddingVertical: 10,
+    gap: spacing.sm,
   },
   playRow: {
     alignItems: 'center',
-    marginTop: 4,
-  },
-  playBtn: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });
 

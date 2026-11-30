@@ -1,5 +1,5 @@
-import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, View, StyleSheet } from 'react-native';
 import {
   Play,
   Pause,
@@ -11,7 +11,9 @@ import {
 } from 'lucide-react-native';
 import { RepeatMode } from '../../types';
 import { useTheme } from '../../theme/useTheme';
+import { glassTokens, radii, shadows, spacing } from '../../theme/tokens';
 import WaterButton from '../common/WaterButton';
+import IconGlassButton from '../common/IconGlassButton';
 
 interface PlayerControlsProps {
   isPlaying: boolean;
@@ -25,8 +27,8 @@ interface PlayerControlsProps {
 }
 
 /**
- * Apple Music playback controls: bare large Previous/Next icons flanking
- * a 72px Liquid Glass Play/Pause circle, with 44x44 circular Shuffle/Repeat buttons.
+ * Spec Section 5.5 #6: shuffle, previous, 72px glass circle play/pause with morph animation,
+ * next, repeat.
  */
 export const PlayerControls: React.FC<PlayerControlsProps> = ({
   isPlaying,
@@ -38,107 +40,131 @@ export const PlayerControls: React.FC<PlayerControlsProps> = ({
   onToggleShuffle,
   onCycleRepeat,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
+  const morphAnim = useRef(new Animated.Value(isPlaying ? 1 : 0)).current;
+
+  useEffect(() => {
+    if (reduceMotion) {
+      morphAnim.setValue(isPlaying ? 1 : 0);
+      return;
+    }
+    Animated.spring(morphAnim, {
+      toValue: isPlaying ? 1 : 0,
+      useNativeDriver: true,
+      tension: glassTokens.springTension,
+      friction: glassTokens.springFriction,
+    }).start();
+  }, [isPlaying, reduceMotion, morphAnim]);
+
+  const playScale = morphAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [1, 0.5],
+  });
+  const playOpacity = morphAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [1, 0, 0],
+  });
+  const pauseScale = morphAnim.interpolate({
+    inputRange: [0, 1],
+    outputRange: [0.5, 1],
+  });
+  const pauseOpacity = morphAnim.interpolate({
+    inputRange: [0, 0.5, 1],
+    outputRange: [0, 0, 1],
+  });
 
   return (
     <View style={styles.container}>
-      {/* Shuffle Circular Glass Button (44x44) */}
-      <WaterButton
+      <IconGlassButton
         onPress={onToggleShuffle}
-        glossy
-        haptic
-        style={[
-          styles.auxButton,
-          {
-            backgroundColor: isShuffle ? colors.primaryGlow : colors.glassBackground,
-            borderTopColor: isShuffle ? colors.primary : colors.glassBorderTop,
-            borderLeftColor: isShuffle ? colors.primary : colors.glassBorderTop,
-            borderRightColor: isShuffle ? colors.primary : colors.glassBorderBottom,
-            borderBottomColor: isShuffle ? colors.primary : colors.glassBorderBottom,
-          },
-        ]}
-      >
-        <Shuffle
-          size={19}
-          color={isShuffle ? colors.primary : colors.textMuted}
-        />
-        {isShuffle && (
-          <View style={[styles.activeDot, { backgroundColor: colors.primary }]} />
-        )}
-      </WaterButton>
+        active={isShuffle}
+        accessibilityLabel="Toggle shuffle"
+        icon={
+          <Shuffle
+            size={20}
+            color={isShuffle ? colors.accent : colors.textSecondary}
+          />
+        }
+      />
 
-      {/* Previous: Large Bare Icon (48x48 touch target) */}
       <WaterButton
         onPress={onPrevious}
         haptic
+        accessibilityLabel="Previous track"
         style={styles.bareControl}
       >
         <SkipBack size={32} color={colors.textPrimary} fill={colors.textPrimary} />
       </WaterButton>
 
-      {/* Center Play / Pause: 72px Liquid Glass Circle */}
       <WaterButton
         onPress={onPlayPause}
-        glossy
+        glossy={!reduceTransparency}
         haptic
-        rippleColor="rgba(255, 255, 255, 0.52)"
-        scaleTo={0.92}
+        rippleColor={colors.waterRipple}
+        accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
         style={[
           styles.playPauseButton,
+          shadows.glass,
           {
-            backgroundColor: colors.primary,
-            borderTopColor: colors.glassSpecular,
-            borderLeftColor: colors.glassSpecular,
-            borderRightColor: colors.primaryDark,
-            borderBottomColor: colors.primaryDark,
-            shadowColor: colors.primary,
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFillStrong,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
           },
         ]}
       >
-        {isPlaying ? (
-          <Pause size={30} color="#FFFFFF" fill="#FFFFFF" />
-        ) : (
-          <Play size={30} color="#FFFFFF" fill="#FFFFFF" style={styles.playIcon} />
-        )}
+        <View style={styles.morphWrap}>
+          <Animated.View
+            style={[
+              styles.morphLayer,
+              { opacity: playOpacity, transform: [{ scale: playScale }] },
+            ]}
+          >
+            <Play
+              size={30}
+              color={colors.textPrimary}
+              fill={colors.textPrimary}
+              style={styles.playIcon}
+            />
+          </Animated.View>
+          <Animated.View
+            style={[
+              styles.morphLayer,
+              { opacity: pauseOpacity, transform: [{ scale: pauseScale }] },
+            ]}
+          >
+            <Pause size={30} color={colors.textPrimary} fill={colors.textPrimary} />
+          </Animated.View>
+        </View>
       </WaterButton>
 
-      {/* Next: Large Bare Icon (48x48 touch target) */}
       <WaterButton
         onPress={onNext}
         haptic
+        accessibilityLabel="Next track"
         style={styles.bareControl}
       >
         <SkipForward size={32} color={colors.textPrimary} fill={colors.textPrimary} />
       </WaterButton>
 
-      {/* Repeat Circular Glass Button (44x44) */}
-      <WaterButton
+      <IconGlassButton
         onPress={onCycleRepeat}
-        glossy
-        haptic
-        style={[
-          styles.auxButton,
-          {
-            backgroundColor: repeatMode !== 'off' ? colors.primaryGlow : colors.glassBackground,
-            borderTopColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderTop,
-            borderLeftColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderTop,
-            borderRightColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderBottom,
-            borderBottomColor: repeatMode !== 'off' ? colors.primary : colors.glassBorderBottom,
-          },
-        ]}
-      >
-        {repeatMode === 'one' ? (
-          <Repeat1 size={19} color={colors.primary} />
-        ) : (
-          <Repeat
-            size={19}
-            color={repeatMode === 'all' ? colors.primary : colors.textMuted}
-          />
-        )}
-        {repeatMode !== 'off' && (
-          <View style={[styles.activeDot, { backgroundColor: colors.primary }]} />
-        )}
-      </WaterButton>
+        active={repeatMode !== 'off'}
+        accessibilityLabel="Cycle repeat mode"
+        icon={
+          repeatMode === 'one' ? (
+            <Repeat1 size={20} color={colors.accent} />
+          ) : (
+            <Repeat
+              size={20}
+              color={repeatMode === 'all' ? colors.accent : colors.textSecondary}
+            />
+          )
+        }
+      />
     </View>
   );
 };
@@ -148,44 +174,34 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 22,
-    marginVertical: 12,
-    width: '100%',
-  },
-  auxButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-    borderWidth: 1,
-  },
-  activeDot: {
-    position: 'absolute',
-    bottom: 4,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
+    paddingHorizontal: spacing.screenPadding,
+    paddingVertical: spacing.sm,
   },
   bareControl: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
   playPauseButton: {
     width: 72,
     height: 72,
-    borderRadius: 36,
+    borderRadius: radii.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1.5,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.45,
-    shadowRadius: 18,
-    elevation: 10,
+  },
+  morphWrap: {
+    width: 32,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  morphLayer: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   playIcon: {
     marginLeft: 3,

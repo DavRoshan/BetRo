@@ -12,7 +12,7 @@ interface SectionHeaderProps {
 }
 
 /**
- * SectionHeader: title (22 semibold) on the left, "See All" / action in accent on the right.
+ * Spec SectionHeader: title (22 semibold) on the left, "See All" in accent on the right.
  */
 export const SectionHeader: React.FC<SectionHeaderProps> = ({
   title,
@@ -45,11 +45,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
         )}
       </View>
       {actionText && onActionPress && (
-        <WaterButton
-          onPress={onActionPress}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          style={styles.actionButton}
-        >
+        <WaterButton onPress={onActionPress} style={styles.actionButton}>
           <Text style={[styles.actionText, { color: colors.accent }]}>
             {actionText}
           </Text>
@@ -84,12 +80,12 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     ...typography.caption,
-    fontWeight: '600',
   },
   actionButton: {
     minHeight: 44,
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
+    borderRadius: radii.pill,
   },
   actionText: {
     ...typography.bodySemibold,

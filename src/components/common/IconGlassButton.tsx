@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  GestureResponderEvent,
-  Insets,
-  StyleProp,
-  StyleSheet,
-  ViewStyle,
-} from 'react-native';
+import { GestureResponderEvent, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
 import { glassTokens, radii, shadows } from '../../theme/tokens';
 import WaterButton from './WaterButton';
@@ -17,12 +11,11 @@ interface IconGlassButtonProps {
   active?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-  hitSlop?: Insets;
   accessibilityLabel?: string;
 }
 
 /**
- * 44x44 circular Liquid Glass icon button with specular border and spring press.
+ * Spec IconGlassButton: 44x44 circle, glassFill, centered 20px icon.
  */
 export const IconGlassButton: React.FC<IconGlassButtonProps> = ({
   icon,
@@ -31,31 +24,35 @@ export const IconGlassButton: React.FC<IconGlassButtonProps> = ({
   active = false,
   disabled = false,
   style,
-  hitSlop,
+  accessibilityLabel,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
   const resolvedSize = Math.max(size, glassTokens.minTouchSize);
 
   return (
     <WaterButton
       onPress={onPress}
       disabled={disabled}
-      hitSlop={hitSlop}
-      glossy
       haptic
+      glossy={!reduceTransparency}
+      accessibilityLabel={accessibilityLabel}
       style={[
         styles.button,
+        shadows.glass,
         {
           width: resolvedSize,
           height: resolvedSize,
           borderRadius: radii.pill,
-          backgroundColor: active ? colors.glassFillStrong : colors.glassFill,
+          backgroundColor: active
+            ? colors.accentSoft
+            : reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFill,
           borderTopColor: active ? colors.accent : colors.glassBorderLight,
           borderLeftColor: active ? colors.accent : colors.glassBorderLight,
-          borderRightColor: colors.glassBorderDim,
-          borderBottomColor: colors.glassBorderDim,
+          borderRightColor: active ? colors.accent : colors.glassBorderDim,
+          borderBottomColor: active ? colors.accent : colors.glassBorderDim,
         },
-        disabled && styles.disabled,
         style,
       ]}
     >
@@ -69,10 +66,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    ...shadows.glass,
-  },
-  disabled: {
-    opacity: glassTokens.disabledOpacity,
   },
 });
 

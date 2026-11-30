@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { glassTokens, radii, spacing, typography } from '../../theme/tokens';
 
 export interface SegmentOption<T extends string> {
   key: T;
@@ -22,37 +22,40 @@ interface SegmentedGlassProps<T extends string> {
 }
 
 /**
- * Liquid Glass capsule segmented control with sliding selected pill.
+ * Spec SegmentedGlass: capsule container with a sliding selected pill.
  */
 export function SegmentedGlass<T extends string>({
   options,
   selectedKey,
   onSelect,
 }: SegmentedGlassProps<T>) {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
   const [containerWidth, setContainerWidth] = useState(0);
-  const slideAnim = useRef(new Animated.Value(0)).current;
-  const activeIndex = Math.max(
+  const selectedIndex = Math.max(
     0,
-    options.findIndex(opt => opt.key === selectedKey)
+    options.findIndex(o => o.key === selectedKey)
   );
+  const translateX = useRef(new Animated.Value(0)).current;
+  const padding = 4;
   const segmentWidth =
-    containerWidth > 0 ? (containerWidth - spacing.xs * 2) / options.length : 0;
+    containerWidth > 0 ? (containerWidth - padding * 2) / options.length : 0;
 
   useEffect(() => {
-    if (segmentWidth <= 0) {return;}
-    const targetX = activeIndex * segmentWidth;
-    if (reduceMotion) {
-      slideAnim.setValue(targetX);
+    if (segmentWidth <= 0) {
       return;
     }
-    Animated.spring(slideAnim, {
-      toValue: targetX,
+    const target = selectedIndex * segmentWidth;
+    if (reduceMotion) {
+      translateX.setValue(target);
+      return;
+    }
+    Animated.spring(translateX, {
+      toValue: target,
       useNativeDriver: true,
       tension: glassTokens.springTension,
       friction: glassTokens.springFriction,
     }).start();
-  }, [activeIndex, segmentWidth, reduceMotion, slideAnim]);
+  }, [selectedIndex, segmentWidth, reduceMotion, translateX]);
 
   const handleLayout = (e: LayoutChangeEvent) => {
     setContainerWidth(e.nativeEvent.layout.width);
@@ -64,7 +67,9 @@ export function SegmentedGlass<T extends string>({
       style={[
         styles.container,
         {
-          backgroundColor: colors.glassFill,
+          backgroundColor: reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFill,
           borderTopColor: colors.glassBorderLight,
           borderLeftColor: colors.glassBorderLight,
           borderRightColor: colors.glassBorderDim,
@@ -84,7 +89,7 @@ export function SegmentedGlass<T extends string>({
               borderLeftColor: colors.glassBorderLight,
               borderRightColor: colors.glassBorderDim,
               borderBottomColor: colors.glassBorderDim,
-              transform: [{ translateX: slideAnim }],
+              transform: [{ translateX }],
             },
           ]}
         />
@@ -95,13 +100,18 @@ export function SegmentedGlass<T extends string>({
           <Pressable
             key={option.key}
             onPress={() => onSelect(option.key)}
-            style={styles.tab}
+            style={styles.segment}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
           >
             <Text
               numberOfLines={1}
               style={[
                 styles.label,
-                { color: isActive ? colors.textPrimary : colors.textSecondary },
+                isActive ? styles.labelActive : styles.labelIdle,
+                {
+                  color: isActive ? colors.textPrimary : colors.textSecondary,
+                },
               ]}
             >
               {option.label}
@@ -115,33 +125,37 @@ export function SegmentedGlass<T extends string>({
 
 const styles = StyleSheet.create({
   container: {
-    height: 44,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-    padding: spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    padding: 4,
+    height: 44,
     position: 'relative',
-    ...shadows.glass,
   },
   activePill: {
     position: 'absolute',
-    top: spacing.xs,
-    bottom: spacing.xs,
-    left: spacing.xs,
+    top: 4,
+    bottom: 4,
+    left: 4,
     borderRadius: radii.pill,
     borderWidth: 1,
   },
-  tab: {
+  segment: {
     flex: 1,
     height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
-    zIndex: 1,
+    paddingHorizontal: spacing.xs,
   },
   label: {
     ...typography.caption,
+  },
+  labelActive: {
     fontWeight: '600',
+  },
+  labelIdle: {
+    fontWeight: '500',
   },
 });
 

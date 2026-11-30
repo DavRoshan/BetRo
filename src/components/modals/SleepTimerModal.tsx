@@ -1,11 +1,5 @@
 import React from 'react';
-import {
-  Modal,
-  View,
-  Text,
-  StyleSheet,
-  TouchableWithoutFeedback,
-} from 'react-native';
+import { View, Text, StyleSheet } from 'react-native';
 import { Moon, Check, X, Clock } from 'lucide-react-native';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
@@ -14,6 +8,10 @@ import {
 } from '../../store/slices/playerSlice';
 import audioService from '../../features/audio/audioService';
 import { useTheme } from '../../theme/useTheme';
+import { radii, spacing, typography } from '../../theme/tokens';
+import GlassBottomSheet from './GlassBottomSheet';
+import IconGlassButton from '../common/IconGlassButton';
+import PrimaryButton from '../common/PrimaryButton';
 import WaterButton from '../common/WaterButton';
 
 interface SleepTimerModalProps {
@@ -40,7 +38,7 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
   const handleSelectMinutes = (minutes: number) => {
     audioService.startSleepTimer(
       minutes,
-      (remaining) => {
+      remaining => {
         dispatch(
           setSleepTimerAction({
             isActive: true,
@@ -54,7 +52,6 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
         dispatch(cancelSleepTimerAction());
       }
     );
-
     onClose();
   };
 
@@ -65,159 +62,93 @@ export const SleepTimerModal: React.FC<SleepTimerModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="slide"
-      onRequestClose={onClose}
-    >
-      <TouchableWithoutFeedback onPress={onClose}>
-        <View style={[styles.overlay, { backgroundColor: colors.overlay }]}>
-          <TouchableWithoutFeedback>
-            <View
-              style={[
-                styles.container,
-                {
-                  backgroundColor: colors.glassStrong,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <View style={styles.header}>
-                <View style={styles.headerLeft}>
-                  <Moon size={22} color={colors.secondary} />
-                  <Text style={[styles.title, { color: colors.textPrimary }]}>Sleep Timer</Text>
-                </View>
-                <WaterButton onPress={onClose} style={styles.closeBtn}>
-                  <X size={20} color={colors.textSecondary} />
-                </WaterButton>
-              </View>
-
-              {sleepTimer.isActive && (
-                <View style={[styles.activeBanner, { backgroundColor: colors.primaryGlow }]}>
-                  <Clock size={16} color={colors.primaryLight} />
-                  <Text style={[styles.activeText, { color: colors.primaryLight }]}>
-                    Timer active: {Math.ceil(sleepTimer.remainingSeconds / 60)}m remaining
-                  </Text>
-                  <WaterButton
-                    onPress={handleStopTimer}
-                    style={[styles.turnOffBtn, { backgroundColor: colors.primary }]}
-                  >
-                    <Text style={styles.turnOffText}>Stop</Text>
-                  </WaterButton>
-                </View>
-              )}
-
-              {TIMER_OPTIONS.map(opt => {
-                const isSelected =
-                  sleepTimer.isActive &&
-                  sleepTimer.durationMinutes === opt.minutes;
-                return (
-                  <WaterButton
-                    key={opt.minutes}
-                    onPress={() => handleSelectMinutes(opt.minutes)}
-                    style={[
-                      styles.optionItem,
-                      { borderBottomColor: colors.divider },
-                      isSelected && styles.selectedOptionItem,
-                      isSelected && { backgroundColor: colors.secondaryGlow },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.optionLabel,
-                        { color: isSelected ? colors.secondary : colors.textPrimary },
-                        isSelected && styles.selectedLabel,
-                      ]}
-                    >
-                      {opt.label}
-                    </Text>
-                    {isSelected && (
-                      <Check size={18} color={colors.secondary} />
-                    )}
-                  </WaterButton>
-                );
-              })}
-            </View>
-          </TouchableWithoutFeedback>
+    <GlassBottomSheet visible={visible} onClose={onClose}>
+      <View style={styles.header}>
+        <View style={styles.headerLeft}>
+          <Moon size={22} color={colors.accent} />
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Sleep Timer</Text>
         </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+        <IconGlassButton
+          onPress={onClose}
+          accessibilityLabel="Close sleep timer"
+          icon={<X size={20} color={colors.textPrimary} />}
+        />
+      </View>
+
+      {sleepTimer.isActive && (
+        <View style={[styles.activeBanner, { backgroundColor: colors.accentSoft }]}>
+          <Clock size={18} color={colors.accent} />
+          <Text style={[styles.activeText, { color: colors.textPrimary }]}>
+            {Math.ceil(sleepTimer.remainingSeconds / 60)}m remaining
+          </Text>
+          <PrimaryButton title="Stop" onPress={handleStopTimer} style={styles.stopBtn} />
+        </View>
+      )}
+
+      {TIMER_OPTIONS.map(opt => {
+        const isSelected =
+          sleepTimer.isActive && sleepTimer.durationMinutes === opt.minutes;
+        return (
+          <WaterButton
+            key={opt.minutes}
+            onPress={() => handleSelectMinutes(opt.minutes)}
+            style={[
+              styles.optionItem,
+              isSelected && { backgroundColor: colors.glassFill },
+            ]}
+          >
+            <Text style={[styles.optionLabel, { color: colors.textPrimary }]}>
+              {opt.label}
+            </Text>
+            {isSelected && <Check size={18} color={colors.accent} />}
+          </WaterButton>
+        );
+      })}
+    </GlassBottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: {
-    flex: 1,
-    justifyContent: 'flex-end',
-  },
-  container: {
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    paddingTop: 20,
-    paddingHorizontal: 20,
-    paddingBottom: 36,
-    borderWidth: 1,
-  },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 16,
+    justifyContent: 'space-between',
+    marginBottom: spacing.md,
   },
   headerLeft: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.sm,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    marginLeft: 10,
-  },
-  closeBtn: {
-    padding: 8,
-    borderRadius: 16,
+    ...typography.title,
   },
   activeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 14,
-    padding: 12,
-    marginBottom: 16,
+    padding: spacing.sm + 4,
+    borderRadius: radii.md,
+    marginBottom: spacing.md,
+    gap: spacing.sm,
   },
   activeText: {
+    ...typography.bodySemibold,
     flex: 1,
-    fontSize: 13,
-    fontWeight: '600',
-    marginLeft: 8,
   },
-  turnOffBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 10,
-  },
-  turnOffText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
+  stopBtn: {
+    height: 44,
+    paddingHorizontal: spacing.md,
   },
   optionItem: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 14,
-    borderBottomWidth: 1,
-  },
-  selectedOptionItem: {
-    borderRadius: 14,
-    paddingHorizontal: 10,
+    justifyContent: 'space-between',
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.md,
+    borderRadius: radii.md,
   },
   optionLabel: {
-    fontSize: 15,
-    fontWeight: '500',
-  },
-  selectedLabel: {
-    fontWeight: '700',
+    ...typography.headline,
   },
 });
 

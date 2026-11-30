@@ -1,12 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-} from 'react-native';
+import { View, Text, StyleSheet, FlatList } from 'react-native';
 import { Play, Shuffle, Folder as FolderIcon } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
@@ -14,8 +11,9 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
+import PrimaryButton from '../../components/common/PrimaryButton';
+import GlassButton from '../../components/common/GlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
@@ -23,7 +21,8 @@ import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 export const FolderDetailScreen = ({ route, navigation }: any) => {
   const { folderPath, folderName } = route.params;
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const playlists = useAppSelector(state => state.playlists.playlists);
@@ -44,12 +43,19 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
   const handlePlaySong = async (song: Song) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
-    dispatch(setQueue({ songs: folderSongs, startIndex: folderSongs.findIndex(s => s.id === song.id) }));
+    dispatch(
+      setQueue({
+        songs: folderSongs,
+        startIndex: Math.max(0, folderSongs.findIndex(s => s.id === song.id)),
+      })
+    );
     await audioService.playSong(song, folderSongs);
   };
 
   const handleShuffle = async () => {
-    if (folderSongs.length === 0) {return;}
+    if (folderSongs.length === 0) {
+      return;
+    }
     const randomIndex = Math.floor(Math.random() * folderSongs.length);
     await audioService.setShuffleEnabled(true);
     dispatch(setShuffle(true));
@@ -64,59 +70,64 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
   const firstArtwork = folderSongs.find(s => s.artworkUri)?.artworkUri;
 
   return (
-    <ArtworkBackground artworkUri={firstArtwork || currentSong?.artworkUri} style={styles.container}>
-      <Header title="" showBack onBack={() => navigation.goBack()} />
+    <ArtworkBackground
+      artworkUri={firstArtwork || currentSong?.artworkUri}
+      style={styles.container}
+    >
+      <View style={{ paddingTop: insets.top }}>
+        <Header title="" showBack onBack={() => navigation.goBack()} />
+      </View>
 
       <FlatList
         data={folderSongs}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + spacing.floatingBottomClearance,
+        }}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
             <View
               style={[
                 styles.iconCircle,
+                shadows.artwork,
                 {
-                  backgroundColor: colors.secondaryGlow,
-                  borderColor: colors.glassBorder,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFill,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
                 },
               ]}
             >
-              <FolderIcon size={48} color={colors.secondary} />
+              <FolderIcon size={48} color={colors.accent} />
             </View>
 
-            <Text style={[styles.folderName, { color: colors.textPrimary }]}>{folderName}</Text>
-            <Text style={[styles.pathText, { color: colors.textMuted }]} numberOfLines={2}>
+            <Text style={[styles.folderName, { color: colors.textPrimary }]}>
+              {folderName}
+            </Text>
+            <Text style={[styles.pathText, { color: colors.textTertiary }]} numberOfLines={2}>
               {folderPath}
             </Text>
-            <Text style={[styles.meta, { color: colors.primaryLight }]}>
+            <Text style={[styles.meta, { color: colors.textSecondary }]}>
               {folderSongs.length} {folderSongs.length === 1 ? 'song' : 'songs'}
             </Text>
 
             <View style={styles.buttonRow}>
-              <WaterButton
+              <PrimaryButton
+                title="Play"
+                icon={<Play size={18} color={colors.textPrimary} fill={colors.textPrimary} />}
                 onPress={() => folderSongs.length > 0 && handlePlaySong(folderSongs[0])}
-                rippleColor="rgba(255, 255, 255, 0.45)"
-                style={[styles.playButton, { backgroundColor: colors.primary }]}
-              >
-                <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
-                <Text style={styles.playText}>Play</Text>
-              </WaterButton>
-
-              <WaterButton
-                onPress={handleShuffle}
-                style={[
-                  styles.shuffleButton,
-                  {
-                    backgroundColor: colors.glassBackground,
-                    borderColor: colors.glassBorder,
-                  },
-                ]}
-              >
+                style={styles.mainBtn}
+              />
+              <GlassButton onPress={handleShuffle} style={styles.mainBtn}>
                 <Shuffle size={18} color={colors.textPrimary} />
-                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
-              </WaterButton>
+                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>
+                  Shuffle
+                </Text>
+              </GlassButton>
             </View>
           </View>
         }
@@ -167,66 +178,43 @@ const styles = StyleSheet.create({
   },
   headerComponent: {
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.lg,
   },
   iconCircle: {
-    width: 90,
-    height: 90,
-    borderRadius: 45,
+    width: 112,
+    height: 112,
+    borderRadius: radii.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   folderName: {
-    fontSize: 22,
-    fontWeight: '800',
+    ...typography.title,
     textAlign: 'center',
   },
   pathText: {
-    fontSize: 11,
-    marginTop: 4,
+    ...typography.caption,
     textAlign: 'center',
+    marginTop: spacing.xs,
   },
   meta: {
-    fontSize: 13,
-    marginTop: 6,
-    fontWeight: '600',
+    ...typography.caption,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
   buttonRow: {
     flexDirection: 'row',
-    marginTop: 18,
-    gap: 12,
+    gap: spacing.cardGap,
+    width: '100%',
   },
-  playButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 24,
-  },
-  playText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginLeft: 6,
-  },
-  shuffleButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 24,
-    borderWidth: 1,
+  mainBtn: {
+    flex: 1,
+    height: 48,
   },
   shuffleText: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginLeft: 6,
-  },
-  listContent: {
-    paddingBottom: 120,
+    ...typography.bodySemibold,
   },
 });
 

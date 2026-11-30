@@ -3,6 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Folder as FolderIcon, ChevronRight } from 'lucide-react-native';
 import { Folder } from '../../types';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import WaterButton from '../common/WaterButton';
 
 interface FolderCardProps {
@@ -11,35 +12,40 @@ interface FolderCardProps {
 }
 
 export const FolderCard: React.FC<FolderCardProps> = ({ folder, onPress }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <WaterButton
       onPress={onPress}
-      scaleTo={0.97}
       style={[
         styles.container,
+        shadows.glass,
         {
-          backgroundColor: colors.glassBackground,
-          borderColor: colors.glassBorder,
+          backgroundColor: reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFill,
+          borderTopColor: colors.glassBorderLight,
+          borderLeftColor: colors.glassBorderLight,
+          borderRightColor: colors.glassBorderDim,
+          borderBottomColor: colors.glassBorderDim,
         },
       ]}
     >
-      <View style={[styles.iconContainer, { backgroundColor: colors.secondaryGlow }]}>
-        <FolderIcon size={24} color={colors.secondary} />
+      <View style={[styles.iconContainer, { backgroundColor: colors.accentSoft }]}>
+        <FolderIcon size={22} color={colors.accent} />
       </View>
       <View style={styles.infoContainer}>
         <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
           {folder.name}
         </Text>
-        <Text style={[styles.path, { color: colors.textMuted }]} numberOfLines={1}>
+        <Text style={[styles.path, { color: colors.textTertiary }]} numberOfLines={1}>
           {folder.path}
         </Text>
-        <Text style={[styles.count, { color: colors.primaryLight }]}>
+        <Text style={[styles.count, { color: colors.textSecondary }]}>
           {folder.songCount} {folder.songCount === 1 ? 'song' : 'songs'}
         </Text>
       </View>
-      <ChevronRight size={20} color={colors.textMuted} />
+      <ChevronRight size={20} color={colors.textTertiary} />
     </WaterButton>
   );
 };
@@ -48,35 +54,33 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 18,
-    padding: 14,
-    marginHorizontal: 16,
-    marginVertical: 5,
+    borderRadius: radii.card,
+    padding: spacing.md,
+    marginHorizontal: spacing.screenPadding,
+    marginVertical: spacing.xs + 2,
     borderWidth: 1,
   },
   iconContainer: {
     width: 48,
     height: 48,
-    borderRadius: 14,
+    borderRadius: radii.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 14,
+    marginRight: spacing.cardGap,
   },
   infoContainer: {
     flex: 1,
   },
   name: {
-    fontSize: 15,
-    fontWeight: '700',
+    ...typography.headline,
     marginBottom: 2,
   },
   path: {
-    fontSize: 11,
-    marginBottom: 4,
+    ...typography.caption,
+    marginBottom: 2,
   },
   count: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.caption,
   },
 });
 

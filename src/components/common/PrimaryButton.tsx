@@ -1,14 +1,13 @@
 import React from 'react';
 import {
-  GestureResponderEvent,
-  Insets,
   StyleProp,
   StyleSheet,
   Text,
   ViewStyle,
+  GestureResponderEvent,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import WaterButton from './WaterButton';
 
 interface PrimaryButtonProps {
@@ -19,12 +18,12 @@ interface PrimaryButtonProps {
   dynamicAccent?: string;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
-  hitSlop?: Insets;
+  accessibilityLabel?: string;
 }
 
 /**
- * Primary Liquid Glass pill button: height 48, solid accent (or dynamicAccent),
- * white bold text, soft accent-colored glow.
+ * Spec PrimaryButton: pill, solid accent (or dynamicAccent), white bold text,
+ * soft accent-colored glow, height 48.
  */
 export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title,
@@ -34,7 +33,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   dynamicAccent,
   disabled = false,
   style,
-  hitSlop,
+  accessibilityLabel,
 }) => {
   const { colors } = useTheme();
   const fill = dynamicAccent || colors.accent;
@@ -43,21 +42,21 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
     <WaterButton
       onPress={onPress}
       disabled={disabled}
-      hitSlop={hitSlop}
       glossy
       haptic
+      accessibilityLabel={accessibilityLabel || title}
       rippleColor={colors.waterRipple}
       style={[
-        styles.base,
+        styles.button,
+        shadows.accentGlow,
         {
           backgroundColor: fill,
+          shadowColor: fill,
           borderTopColor: colors.glassBorderLight,
           borderLeftColor: colors.glassBorderLight,
-          borderRightColor: colors.glassBorderDim,
-          borderBottomColor: colors.glassBorderDim,
-          shadowColor: fill,
+          borderRightColor: fill,
+          borderBottomColor: fill,
         },
-        disabled && styles.disabled,
         style,
       ]}
     >
@@ -72,24 +71,19 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 };
 
 const styles = StyleSheet.create({
-  base: {
-    height: 48,
-    minWidth: glassTokens.minTouchSize,
+  button: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
+    height: 48,
     paddingHorizontal: spacing.lg,
-    ...shadows.accentGlow,
+    gap: spacing.sm,
   },
   label: {
     ...typography.bodySemibold,
     fontWeight: '700',
-  },
-  disabled: {
-    opacity: glassTokens.disabledOpacity,
   },
 });
 

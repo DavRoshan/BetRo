@@ -11,8 +11,8 @@ interface GlassCardProps {
 }
 
 /**
- * Liquid Glass frosted card: glassFill, radius 24, padding 16,
- * 1px top-left bright / bottom-right dim border, and soft ambient shadow.
+ * Spec GlassCard: glassFill, 1px top-left/bottom-right gradient border,
+ * radius 24, padding 16, soft 0 8px 32px shadow.
  */
 export const GlassCard: React.FC<GlassCardProps> = ({
   children,
@@ -20,15 +20,20 @@ export const GlassCard: React.FC<GlassCardProps> = ({
   strong = false,
   noPadding = false,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <View
       style={[
         styles.card,
         !noPadding && styles.padded,
+        shadows.glass,
         {
-          backgroundColor: strong ? colors.glassFillStrong : colors.glassFill,
+          backgroundColor: reduceTransparency
+            ? colors.backgroundElevated
+            : strong
+            ? colors.glassFillStrong
+            : colors.glassFill,
           borderTopColor: colors.glassBorderLight,
           borderLeftColor: colors.glassBorderLight,
           borderRightColor: colors.glassBorderDim,
@@ -47,7 +52,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderWidth: 1,
     overflow: 'hidden',
-    ...shadows.glass,
   },
   padded: {
     padding: spacing.md,

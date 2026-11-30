@@ -1,297 +1,162 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   FlatList,
+  Image,
+  useWindowDimensions,
 } from 'react-native';
-import { Shuffle, Sparkles, Sun, Moon, ListMusic, Heart } from 'lucide-react-native';
+import { Settings, Play, Shuffle, Disc3 } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
-import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
-import { addPlaylist } from '../../store/slices/playlistSlice';
-import { setThemeMode } from '../../store/slices/settingsSlice';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
-import GlassCard from '../../components/common/GlassCard';
-import Header from '../../components/common/Header';
+import IconGlassButton from '../../components/common/IconGlassButton';
+import PrimaryButton from '../../components/common/PrimaryButton';
+import GlassButton from '../../components/common/GlassButton';
 import SectionHeader from '../../components/common/SectionHeader';
-import SongItemCard from '../../components/cards/SongItemCard';
 import AlbumCard from '../../components/cards/AlbumCard';
-import ArtistCard from '../../components/cards/ArtistCard';
 import PlaylistCard from '../../components/cards/PlaylistCard';
-import SongOptionsModal from '../../components/modals/SongOptionsModal';
-import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
-import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
+import WaterButton from '../../components/common/WaterButton';
 
 const getGreeting = (): string => {
   const hr = new Date().getHours();
-  if (hr < 12) {return 'Good Morning';}
-  if (hr < 17) {return 'Good Afternoon';}
-  return 'Good Evening';
+  if (hr < 12) {
+    return 'Good morning';
+  }
+  if (hr < 17) {
+    return 'Good afternoon';
+  }
+  return 'Good evening';
 };
 
 export const HomeScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors, isDark } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const { width } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   const scrollNav = useScrollNav();
+
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
-  const artists = useAppSelector(state => state.library.artists);
   const playlists = useAppSelector(state => state.playlists.playlists);
   const currentSong = useAppSelector(state => state.player.currentSong);
-  const isPlaying = useAppSelector(state => state.player.isPlaying);
 
-  const [selectedSong, setSelectedSong] = useState<Song | null>(null);
-  const [optionsModalVisible, setOptionsModalVisible] = useState(false);
-  const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
-  const [createPlaylistModalVisible, setCreatePlaylistModalVisible] = useState(false);
+  const featuredWidth = Math.min(width * 0.85, 360);
 
-  const handlePlaySong = async (song: Song, songList: Song[]) => {
-    dispatch(setCurrentSong(song));
-    dispatch(setIsPlaying(true));
-    dispatch(setQueue({ songs: songList, startIndex: songList.findIndex(s => s.id === song.id) }));
-    await audioService.playSong(song, songList);
-  };
+  const handlePlaySong = useCallback(
+    async (song: Song, songList: Song[]) => {
+      dispatch(setCurrentSong(song));
+      dispatch(setIsPlaying(true));
+      dispatch(
+        setQueue({
+          songs: songList,
+          startIndex: Math.max(0, songList.findIndex(s => s.id === song.id)),
+        })
+      );
+      await audioService.playSong(song, songList);
+    },
+    [dispatch]
+  );
 
-  const handleShuffleAll = async () => {
-    if (songs.length === 0) {return;}
+  const handleShuffleAll = useCallback(async () => {
+    if (songs.length === 0) {
+      return;
+    }
     const randomIndex = Math.floor(Math.random() * songs.length);
     const firstSong = songs[randomIndex];
     await audioService.setShuffleEnabled(true);
     dispatch(setShuffle(true));
     await handlePlaySong(firstSong, songs);
-  };
+  }, [songs, dispatch, handlePlaySong]);
 
-  const handleToggleFavorite = async (song: Song) => {
-    await databaseService.toggleFavorite(song.id);
-    dispatch(toggleSongFavoriteInState(song.id));
-  };
-
-  const handleSelectPlaylist = async (playlistId: string) => {
-    if (selectedSong) {
-      await databaseService.addSongToPlaylist(playlistId, selectedSong.id);
-    }
-  };
-
-  const handleCreatePlaylist = async (name: string) => {
-    const pl = await databaseService.createPlaylist(name);
-    dispatch(addPlaylist(pl));
-    if (selectedSong) {
-      await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
-    }
-  };
-
-  const favoriteSongs = useMemo(() => songs.filter(s => s.isFavorite), [songs]);
-  const recentlyAddedSongs = useMemo(
-    () => [...songs].sort((a, b) => (b.dateAdded || 0) - (a.dateAdded || 0)).slice(0, 10),
-    [songs]
-  );
-  const madeForYouSongs = useMemo(() => {
-    const pool = favoriteSongs.length > 0 ? favoriteSongs : songs;
-    return pool.slice(0, 6);
-  }, [favoriteSongs, songs]);
+  const recentlyPlayedAlbums = useMemo(() => albums.slice(0, 10), [albums]);
+  const recentlyAddedAlbums = useMemo(() => [...albums].reverse().slice(0, 10), [albums]);
+  const featuredCollections = useMemo(() => {
+    const favSongs = songs.filter(s => s.isFavorite);
+    return [
+      {
+        id: 'personal-mix',
+        eyebrow: 'MADE FOR YOU',
+        title: 'Personal Mix',
+        subtitle: `${songs.length} tracks • ${albums.length} albums`,
+        artworkUri: currentSong?.artworkUri || songs[0]?.artworkUri,
+        onPlay: () => {
+          if (songs.length > 0) {
+            handlePlaySong(songs[0], songs);
+          }
+        },
+        onShuffle: handleShuffleAll,
+      },
+      {
+        id: 'favorites-mix',
+        eyebrow: 'YOUR FAVORITES',
+        title: 'Loved Tracks',
+        subtitle: `${favSongs.length} favorite songs`,
+        artworkUri: favSongs[0]?.artworkUri || albums[0]?.artworkUri,
+        onPlay: () => {
+          if (favSongs.length > 0) {
+            handlePlaySong(favSongs[0], favSongs);
+          } else if (songs.length > 0) {
+            handlePlaySong(songs[0], songs);
+          }
+        },
+        onShuffle: handleShuffleAll,
+      },
+    ];
+  }, [songs, albums, currentSong, handlePlaySong, handleShuffleAll]);
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <Header
-        title="Rosh"
-        subtitle={getGreeting()}
-        rightAction={
-          <View style={styles.headerActions}>
-            <WaterButton
-              onPress={() => dispatch(setThemeMode(isDark ? 'light' : 'dark'))}
-              style={[
-                styles.headerBadge,
-                styles.themeToggleBtn,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              {isDark ? (
-                <Sun size={18} color={colors.secondary} />
-              ) : (
-                <Moon size={18} color={colors.primary} />
-              )}
-            </WaterButton>
-            <WaterButton
-              style={[
-                styles.headerBadge,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-              onPress={() => navigation.navigate('Equalizer')}
-            >
-              <Sparkles size={18} color={colors.secondary} />
-            </WaterButton>
-          </View>
-        }
-      />
-
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: insets.top + spacing.md,
+            paddingBottom: insets.bottom + spacing.floatingBottomClearance,
+          },
+        ]}
         onScroll={scrollNav?.handleScroll}
         scrollEventThrottle={16}
       >
-        {/* Made For You / Hero Liquid Glass Card */}
-        <GlassCard style={styles.heroBanner}>
-          <View style={styles.heroInfo}>
-            <Text style={[styles.madeForYouTag, { color: colors.primary }]}>
-              MADE FOR YOU
+        {/* 1. Large Title + Greeting + Settings IconGlassButton */}
+        <View style={styles.topHeader}>
+          <View>
+            <Text style={[styles.greeting, { color: colors.textSecondary }]}>
+              {getGreeting()}
             </Text>
-            <Text style={[styles.heroTitle, { color: colors.textPrimary }]}>
-              Personal Mix
-            </Text>
-            <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
-              {songs.length} offline tracks • {albums.length} albums
+            <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>
+              Home
             </Text>
           </View>
-          <WaterButton
-            onPress={handleShuffleAll}
-            rippleColor="rgba(255, 255, 255, 0.45)"
-            style={[
-              styles.shuffleButton,
-              {
-                backgroundColor: colors.primary,
-                shadowColor: colors.primary,
-              },
-            ]}
-          >
-            <Shuffle size={17} color="#FFFFFF" />
-            <Text style={styles.shuffleText}>Shuffle</Text>
-          </WaterButton>
-        </GlassCard>
+          <IconGlassButton
+            onPress={() => navigation.navigate('SettingsTab')}
+            accessibilityLabel="Open Settings"
+            icon={<Settings size={20} color={colors.textPrimary} />}
+          />
+        </View>
 
-        {/* Quick Category Glass Pills */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryRow}
-        >
-          <WaterButton
-            style={[
-              styles.categoryPill,
-              { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-            ]}
-            onPress={() => navigation.navigate('LibraryTab')}
-          >
-            <Text style={[styles.categoryPillText, { color: colors.textPrimary }]}>
-              Songs ({songs.length})
-            </Text>
-          </WaterButton>
-          <WaterButton
-            style={[
-              styles.categoryPill,
-              { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-            ]}
-            onPress={() => navigation.navigate('Playlists')}
-          >
-            <ListMusic size={14} color={colors.primary} style={styles.pillIcon} />
-            <Text style={[styles.categoryPillText, { color: colors.textPrimary }]}>
-              Playlists ({playlists.length})
-            </Text>
-          </WaterButton>
-          <WaterButton
-            style={[
-              styles.categoryPill,
-              { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-            ]}
-            onPress={() => navigation.navigate('Equalizer')}
-          >
-            <Text style={[styles.categoryPillText, { color: colors.textPrimary }]}>
-              Equalizer
-            </Text>
-          </WaterButton>
-          {favoriteSongs.length > 0 && (
-            <WaterButton
-              style={[
-                styles.categoryPill,
-                { backgroundColor: colors.glassBackground, borderColor: colors.glassBorder },
-              ]}
-              onPress={() => handlePlaySong(favoriteSongs[0], favoriteSongs)}
-            >
-              <Heart size={13} color={colors.primary} fill={colors.primary} style={styles.pillIcon} />
-              <Text style={[styles.categoryPillText, { color: colors.textPrimary }]}>
-                Favorites ({favoriteSongs.length})
-              </Text>
-            </WaterButton>
-          )}
-        </ScrollView>
-
-        {/* Recently Played / Made For You Picks */}
-        {madeForYouSongs.length > 0 && (
+        {/* 2. Recently Played */}
+        {recentlyPlayedAlbums.length > 0 && (
           <View style={styles.section}>
             <SectionHeader
-              title="Recently Played & Picks"
-              count={madeForYouSongs.length}
-              actionText="Play All"
-              onActionPress={() => handlePlaySong(madeForYouSongs[0], madeForYouSongs)}
-            />
-            {madeForYouSongs.slice(0, 4).map(song => (
-              <SongItemCard
-                key={song.id}
-                song={song}
-                isActive={currentSong?.id === song.id}
-                isPlaying={isPlaying}
-                onPress={() => handlePlaySong(song, madeForYouSongs)}
-                onFavoritePress={() => handleToggleFavorite(song)}
-                onOptionsPress={() => {
-                  setSelectedSong(song);
-                  setOptionsModalVisible(true);
-                }}
-              />
-            ))}
-          </View>
-        )}
-
-        {/* Favorite Playlists */}
-        {playlists.length > 0 && (
-          <View style={styles.section}>
-            <SectionHeader
-              title="Your Playlists"
-              count={playlists.length}
+              title="Recently Played"
               actionText="See All"
-              onActionPress={() => navigation.navigate('Playlists')}
-            />
-            {playlists.slice(0, 3).map(pl => (
-              <PlaylistCard
-                key={pl.id}
-                playlist={pl}
-                onPress={() =>
-                  navigation.navigate('PlaylistDetail', {
-                    playlistId: pl.id,
-                    name: pl.name,
-                  })
-                }
-              />
-            ))}
-          </View>
-        )}
-
-        {/* Recently Added Albums Carousel */}
-        {albums.length > 0 && (
-          <View style={styles.section}>
-            <SectionHeader
-              title="Recently Added Albums"
-              count={albums.length}
-              actionText="View All"
               onActionPress={() => navigation.navigate('LibraryTab')}
             />
             <FlatList
               horizontal
-              data={albums}
-              keyExtractor={item => item.id}
+              data={recentlyPlayedAlbums}
+              keyExtractor={item => `rp-${item.id}`}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.horizontalList}
               renderItem={({ item }) => (
@@ -315,27 +180,131 @@ export const HomeScreen = ({ navigation }: any) => {
           </View>
         )}
 
-        {/* Artists Carousel */}
-        {artists.length > 0 && (
+        {/* 3. Made For You (85% width, radius 28 featured cards) */}
+        <View style={styles.section}>
+          <SectionHeader title="Made For You" />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalList}
+            decelerationRate="fast"
+            snapToInterval={featuredWidth + spacing.cardGap}
+          >
+            {featuredCollections.map(card => (
+              <WaterButton
+                key={card.id}
+                onPress={card.onPlay}
+                style={[
+                  styles.featuredCard,
+                  shadows.artwork,
+                  {
+                    width: featuredWidth,
+                    backgroundColor: reduceTransparency
+                      ? colors.backgroundElevated
+                      : colors.glassFill,
+                    borderTopColor: colors.glassBorderLight,
+                    borderLeftColor: colors.glassBorderLight,
+                    borderRightColor: colors.glassBorderDim,
+                    borderBottomColor: colors.glassBorderDim,
+                  },
+                ]}
+              >
+                {card.artworkUri ? (
+                  <Image source={{ uri: card.artworkUri }} style={styles.featuredArtwork} />
+                ) : (
+                  <View style={[styles.featuredPlaceholder, { backgroundColor: colors.accentSoft }]}>
+                    <Disc3 size={64} color={colors.accent} />
+                  </View>
+                )}
+                <View
+                  pointerEvents="none"
+                  style={[styles.featuredScrim, { backgroundColor: colors.scrimMedium }]}
+                />
+                <View style={styles.featuredContent}>
+                  <Text style={[styles.featuredEyebrow, { color: colors.accent }]}>
+                    {card.eyebrow}
+                  </Text>
+                  <Text style={[styles.featuredTitle, { color: colors.textPrimary }]}>
+                    {card.title}
+                  </Text>
+                  <Text style={[styles.featuredSubtitle, { color: colors.textSecondary }]}>
+                    {card.subtitle}
+                  </Text>
+                  <View style={styles.featuredActions}>
+                    <PrimaryButton
+                      title="Play"
+                      icon={<Play size={16} color={colors.textPrimary} fill={colors.textPrimary} />}
+                      onPress={card.onPlay}
+                      style={styles.featuredBtn}
+                    />
+                    <GlassButton onPress={card.onShuffle} style={styles.featuredBtn}>
+                      <Shuffle size={16} color={colors.textPrimary} />
+                      <Text style={[styles.glassBtnLabel, { color: colors.textPrimary }]}>
+                        Shuffle
+                      </Text>
+                    </GlassButton>
+                  </View>
+                </View>
+              </WaterButton>
+            ))}
+          </ScrollView>
+        </View>
+
+        {/* 4. Recently Added */}
+        {recentlyAddedAlbums.length > 0 && (
           <View style={styles.section}>
             <SectionHeader
-              title="Artists"
-              count={artists.length}
-              actionText="View All"
+              title="Recently Added"
+              actionText="See All"
               onActionPress={() => navigation.navigate('LibraryTab')}
             />
             <FlatList
               horizontal
-              data={artists}
-              keyExtractor={item => item.id}
+              data={recentlyAddedAlbums}
+              keyExtractor={item => `ra-${item.id}`}
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.horizontalList}
               renderItem={({ item }) => (
-                <ArtistCard
-                  artist={item}
+                <AlbumCard
+                  album={item}
                   onPress={() =>
-                    navigation.navigate('ArtistDetail', {
-                      artistId: item.id,
+                    navigation.navigate('AlbumDetail', {
+                      albumId: item.id,
+                      title: item.title,
+                    })
+                  }
+                  onPlayPress={async () => {
+                    const albumSongs = await databaseService.getSongsByAlbum(item.title);
+                    if (albumSongs.length > 0) {
+                      handlePlaySong(albumSongs[0], albumSongs);
+                    }
+                  }}
+                />
+              )}
+            />
+          </View>
+        )}
+
+        {/* 5. Favorite Playlists */}
+        {playlists.length > 0 && (
+          <View style={styles.section}>
+            <SectionHeader
+              title="Favorite Playlists"
+              actionText="See All"
+              onActionPress={() => navigation.navigate('Playlists')}
+            />
+            <FlatList
+              horizontal
+              data={playlists}
+              keyExtractor={item => `pl-${item.id}`}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+              renderItem={({ item }) => (
+                <PlaylistCard
+                  playlist={item}
+                  onPress={() =>
+                    navigation.navigate('PlaylistDetail', {
+                      playlistId: item.id,
                       name: item.name,
                     })
                   }
@@ -344,72 +313,7 @@ export const HomeScreen = ({ navigation }: any) => {
             />
           </View>
         )}
-
-        {/* Recently Added Songs */}
-        {recentlyAddedSongs.length > 0 && (
-          <View style={styles.section}>
-            <SectionHeader
-              title="Recently Added"
-              count={recentlyAddedSongs.length}
-            />
-            {recentlyAddedSongs.map(song => (
-              <SongItemCard
-                key={song.id}
-                song={song}
-                isActive={currentSong?.id === song.id}
-                isPlaying={isPlaying}
-                onPress={() => handlePlaySong(song, recentlyAddedSongs)}
-                onFavoritePress={() => handleToggleFavorite(song)}
-                onOptionsPress={() => {
-                  setSelectedSong(song);
-                  setOptionsModalVisible(true);
-                }}
-              />
-            ))}
-          </View>
-        )}
       </ScrollView>
-
-      <SongOptionsModal
-        visible={optionsModalVisible}
-        song={selectedSong}
-        onClose={() => setOptionsModalVisible(false)}
-        onPlayNext={() => selectedSong && audioService.playNext(selectedSong)}
-        onAddToQueue={() => selectedSong && audioService.addToQueue(selectedSong)}
-        onAddToPlaylist={() => setAddToPlaylistModalVisible(true)}
-        onToggleFavorite={() => selectedSong && handleToggleFavorite(selectedSong)}
-        onGoToAlbum={() => {
-          if (selectedSong) {
-            navigation.navigate('AlbumDetail', {
-              albumId: selectedSong.albumId || selectedSong.album,
-              title: selectedSong.album,
-            });
-          }
-        }}
-        onGoToArtist={() => {
-          if (selectedSong) {
-            navigation.navigate('ArtistDetail', {
-              artistId: selectedSong.artistId || selectedSong.artist,
-              name: selectedSong.artist,
-            });
-          }
-        }}
-      />
-
-      <AddToPlaylistModal
-        visible={addToPlaylistModalVisible}
-        song={selectedSong}
-        playlists={playlists}
-        onClose={() => setAddToPlaylistModalVisible(false)}
-        onSelectPlaylist={handleSelectPlaylist}
-        onCreateNewPlaylist={() => setCreatePlaylistModalVisible(true)}
-      />
-
-      <CreatePlaylistModal
-        visible={createPlaylistModalVisible}
-        onClose={() => setCreatePlaylistModalVisible(false)}
-        onCreate={handleCreatePlaylist}
-      />
     </ArtworkBackground>
   );
 };
@@ -418,95 +322,76 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  headerActions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  headerBadge: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-  },
-  themeToggleBtn: {
-    marginRight: 8,
-  },
   scrollContent: {
-    paddingBottom: 155,
+    gap: spacing.sectionGap,
   },
-  horizontalList: {
-    paddingHorizontal: 16,
-  },
-  heroBanner: {
+  topHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginHorizontal: 16,
-    marginVertical: 10,
-    padding: 20,
-    borderRadius: 28,
+    paddingHorizontal: spacing.screenPadding,
   },
-  heroInfo: {
-    flex: 1,
-    marginRight: 12,
+  greeting: {
+    ...typography.caption,
+    marginBottom: 2,
   },
-  madeForYouTag: {
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 1.4,
-    marginBottom: 4,
-  },
-  heroTitle: {
-    fontSize: 22,
-    fontWeight: '800',
-  },
-  heroSubtitle: {
-    fontSize: 13,
-    marginTop: 3,
-    fontWeight: '500',
-  },
-  shuffleButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 11,
-    borderRadius: 24,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.35,
-    shadowRadius: 10,
-    elevation: 6,
-  },
-  shuffleText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginLeft: 6,
-  },
-  categoryRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 16,
-    marginVertical: 8,
-  },
-  categoryPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: 22,
-    marginRight: 8,
-    borderWidth: 1,
-  },
-  pillIcon: {
-    marginRight: 6,
-  },
-  categoryPillText: {
-    fontSize: 13,
-    fontWeight: '600',
+  largeTitle: {
+    ...typography.largeTitle,
   },
   section: {
-    marginTop: 10,
+    gap: spacing.sm,
+  },
+  horizontalList: {
+    paddingHorizontal: spacing.screenPadding,
+  },
+  featuredCard: {
+    height: 220,
+    borderRadius: radii.largeCard,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginRight: spacing.cardGap,
+    position: 'relative',
+    justifyContent: 'flex-end',
+  },
+  featuredArtwork: {
+    ...StyleSheet.absoluteFillObject,
+    width: '100%',
+    height: '100%',
+  },
+  featuredPlaceholder: {
+    ...StyleSheet.absoluteFillObject,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  featuredScrim: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  featuredContent: {
+    padding: spacing.screenPadding,
+    gap: spacing.xs,
+  },
+  featuredEyebrow: {
+    ...typography.caption,
+    fontWeight: '700',
+    letterSpacing: 1,
+  },
+  featuredTitle: {
+    ...typography.title,
+  },
+  featuredSubtitle: {
+    ...typography.body,
+    marginBottom: spacing.sm,
+  },
+  featuredActions: {
+    flexDirection: 'row',
+    gap: spacing.cardGap,
+  },
+  featuredBtn: {
+    flex: 1,
+    height: 44,
+  },
+  glassBtnLabel: {
+    ...typography.bodySemibold,
   },
 });
 

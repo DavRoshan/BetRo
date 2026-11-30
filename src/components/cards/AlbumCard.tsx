@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Image } from 'react-native';
 import { Disc3, Play } from 'lucide-react-native';
 import { Album } from '../../types';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import WaterButton from '../common/WaterButton';
 
 interface AlbumCardProps {
@@ -12,36 +13,36 @@ interface AlbumCardProps {
   size?: number;
 }
 
+/**
+ * Spec AlbumCard: 160px artwork (radius 20, soft shadow), title below (15 semibold), artist (caption).
+ */
 export const AlbumCard: React.FC<AlbumCardProps> = ({
   album,
   onPress,
   onPlayPress,
-  size = 150,
+  size = 160,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <WaterButton
       onPress={onPress}
-      scaleTo={0.96}
-      style={[
-        styles.container,
-        {
-          width: size,
-          backgroundColor: colors.glassBackground,
-          borderColor: colors.glassBorder,
-          shadowColor: colors.shadowColor,
-        },
-      ]}
+      style={[styles.container, { width: size }]}
     >
       <View
         style={[
           styles.artworkContainer,
+          shadows.artwork,
           {
-            width: size - 16,
-            height: size - 16,
-            backgroundColor: colors.surfaceHighlight,
-            borderColor: colors.glassBorder,
+            width: size,
+            height: size,
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFill,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
           },
         ]}
       >
@@ -49,22 +50,28 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
           <Image source={{ uri: album.artworkUri }} style={styles.artwork} />
         ) : (
           <View style={styles.placeholderArtwork}>
-            <Disc3 size={size * 0.36} color={colors.primaryLight} />
+            <Disc3 size={size * 0.34} color={colors.textSecondary} />
           </View>
         )}
         {onPlayPress && (
           <WaterButton
             onPress={onPlayPress}
-            rippleColor="rgba(255, 255, 255, 0.5)"
+            haptic
+            rippleColor={colors.waterRipple}
+            accessibilityLabel={`Play ${album.title}`}
             style={[
               styles.playButton,
+              shadows.glass,
               {
-                backgroundColor: colors.primary,
-                shadowColor: colors.primary,
+                backgroundColor: colors.glassFillStrong,
+                borderTopColor: colors.glassBorderLight,
+                borderLeftColor: colors.glassBorderLight,
+                borderRightColor: colors.glassBorderDim,
+                borderBottomColor: colors.glassBorderDim,
               },
             ]}
           >
-            <Play size={15} color="#FFFFFF" fill="#FFFFFF" />
+            <Play size={16} color={colors.textPrimary} fill={colors.textPrimary} />
           </WaterButton>
         )}
       </View>
@@ -72,7 +79,7 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
         {album.title}
       </Text>
       <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={1}>
-        {album.artist} • {album.songCount} {album.songCount === 1 ? 'track' : 'tracks'}
+        {album.artist}
       </Text>
     </WaterButton>
   );
@@ -80,18 +87,10 @@ export const AlbumCard: React.FC<AlbumCardProps> = ({
 
 const styles = StyleSheet.create({
   container: {
-    marginRight: 14,
-    marginVertical: 6,
-    padding: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    shadowOffset: { width: 0, height: 6 },
-    shadowOpacity: 0.14,
-    shadowRadius: 12,
-    elevation: 4,
+    marginRight: spacing.cardGap,
   },
   artworkContainer: {
-    borderRadius: 14,
+    borderRadius: radii.artwork,
     overflow: 'hidden',
     position: 'relative',
     borderWidth: 1,
@@ -108,29 +107,22 @@ const styles = StyleSheet.create({
   },
   playButton: {
     position: 'absolute',
-    right: 8,
-    bottom: 8,
-    width: 36,
-    height: 36,
-    borderRadius: 18,
+    bottom: spacing.sm,
+    right: spacing.sm,
+    width: 44,
+    height: 44,
+    borderRadius: radii.pill,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 6,
   },
   title: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginTop: 8,
-    marginBottom: 2,
-    paddingHorizontal: 2,
+    ...typography.bodySemibold,
+    marginTop: spacing.sm,
   },
   subtitle: {
-    fontSize: 11,
-    paddingHorizontal: 2,
-    marginBottom: 2,
+    ...typography.caption,
+    marginTop: 2,
   },
 });
 

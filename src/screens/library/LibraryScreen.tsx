@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  ScrollView,
   ActivityIndicator,
 } from 'react-native';
 import {
@@ -12,14 +11,15 @@ import {
   FolderDown,
   Music,
   Disc3,
-  Mic2,
-  Folder as FolderIcon,
   Heart,
-  ListMusic,
+  Clock,
   ArrowUpDown,
+  ChevronRight,
 } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -36,45 +36,38 @@ import {
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { addPlaylist } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
-import Header from '../../components/common/Header';
+import IconGlassButton from '../../components/common/IconGlassButton';
+import SegmentedGlass, { SegmentOption } from '../../components/common/SegmentedGlass';
 import SongItemCard from '../../components/cards/SongItemCard';
 import AlbumCard from '../../components/cards/AlbumCard';
 import ArtistCard from '../../components/cards/ArtistCard';
-import FolderCard from '../../components/cards/FolderCard';
 import PlaylistCard from '../../components/cards/PlaylistCard';
 import EmptyState from '../../components/common/EmptyState';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
+import WaterButton from '../../components/common/WaterButton';
 
-type LibraryTab = 'songs' | 'playlists' | 'albums' | 'artists' | 'recent' | 'favorites' | 'folders';
+type LibrarySegment = 'playlists' | 'albums' | 'artists' | 'songs';
 
-const TABS: { key: LibraryTab; label: string }[] = [
-  { key: 'songs', label: 'Songs' },
+const SEGMENT_OPTIONS: SegmentOption<LibrarySegment>[] = [
   { key: 'playlists', label: 'Playlists' },
   { key: 'albums', label: 'Albums' },
   { key: 'artists', label: 'Artists' },
-  { key: 'recent', label: 'Recently Added' },
-  { key: 'favorites', label: 'Favorites' },
-  { key: 'folders', label: 'Folders' },
+  { key: 'songs', label: 'Songs' },
 ];
 
-const SORT_OPTIONS: { key: SongSortOption; label: string }[] = [
-  { key: 'title', label: 'Title' },
-  { key: 'artist', label: 'Artist' },
-  { key: 'dateAdded', label: 'Recent' },
-  { key: 'duration', label: 'Duration' },
-];
+const SORT_CYCLE: SongSortOption[] = ['title', 'artist', 'dateAdded', 'duration'];
 
 export const LibraryScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const scrollNav = useScrollNav();
+
   const songs = useAppSelector(state => state.library.songs);
   const albums = useAppSelector(state => state.library.albums);
   const artists = useAppSelector(state => state.library.artists);
-  const folders = useAppSelector(state => state.library.folders);
   const isScanning = useAppSelector(state => state.library.isScanning);
   const sortOption = useAppSelector(state => state.library.sortOption);
   const sortOrder = useAppSelector(state => state.library.sortOrder);
@@ -82,7 +75,7 @@ export const LibraryScreen = ({ navigation }: any) => {
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const playlists = useAppSelector(state => state.playlists.playlists);
 
-  const [activeTab, setActiveTab] = useState<LibraryTab>('songs');
+  const [activeSegment, setActiveSegment] = useState<LibrarySegment>('songs');
   const [selectedSong, setSelectedSong] = useState<Song | null>(null);
   const [optionsModalVisible, setOptionsModalVisible] = useState(false);
   const [addToPlaylistModalVisible, setAddToPlaylistModalVisible] = useState(false);
@@ -112,6 +105,11 @@ export const LibraryScreen = ({ navigation }: any) => {
   );
 
   const favoriteSongs = useMemo(() => songs.filter(s => s.isFavorite), [songs]);
+
+  const handleCycleSort = () => {
+    const nextIdx = (SORT_CYCLE.indexOf(sortOption) + 1) % SORT_CYCLE.length;
+    dispatch(setSongSorting({ option: SORT_CYCLE[nextIdx], order: sortOrder }));
+  };
 
   const handleScan = async () => {
     dispatch(setScanning(true));
@@ -164,7 +162,12 @@ export const LibraryScreen = ({ navigation }: any) => {
   const handlePlaySong = async (song: Song, songList: Song[]) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
-    dispatch(setQueue({ songs: songList, startIndex: songList.findIndex(s => s.id === song.id) }));
+    dispatch(
+      setQueue({
+        songs: songList,
+        startIndex: Math.max(0, songList.findIndex(s => s.id === song.id)),
+      })
+    );
     await audioService.playSong(song, songList);
   };
 
@@ -173,146 +176,128 @@ export const LibraryScreen = ({ navigation }: any) => {
     dispatch(toggleSongFavoriteInState(song.id));
   };
 
-  return (
-    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <Header
-        title="Library"
-        subtitle={`${songs.length} audio files • ${albums.length} albums`}
-        rightAction={
-          <View style={styles.headerActions}>
-            <WaterButton
-              onPress={handleImportFiles}
-              style={[
-                styles.actionIcon,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-            >
-              <FolderDown size={20} color={colors.secondary} />
-            </WaterButton>
-            <WaterButton
-              onPress={handleScan}
-              style={[
-                styles.actionIcon,
-                {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                },
-              ]}
-              disabled={isScanning}
-            >
-              {isScanning ? (
-                <ActivityIndicator size="small" color={colors.primary} />
-              ) : (
-                <RefreshCw size={20} color={colors.primaryLight} />
-              )}
-            </WaterButton>
-          </View>
-        }
-      />
-
-      {/* Apple Music Liquid Glass Capsule Segmented Bar */}
-      <View
+  const renderQuickEntries = () => (
+    <View style={styles.quickEntries}>
+      <WaterButton
+        onPress={() => {
+          if (favoriteSongs.length > 0) {
+            handlePlaySong(favoriteSongs[0], favoriteSongs);
+          }
+        }}
         style={[
-          styles.tabCapsuleOuter,
+          styles.quickRow,
+          shadows.glass,
           {
-            backgroundColor: colors.glassBackground,
-            borderColor: colors.glassBorder,
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFill,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
           },
         ]}
       >
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.tabContainer}
-        >
-          {TABS.map(tab => {
-            const isActive = activeTab === tab.key;
-            return (
-              <WaterButton
-                key={tab.key}
-                onPress={() => setActiveTab(tab.key)}
-                glossy={isActive}
-                haptic
-                style={[
-                  styles.tabButton,
-                  isActive
-                    ? { backgroundColor: colors.primary }
-                    : styles.tabButtonIdle,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.tabText,
-                    isActive ? styles.activeTabLabelColor : { color: colors.textSecondary },
-                    isActive && styles.activeTabText,
-                  ]}
-                >
-                  {tab.label}
-                </Text>
-              </WaterButton>
-            );
-          })}
-        </ScrollView>
+        <View style={[styles.quickIcon, { backgroundColor: colors.accentSoft }]}>
+          <Heart size={20} color={colors.accent} fill={colors.accent} />
+        </View>
+        <View style={styles.quickText}>
+          <Text style={[styles.quickTitle, { color: colors.textPrimary }]}>Favorites</Text>
+          <Text style={[styles.quickSub, { color: colors.textSecondary }]}>
+            {favoriteSongs.length} {favoriteSongs.length === 1 ? 'song' : 'songs'}
+          </Text>
+        </View>
+        <ChevronRight size={18} color={colors.textTertiary} />
+      </WaterButton>
+
+      <WaterButton
+        onPress={() => {
+          if (recentSongs.length > 0) {
+            handlePlaySong(recentSongs[0], recentSongs);
+          }
+        }}
+        style={[
+          styles.quickRow,
+          shadows.glass,
+          {
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFill,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
+          },
+        ]}
+      >
+        <View style={[styles.quickIcon, { backgroundColor: colors.glassFillStrong }]}>
+          <Clock size={20} color={colors.textPrimary} />
+        </View>
+        <View style={styles.quickText}>
+          <Text style={[styles.quickTitle, { color: colors.textPrimary }]}>
+            Recently Added
+          </Text>
+          <Text style={[styles.quickSub, { color: colors.textSecondary }]}>
+            {recentSongs.length} {recentSongs.length === 1 ? 'song' : 'songs'}
+          </Text>
+        </View>
+        <ChevronRight size={18} color={colors.textTertiary} />
+      </WaterButton>
+    </View>
+  );
+
+  const bottomPadding = insets.bottom + spacing.floatingBottomClearance;
+
+  return (
+    <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
+      {/* 1. Large Title "Library" with sort & filter IconGlassButtons */}
+      <View style={[styles.headerRow, { paddingTop: insets.top + spacing.md }]}>
+        <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Library</Text>
+        <View style={styles.headerActions}>
+          <IconGlassButton
+            onPress={handleCycleSort}
+            accessibilityLabel={`Sort by ${sortOption}`}
+            icon={<ArrowUpDown size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={handleImportFiles}
+            accessibilityLabel="Import audio files"
+            icon={<FolderDown size={20} color={colors.textPrimary} />}
+          />
+          <IconGlassButton
+            onPress={handleScan}
+            disabled={isScanning}
+            accessibilityLabel="Scan device music"
+            icon={
+              isScanning ? (
+                <ActivityIndicator size="small" color={colors.accent} />
+              ) : (
+                <RefreshCw size={20} color={colors.accent} />
+              )
+            }
+          />
+        </View>
       </View>
 
-      {/* Sort Bar for Songs */}
-      {activeTab === 'songs' && songs.length > 0 && (
-        <View style={styles.sortRow}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.sortChips}
-          >
-            {SORT_OPTIONS.map(opt => {
-              const active = sortOption === opt.key;
-              return (
-                <WaterButton
-                  key={opt.key}
-                  onPress={() =>
-                    dispatch(
-                      setSongSorting({
-                        option: opt.key,
-                        order: active && sortOrder === 'asc' ? 'desc' : 'asc',
-                      })
-                    )
-                  }
-                  style={[
-                    styles.sortPill,
-                    {
-                      backgroundColor: active ? colors.primaryGlow : colors.glassBackground,
-                      borderColor: active ? colors.primary : colors.glassBorder,
-                    },
-                  ]}
-                >
-                  <ArrowUpDown size={12} color={active ? colors.primary : colors.textMuted} />
-                  <Text
-                    style={[
-                      styles.sortLabel,
-                      { color: active ? colors.primary : colors.textSecondary },
-                    ]}
-                  >
-                    {opt.label}
-                    {active ? (sortOrder === 'asc' ? ' ↑' : ' ↓') : ''}
-                  </Text>
-                </WaterButton>
-              );
-            })}
-          </ScrollView>
-        </View>
-      )}
+      {/* 2. SegmentedGlass */}
+      <View style={styles.segmentWrap}>
+        <SegmentedGlass
+          options={SEGMENT_OPTIONS}
+          selectedKey={activeSegment}
+          onSelect={setActiveSegment}
+        />
+      </View>
 
-      {/* Tab Content */}
-      {activeTab === 'songs' && (
+      {/* 3. Content per active segment */}
+      {activeSegment === 'songs' && (
         <FlatList
           data={sortedSongs}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={{ paddingBottom: bottomPadding }}
           onScroll={scrollNav?.handleScroll}
           scrollEventThrottle={16}
+          ListHeaderComponent={renderQuickEntries}
           renderItem={({ item }) => (
             <SongItemCard
               song={item}
@@ -328,25 +313,29 @@ export const LibraryScreen = ({ navigation }: any) => {
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<Music size={42} color={colors.primaryLight} />}
+              icon={<Music size={36} color={colors.textSecondary} />}
               title="No Songs Found"
-              subtitle="Scan your device storage or import audio files directly into Rosh."
-              actionText="Scan Device Storage"
+              subtitle="Tap refresh to scan local audio files."
+              actionText="Scan Music"
               onActionPress={handleScan}
             />
           }
         />
       )}
 
-      {activeTab === 'playlists' && (
+      {activeSegment === 'playlists' && (
         <FlatList
           data={playlists}
           keyExtractor={item => item.id}
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
+          contentContainerStyle={{ paddingBottom: bottomPadding }}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
+          ListHeaderComponent={renderQuickEntries}
           renderItem={({ item }) => (
             <PlaylistCard
               playlist={item}
+              variant="row"
               onPress={() =>
                 navigation.navigate('PlaylistDetail', {
                   playlistId: item.id,
@@ -357,9 +346,8 @@ export const LibraryScreen = ({ navigation }: any) => {
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<ListMusic size={42} color={colors.primaryLight} />}
               title="No Playlists Yet"
-              subtitle="Create custom offline playlists to organize your favorite tracks."
+              subtitle="Create a playlist from any song menu."
               actionText="Create Playlist"
               onActionPress={() => setCreatePlaylistModalVisible(true)}
             />
@@ -367,54 +355,58 @@ export const LibraryScreen = ({ navigation }: any) => {
         />
       )}
 
-      {activeTab === 'albums' && (
+      {activeSegment === 'albums' && (
         <FlatList
+          key="albums-grid"
           data={albums}
-          keyExtractor={item => item.id}
           numColumns={2}
-          columnWrapperStyle={styles.columnWrapper}
-          contentContainerStyle={styles.gridContent}
+          keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={[styles.gridContent, { paddingBottom: bottomPadding }]}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
+          ListHeaderComponent={renderQuickEntries}
           renderItem={({ item }) => (
-            <AlbumCard
-              album={item}
-              size={160}
-              onPress={() =>
-                navigation.navigate('AlbumDetail', {
-                  albumId: item.id,
-                  title: item.title,
-                })
-              }
-              onPlayPress={async () => {
-                const albumSongs = await databaseService.getSongsByAlbum(item.title);
-                if (albumSongs.length > 0) {
-                  handlePlaySong(albumSongs[0], albumSongs);
+            <View style={styles.gridCell}>
+              <AlbumCard
+                album={item}
+                size={156}
+                onPress={() =>
+                  navigation.navigate('AlbumDetail', {
+                    albumId: item.id,
+                    title: item.title,
+                  })
                 }
-              }}
-            />
+              />
+            </View>
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<Disc3 size={42} color={colors.secondary} />}
+              icon={<Disc3 size={36} color={colors.textSecondary} />}
               title="No Albums Found"
-              subtitle="Album groupings will appear automatically when music is scanned."
-              actionText="Scan Device Storage"
-              onActionPress={handleScan}
+              subtitle="Scan your device to group songs into albums."
             />
           }
         />
       )}
 
-      {activeTab === 'artists' && (
+      {activeSegment === 'artists' && (
         <FlatList
+          key="artists-grid"
           data={artists}
-          keyExtractor={item => item.id}
           numColumns={3}
-          columnWrapperStyle={styles.columnWrapper}
-          contentContainerStyle={styles.gridContent}
+          keyExtractor={item => item.id}
+          showsVerticalScrollIndicator={false}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={[styles.gridContent, { paddingBottom: bottomPadding }]}
+          onScroll={scrollNav?.handleScroll}
+          scrollEventThrottle={16}
+          ListHeaderComponent={renderQuickEntries}
           renderItem={({ item }) => (
             <ArtistCard
               artist={item}
-              size={90}
+              size={92}
               onPress={() =>
                 navigation.navigate('ArtistDetail', {
                   artistId: item.id,
@@ -425,96 +417,13 @@ export const LibraryScreen = ({ navigation }: any) => {
           )}
           ListEmptyComponent={
             <EmptyState
-              icon={<Mic2 size={42} color={colors.primaryLight} />}
               title="No Artists Found"
-              subtitle="Artists will appear here once audio files are indexed."
-              actionText="Scan Device Storage"
-              onActionPress={handleScan}
+              subtitle="Scan your device to browse by artist."
             />
           }
         />
       )}
 
-      {activeTab === 'recent' && (
-        <FlatList
-          data={recentSongs}
-          keyExtractor={item => item.id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <SongItemCard
-              song={item}
-              isActive={currentSong?.id === item.id}
-              isPlaying={isPlaying}
-              onPress={() => handlePlaySong(item, recentSongs)}
-              onFavoritePress={() => handleToggleFavorite(item)}
-              onOptionsPress={() => {
-                setSelectedSong(item);
-                setOptionsModalVisible(true);
-              }}
-            />
-          )}
-        />
-      )}
-
-      {activeTab === 'favorites' && (
-        <FlatList
-          data={favoriteSongs}
-          keyExtractor={item => item.id}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <SongItemCard
-              song={item}
-              isActive={currentSong?.id === item.id}
-              isPlaying={isPlaying}
-              onPress={() => handlePlaySong(item, favoriteSongs)}
-              onFavoritePress={() => handleToggleFavorite(item)}
-              onOptionsPress={() => {
-                setSelectedSong(item);
-                setOptionsModalVisible(true);
-              }}
-            />
-          )}
-          ListEmptyComponent={
-            <EmptyState
-              icon={<Heart size={42} color={colors.primary} />}
-              title="No Favorites Yet"
-              subtitle="Tap the heart icon on any song to save it to your Favorites."
-            />
-          }
-        />
-      )}
-
-      {activeTab === 'folders' && (
-        <FlatList
-          data={folders}
-          keyExtractor={item => item.path}
-          contentContainerStyle={styles.listContent}
-          renderItem={({ item }) => (
-            <FolderCard
-              folder={item}
-              onPress={() =>
-                navigation.navigate('FolderDetail', {
-                  folderPath: item.path,
-                  folderName: item.name,
-                })
-              }
-            />
-          )}
-          ListEmptyComponent={
-            <EmptyState
-              icon={<FolderIcon size={42} color={colors.secondary} />}
-              title="No Folders Found"
-              subtitle="Music directories will appear after indexing your device."
-              actionText="Scan Device Storage"
-              onActionPress={handleScan}
-            />
-          }
-        />
-      )}
-
-      {/* Modals */}
       <SongOptionsModal
         visible={optionsModalVisible}
         song={selectedSong}
@@ -544,9 +453,6 @@ export const LibraryScreen = ({ navigation }: any) => {
         onCreate={async name => {
           const pl = await databaseService.createPlaylist(name);
           dispatch(addPlaylist(pl));
-          if (selectedSong) {
-            await databaseService.addSongToPlaylist(pl.id, selectedSong.id);
-          }
         }}
       />
     </ArtworkBackground>
@@ -557,74 +463,62 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.sm,
+  },
+  largeTitle: {
+    ...typography.largeTitle,
+  },
   headerActions: {
     flexDirection: 'row',
-    alignItems: 'center',
+    gap: spacing.sm,
   },
-  actionIcon: {
-    padding: 9,
-    marginLeft: 8,
-    borderRadius: 20,
-    borderWidth: 1,
+  segmentWrap: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.md,
   },
-  tabCapsuleOuter: {
-    marginHorizontal: 16,
-    marginVertical: 8,
-    borderRadius: 24,
-    borderWidth: 1,
-    padding: 4,
+  quickEntries: {
+    paddingHorizontal: spacing.screenPadding,
+    gap: spacing.sm,
+    marginBottom: spacing.md,
   },
-  tabContainer: {
-    gap: 4,
-    alignItems: 'center',
-  },
-  tabButton: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
-  },
-  tabButtonIdle: {
-    backgroundColor: 'transparent',
-  },
-  tabText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
-  activeTabText: {
-    fontWeight: '700',
-  },
-  activeTabLabelColor: {
-    color: '#FFFFFF',
-  },
-  sortRow: {
-    marginBottom: 6,
-  },
-  sortChips: {
-    paddingHorizontal: 16,
-    gap: 8,
-  },
-  sortPill: {
+  quickRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 11,
-    paddingVertical: 5,
-    borderRadius: 16,
+    borderRadius: radii.card,
     borderWidth: 1,
-    gap: 5,
+    padding: spacing.sm + 4,
+    gap: spacing.cardGap,
   },
-  sortLabel: {
-    fontSize: 12,
-    fontWeight: '600',
+  quickIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: radii.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  listContent: {
-    paddingBottom: 155,
+  quickText: {
+    flex: 1,
+  },
+  quickTitle: {
+    ...typography.headline,
+  },
+  quickSub: {
+    ...typography.caption,
   },
   gridContent: {
-    paddingHorizontal: 16,
-    paddingBottom: 155,
+    paddingHorizontal: spacing.screenPadding,
   },
-  columnWrapper: {
+  gridRow: {
     justifyContent: 'space-between',
+    marginBottom: spacing.md,
+  },
+  gridCell: {
+    width: '48%',
   },
 });
 

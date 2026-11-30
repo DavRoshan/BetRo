@@ -1,13 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  FlatList,
-  Image,
-} from 'react-native';
-import { Play, Shuffle, Disc3 } from 'lucide-react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { View, Text, StyleSheet, FlatList, Image } from 'react-native';
+import { Play, Shuffle, Disc3, Heart } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { Song } from '../../types';
 import databaseService from '../../database/databaseService';
 import audioService from '../../features/audio/audioService';
@@ -15,8 +11,10 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import WaterButton from '../../components/common/WaterButton';
 import Header from '../../components/common/Header';
+import PrimaryButton from '../../components/common/PrimaryButton';
+import GlassButton from '../../components/common/GlassButton';
+import IconGlassButton from '../../components/common/IconGlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
@@ -24,7 +22,8 @@ import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 export const AlbumDetailScreen = ({ route, navigation }: any) => {
   const { title } = route.params;
   const dispatch = useAppDispatch();
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
   const currentSong = useAppSelector(state => state.player.currentSong);
   const isPlaying = useAppSelector(state => state.player.isPlaying);
   const playlists = useAppSelector(state => state.playlists.playlists);
@@ -42,15 +41,27 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
     load();
   }, [title]);
 
+  const totalMinutes = useMemo(() => {
+    const secs = albumSongs.reduce((acc, s) => acc + (s.duration || 0), 0);
+    return Math.max(1, Math.round(secs / 60));
+  }, [albumSongs]);
+
   const handlePlaySong = async (song: Song) => {
     dispatch(setCurrentSong(song));
     dispatch(setIsPlaying(true));
-    dispatch(setQueue({ songs: albumSongs, startIndex: albumSongs.findIndex(s => s.id === song.id) }));
+    dispatch(
+      setQueue({
+        songs: albumSongs,
+        startIndex: Math.max(0, albumSongs.findIndex(s => s.id === song.id)),
+      })
+    );
     await audioService.playSong(song, albumSongs);
   };
 
   const handleShuffle = async () => {
-    if (albumSongs.length === 0) {return;}
+    if (albumSongs.length === 0) {
+      return;
+    }
     const randomIndex = Math.floor(Math.random() * albumSongs.length);
     await audioService.setShuffleEnabled(true);
     dispatch(setShuffle(true));
@@ -67,26 +78,31 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={firstArtwork} style={styles.container}>
-      <Header
-        title=""
-        showBack
-        onBack={() => navigation.goBack()}
-      />
+      <View style={{ paddingTop: insets.top }}>
+        <Header title="" showBack onBack={() => navigation.goBack()} />
+      </View>
 
       <FlatList
         data={albumSongs}
         keyExtractor={item => item.id}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.listContent}
+        contentContainerStyle={{
+          paddingBottom: insets.bottom + spacing.floatingBottomClearance,
+        }}
         ListHeaderComponent={
           <View style={styles.headerComponent}>
             <View
               style={[
                 styles.artworkContainer,
+                shadows.artwork,
                 {
-                  backgroundColor: colors.glassBackground,
-                  borderColor: colors.glassBorder,
-                  shadowColor: colors.primary,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFill,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
                 },
               ]}
             >
@@ -94,44 +110,37 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
                 <Image
                   source={{ uri: firstArtwork }}
                   style={styles.artwork}
-                  resizeMode="contain"
+                  resizeMode="cover"
                 />
               ) : (
-                <View style={styles.placeholderArtwork}>
-                  <Disc3 size={60} color={colors.primaryLight} />
-                </View>
+                <Disc3 size={64} color={colors.textSecondary} />
               )}
             </View>
 
             <Text style={[styles.albumTitle, { color: colors.textPrimary }]}>{title}</Text>
-            <Text style={[styles.albumArtist, { color: colors.secondary }]}>{artistName}</Text>
-            <Text style={[styles.albumMeta, { color: colors.textMuted }]}>
-              {albumSongs.length} {albumSongs.length === 1 ? 'song' : 'songs'}
+            <Text style={[styles.albumArtist, { color: colors.accent }]}>{artistName}</Text>
+            <Text style={[styles.albumMeta, { color: colors.textSecondary }]}>
+              {albumSongs.length} {albumSongs.length === 1 ? 'song' : 'songs'} • {totalMinutes} min
             </Text>
 
             <View style={styles.buttonRow}>
-              <WaterButton
+              <PrimaryButton
+                title="Play"
+                icon={<Play size={18} color={colors.textPrimary} fill={colors.textPrimary} />}
                 onPress={() => albumSongs.length > 0 && handlePlaySong(albumSongs[0])}
-                rippleColor="rgba(255, 255, 255, 0.45)"
-                style={[styles.playButton, { backgroundColor: colors.primary }]}
-              >
-                <Play size={18} color="#FFFFFF" fill="#FFFFFF" />
-                <Text style={styles.playText}>Play</Text>
-              </WaterButton>
-
-              <WaterButton
-                onPress={handleShuffle}
-                style={[
-                  styles.shuffleButton,
-                  {
-                    backgroundColor: colors.glassBackground,
-                    borderColor: colors.glassBorder,
-                  },
-                ]}
-              >
+                style={styles.mainBtn}
+              />
+              <GlassButton onPress={handleShuffle} style={styles.mainBtn}>
                 <Shuffle size={18} color={colors.textPrimary} />
-                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>Shuffle</Text>
-              </WaterButton>
+                <Text style={[styles.shuffleText, { color: colors.textPrimary }]}>
+                  Shuffle
+                </Text>
+              </GlassButton>
+              <IconGlassButton
+                onPress={() => albumSongs[0] && handleToggleFavorite(albumSongs[0])}
+                accessibilityLabel="Favorite album"
+                icon={<Heart size={20} color={colors.textPrimary} />}
+              />
             </View>
           </View>
         }
@@ -182,78 +191,48 @@ const styles = StyleSheet.create({
   },
   headerComponent: {
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 24,
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.lg,
   },
   artworkContainer: {
-    width: 190,
-    height: 190,
-    borderRadius: 26,
+    width: 260,
+    height: 260,
+    borderRadius: radii.artwork,
+    borderWidth: 1,
     overflow: 'hidden',
-    borderWidth: 1.5,
-    marginBottom: 16,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    elevation: 10,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.md,
   },
   artwork: {
     width: '100%',
     height: '100%',
   },
-  placeholderArtwork: {
-    width: '100%',
-    height: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   albumTitle: {
-    fontSize: 22,
-    fontWeight: '800',
+    ...typography.title,
     textAlign: 'center',
   },
   albumArtist: {
-    fontSize: 15,
-    fontWeight: '600',
-    marginTop: 4,
+    ...typography.headline,
+    marginTop: spacing.xs,
   },
   albumMeta: {
-    fontSize: 12,
-    marginTop: 4,
+    ...typography.caption,
+    marginTop: spacing.xs,
+    marginBottom: spacing.md,
   },
   buttonRow: {
     flexDirection: 'row',
-    marginTop: 18,
-    gap: 12,
-  },
-  playButton: {
-    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 24,
+    gap: spacing.cardGap,
+    width: '100%',
   },
-  playText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    marginLeft: 6,
-  },
-  shuffleButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingVertical: 11,
-    borderRadius: 24,
-    borderWidth: 1,
+  mainBtn: {
+    flex: 1,
+    height: 48,
   },
   shuffleText: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginLeft: 6,
-  },
-  listContent: {
-    paddingBottom: 120,
+    ...typography.bodySemibold,
   },
 });
 

@@ -1,6 +1,7 @@
 import { palette } from './tokens';
 
 export interface ThemeColors {
+  // Core Spec Tokens
   background: string;
   backgroundElevated: string;
   secondaryBackground: string;
@@ -11,55 +12,62 @@ export interface ThemeColors {
   cardBorder: string;
   solidSurface: string;
 
+  // Glass Tokens
+  glassFill: string;
+  glassFillStrong: string;
+  glassDock: string;
+  glassBorderLight: string;
+  glassBorderDim: string;
+  glassBackground: string;
+  glassStrong: string;
+  glassBorder: string;
+  glassBorderTop: string;
+  glassBorderBottom: string;
+  glassSpecular: string;
+
+  // Accents
   accent: string;
+  accentGlow: string;
+  accentSoft: string;
   primary: string;
   primaryDark: string;
   primaryLight: string;
   primaryGlow: string;
-
   secondary: string;
   secondaryDark: string;
   secondaryLight: string;
   secondaryGlow: string;
 
+  // Semantic Accents
   accentPink: string;
   accentEmerald: string;
   accentAmber: string;
   accentRose: string;
   accentIndigo: string;
-  accentCyan: string;
-  accentPurple: string;
-  accentOrange: string;
   accentTeal: string;
+  accentPurple: string;
 
+  // Text Hierarchy
   textPrimary: string;
   textSecondary: string;
   textTertiary: string;
   textMuted: string;
   textDisabled: string;
 
+  // Scrims & Overlays
   border: string;
   borderLight: string;
   divider: string;
   overlay: string;
-  scrimTop: string;
-  scrimMid: string;
-  scrimBottom: string;
-  glassFill: string;
-  glassFillStrong: string;
-  glassBackground: string;
-  glassStrong: string;
-  glassBorder: string;
-  glassBorderLight: string;
-  glassBorderDim: string;
-  glassBorderTop: string;
-  glassBorderBottom: string;
-  glassSpecular: string;
+  scrimLight: string;
+  scrimMedium: string;
+  scrimDark: string;
   orbPrimary: string;
   orbSecondary: string;
   waterRipple: string;
   shadowColor: string;
 
+  // Playback & Navigation
   playerProgressTrack: string;
   playerProgressActive: string;
   activeTabIcon: string;
@@ -77,62 +85,61 @@ export const darkColors: ThemeColors = {
   cardBorder: palette.glassBorderLight,
   solidSurface: palette.backgroundElevated,
 
+  glassFill: palette.glassFill,
+  glassFillStrong: palette.glassFillStrong,
+  glassDock: palette.glassDock,
+  glassBorderLight: palette.glassBorderLight,
+  glassBorderDim: palette.glassBorderDim,
+  glassBackground: palette.glassFill,
+  glassStrong: palette.glassFillStrong,
+  glassBorder: palette.glassBorderLight,
+  glassBorderTop: palette.glassBorderLight,
+  glassBorderBottom: palette.glassBorderDim,
+  glassSpecular: palette.glassBorderLight,
+
   accent: palette.accent,
+  accentGlow: palette.accentGlow,
+  accentSoft: palette.accentSoft,
   primary: palette.accent,
-  primaryDark: palette.accentDark,
-  primaryLight: palette.accentLight,
+  primaryDark: palette.accent,
+  primaryLight: palette.coral,
   primaryGlow: palette.accentGlow,
-
   secondary: palette.accent,
-  secondaryDark: palette.accentDark,
-  secondaryLight: palette.accentLight,
-  secondaryGlow: palette.accentGlow,
+  secondaryDark: palette.accent,
+  secondaryLight: palette.coral,
+  secondaryGlow: palette.accentSoft,
 
-  accentPink: palette.pink,
+  accentPink: palette.accent,
   accentEmerald: palette.emerald,
   accentAmber: palette.amber,
-  accentRose: palette.accent,
+  accentRose: palette.coral,
   accentIndigo: palette.indigo,
-  accentCyan: palette.cyan,
-  accentPurple: palette.purple,
-  accentOrange: palette.orange,
   accentTeal: palette.teal,
+  accentPurple: palette.purple,
 
   textPrimary: palette.textPrimary,
   textSecondary: palette.textSecondary,
   textTertiary: palette.textTertiary,
-  textMuted: palette.textTertiary,
+  textMuted: palette.textSecondary,
   textDisabled: palette.textTertiary,
 
-  border: palette.glassBorderDim,
+  border: palette.glassBorderLight,
   borderLight: palette.glassBorderLight,
   divider: palette.glassBorderDim,
   overlay: palette.overlay,
-  scrimTop: palette.scrimTop,
-  scrimMid: palette.scrimMid,
-  scrimBottom: palette.scrimBottom,
-  glassFill: palette.glassFill,
-  glassFillStrong: palette.glassFillStrong,
-  glassBackground: palette.glassFill,
-  glassStrong: palette.glassFillStrong,
-  glassBorder: palette.glassBorderLight,
-  glassBorderLight: palette.glassBorderLight,
-  glassBorderDim: palette.glassBorderDim,
-  glassBorderTop: palette.glassBorderLight,
-  glassBorderBottom: palette.glassBorderDim,
-  glassSpecular: palette.glassBorderLight,
-  orbPrimary: palette.accentGlow,
-  orbSecondary: 'rgba(94, 92, 230, 0.16)',
-  waterRipple: palette.ripple,
-  shadowColor: '#000000',
+  scrimLight: palette.scrimLight,
+  scrimMedium: palette.scrimMedium,
+  scrimDark: palette.scrimDark,
+  orbPrimary: palette.accentSoft,
+  orbSecondary: 'rgba(94,92,230,0.16)',
+  waterRipple: palette.whiteSoft,
+  shadowColor: palette.shadow,
 
-  playerProgressTrack: 'rgba(255, 255, 255, 0.18)',
+  playerProgressTrack: palette.glassFillStrong,
   playerProgressActive: palette.accent,
   activeTabIcon: palette.accent,
   inactiveTabIcon: palette.textSecondary,
 };
 
-// Dark-only strict spec alias (kept as lightColors export for store compatibility)
 export const lightColors: ThemeColors = darkColors;
-
 export const colors = darkColors;

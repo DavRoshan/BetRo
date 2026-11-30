@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { View, StyleSheet, Dimensions } from 'react-native';
 import Svg, { Path, Defs, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../theme/useTheme';
+import { radii } from '../../theme/tokens';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
@@ -102,7 +103,7 @@ export const WaterWaveVisualizer: React.FC<WaterWaveVisualizerProps> = ({
         <Path d={wave2} fill="url(#waterGrad2)" />
         <Path
           d={wave3}
-          fill={isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(14, 165, 233, 0.18)'}
+          fill={colors.glassFillStrong}
         />
       </Svg>
     </View>
@@ -112,7 +113,7 @@ export const WaterWaveVisualizer: React.FC<WaterWaveVisualizerProps> = ({
 const styles = StyleSheet.create({
   container: {
     overflow: 'hidden',
-    borderRadius: 16,
+    borderRadius: radii.md,
   },
 });
 

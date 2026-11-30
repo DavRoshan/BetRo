@@ -16,9 +16,7 @@ export const useTheme = (): {
   const [reduceTransparency, setReduceTransparency] = useState(false);
 
   useEffect(() => {
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then(setReduceMotion)
-      .catch(() => {});
+    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
     AccessibilityInfo.isReduceTransparencyEnabled?.()
       .then(setReduceTransparency)
       .catch(() => {});
@@ -38,7 +36,6 @@ export const useTheme = (): {
     };
   }, []);
 
-  // Dark Liquid Glass theme only per strict spec
   const resolvedColors: ThemeColors = reduceTransparency
     ? {
         ...darkColors,

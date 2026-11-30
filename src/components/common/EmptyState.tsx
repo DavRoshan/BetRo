@@ -20,15 +20,18 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   actionText,
   onActionPress,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <View style={styles.container}>
       <View
         style={[
           styles.iconCircle,
+          shadows.glass,
           {
-            backgroundColor: colors.glassFill,
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassFill,
             borderTopColor: colors.glassBorderLight,
             borderLeftColor: colors.glassBorderLight,
             borderRightColor: colors.glassBorderDim,
@@ -40,9 +43,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       {subtitle && (
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-          {subtitle}
-        </Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{subtitle}</Text>
       )}
       {actionText && onActionPress && (
         <PrimaryButton title={actionText} onPress={onActionPress} />
@@ -64,9 +65,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.screenPadding,
+    marginBottom: spacing.lg,
     borderWidth: 1,
-    ...shadows.glass,
   },
   title: {
     ...typography.headline,
@@ -76,9 +76,9 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.body,
     textAlign: 'center',
-    lineHeight: 21,
+    lineHeight: 20,
     maxWidth: 280,
-    marginBottom: spacing.screenPadding,
+    marginBottom: spacing.lg,
   },
 });
 

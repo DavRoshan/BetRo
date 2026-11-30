@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Text, StyleSheet, View } from 'react-native';
+import { Animated, StyleSheet, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Search, Library, Settings } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
+import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
 import WaterButton from '../../components/common/WaterButton';
 
 const TAB_META: Record<string, { label: string; Icon: any }> = {
@@ -15,58 +16,76 @@ const TAB_META: Record<string, { label: string; Icon: any }> = {
 };
 
 /**
- * iOS 26 style floating Liquid Glass capsule dock (66px height, 18px side margin,
- * 420px max-width centered on tablets) with a liquid-stretching sliding pill,
- * icon bounce, and hide-on-scroll behavior.
+ * Apple Music-inspired Floating Liquid Glass Bottom Navigation Bar.
+ * Centered floating pill capsule with 4 tabs (Home, Search, Library, Settings),
+ * spring-animated sliding glass indicator, icon scale, label fade, and safe-area support.
  */
 export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   state,
   navigation,
 }) => {
-  const { colors, isDark, reduceMotion } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
   const scrollNav = useScrollNav();
   const insets = useSafeAreaInsets();
-  const bottomMargin = insets.bottom + 12;
+  const bottomMargin = Math.max(insets.bottom, 4) + spacing.navBarBottomOffset;
   const [barWidth, setBarWidth] = useState(0);
+
   const indicatorX = useRef(new Animated.Value(0)).current;
   const indicatorStretch = useRef(new Animated.Value(1)).current;
-  const iconBounce = useRef(state.routes.map(() => new Animated.Value(1))).current;
+  const tabFocusAnims = useRef(
+    state.routes.map((_, idx) => new Animated.Value(idx === state.index ? 1 : 0))
+  ).current;
 
   const tabCount = state.routes.length || 4;
-  const innerWidth = Math.max(0, barWidth - 12);
+  const innerPadding = 6;
+  const innerWidth = Math.max(0, barWidth - innerPadding * 2);
   const pillWidth = innerWidth / tabCount;
 
   useEffect(() => {
-    if (pillWidth <= 0) {return;}
-    const targetX = state.index * pillWidth;
-    if (reduceMotion) {
-      indicatorX.setValue(targetX);
-      indicatorStretch.setValue(1);
-      return;
+    if (pillWidth > 0) {
+      const targetX = state.index * pillWidth;
+      if (reduceMotion) {
+        indicatorX.setValue(targetX);
+        indicatorStretch.setValue(1);
+      } else {
+        Animated.parallel([
+          Animated.spring(indicatorX, {
+            toValue: targetX,
+            useNativeDriver: true,
+            tension: glassTokens.springTension,
+            friction: glassTokens.springFriction,
+          }),
+          Animated.sequence([
+            Animated.timing(indicatorStretch, {
+              toValue: 1.1,
+              duration: 120,
+              useNativeDriver: true,
+            }),
+            Animated.spring(indicatorStretch, {
+              toValue: 1,
+              useNativeDriver: true,
+              tension: glassTokens.springTension,
+              friction: 14,
+            }),
+          ]),
+        ]).start();
+      }
     }
 
-    Animated.parallel([
-      Animated.spring(indicatorX, {
-        toValue: targetX,
-        useNativeDriver: true,
-        tension: 220,
-        friction: 18,
-      }),
-      Animated.sequence([
-        Animated.timing(indicatorStretch, {
-          toValue: 1.14,
-          duration: 130,
+    tabFocusAnims.forEach((anim, idx) => {
+      const target = idx === state.index ? 1 : 0;
+      if (reduceMotion) {
+        anim.setValue(target);
+      } else {
+        Animated.spring(anim, {
+          toValue: target,
           useNativeDriver: true,
-        }),
-        Animated.spring(indicatorStretch, {
-          toValue: 1,
-          useNativeDriver: true,
-          tension: 240,
-          friction: 14,
-        }),
-      ]),
-    ]).start();
-  }, [state.index, pillWidth, reduceMotion, indicatorX, indicatorStretch]);
+          tension: glassTokens.springTension,
+          friction: glassTokens.springFriction,
+        }).start();
+      }
+    });
+  }, [state.index, pillWidth, reduceMotion, indicatorX, indicatorStretch, tabFocusAnims]);
 
   return (
     <View
@@ -77,29 +96,24 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
         onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.outerBar,
+          shadows.glass,
           {
-            backgroundColor: colors.glassStrong,
-            borderTopColor: colors.glassBorderTop,
-            borderLeftColor: colors.glassBorderTop,
-            borderRightColor: colors.glassBorderBottom,
-            borderBottomColor: colors.glassBorderBottom,
-            shadowColor: colors.shadowColor,
-            transform: [
-              {
-                translateY:
-                  !reduceMotion && scrollNav ? scrollNav.tabBarTranslateY : 0,
-              },
-            ],
+            backgroundColor: reduceTransparency
+              ? colors.backgroundElevated
+              : colors.glassDock,
+            borderTopColor: colors.glassBorderLight,
+            borderLeftColor: colors.glassBorderLight,
+            borderRightColor: colors.glassBorderDim,
+            borderBottomColor: colors.glassBorderDim,
           },
         ]}
       >
-        <View
-          pointerEvents="none"
-          style={[
-            styles.topSheen,
-            isDark ? styles.topSheenDark : styles.topSheenLight,
-          ]}
-        />
+        {!reduceTransparency && (
+          <View
+            pointerEvents="none"
+            style={[styles.topReflection, { backgroundColor: colors.glassFill }]}
+          />
+        )}
 
         {pillWidth > 0 && (
           <Animated.View
@@ -108,8 +122,11 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
               styles.slidingPill,
               {
                 width: pillWidth,
-                backgroundColor: colors.primaryGlow,
-                borderColor: colors.glassBorderTop,
+                backgroundColor: colors.glassFillStrong,
+                borderTopColor: colors.glassBorderLight,
+                borderLeftColor: colors.glassBorderLight,
+                borderRightColor: colors.glassBorderDim,
+                borderBottomColor: colors.glassBorderDim,
                 transform: [
                   { translateX: indicatorX },
                   { scaleX: indicatorStretch },
@@ -123,18 +140,23 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
           const isFocused = state.index === index;
           const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
           const Icon = meta.Icon;
+          const focusAnim = tabFocusAnims[index];
+
+          const iconScale = focusAnim
+            ? focusAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [1, 1.08],
+            })
+            : 1;
+          const labelOpacity = focusAnim
+            ? focusAnim.interpolate({
+              inputRange: [0, 1],
+              outputRange: [0.72, 1],
+            })
+            : 1;
 
           const onPress = () => {
             scrollNav?.showTabBar();
-            if (!reduceMotion && iconBounce[index]) {
-              iconBounce[index].setValue(0.84);
-              Animated.spring(iconBounce[index], {
-                toValue: 1,
-                useNativeDriver: true,
-                tension: 280,
-                friction: 12,
-              }).start();
-            }
             const event = navigation.emit({
               type: 'tabPress',
               target: route.key,
@@ -149,33 +171,31 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
             <WaterButton
               key={route.key}
               onPress={onPress}
-              scaleTo={0.95}
+              scaleTo={0.96}
               haptic
+              accessibilityLabel={meta.label}
               style={styles.tabItem}
             >
-              <Animated.View
-                style={{
-                  transform: [{ scale: iconBounce[index] || 1 }],
-                }}
-              >
+              <Animated.View style={{ transform: [{ scale: iconScale }] }}>
                 <Icon
-                  size={20}
-                  color={isFocused ? colors.activeTabIcon : colors.inactiveTabIcon}
-                  strokeWidth={isFocused ? 2.5 : 1.8}
+                  size={22}
+                  color={isFocused ? colors.accent : colors.textSecondary}
+                  fill={isFocused ? colors.accentSoft : 'transparent'}
+                  strokeWidth={isFocused ? 2.2 : 1.8}
                 />
               </Animated.View>
-              <Text
+              <Animated.Text
                 style={[
                   styles.tabLabel,
-                  isFocused ? styles.tabLabelFocused : styles.tabLabelDefault,
                   {
-                    color: isFocused ? colors.activeTabIcon : colors.inactiveTabIcon,
+                    opacity: labelOpacity,
+                    color: isFocused ? colors.accent : colors.textSecondary,
                   },
                 ]}
                 numberOfLines={1}
               >
                 {meta.label}
-              </Text>
+              </Animated.Text>
             </WaterButton>
           );
         })}
@@ -187,44 +207,36 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
 const styles = StyleSheet.create({
   dockHost: {
     position: 'absolute',
-    left: 18,
-    right: 18,
+    left: spacing.navBarSideMargin,
+    right: spacing.navBarSideMargin,
     alignItems: 'center',
+    zIndex: 50,
   },
   outerBar: {
     width: '100%',
-    maxWidth: 420,
-    height: 66,
+    maxWidth: spacing.navBarMaxWidth,
+    height: spacing.navBarHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 34,
+    borderRadius: radii.pill,
     borderWidth: 1,
     padding: 6,
     overflow: 'hidden',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.28,
-    shadowRadius: 20,
-    elevation: 14,
   },
-  topSheen: {
+  topReflection: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: '45%',
-  },
-  topSheenDark: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-  },
-  topSheenLight: {
-    backgroundColor: 'rgba(255, 255, 255, 0.45)',
+    height: '44%',
+    opacity: 0.45,
   },
   slidingPill: {
     position: 'absolute',
     top: 6,
     bottom: 6,
     left: 6,
-    borderRadius: 28,
+    borderRadius: radii.pill,
     borderWidth: 1,
   },
   tabItem: {
@@ -232,17 +244,11 @@ const styles = StyleSheet.create({
     height: 54,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 28,
+    borderRadius: radii.pill,
   },
   tabLabel: {
-    fontSize: 11,
-    marginTop: 3,
-  },
-  tabLabelFocused: {
-    fontWeight: '700',
-  },
-  tabLabelDefault: {
-    fontWeight: '600',
+    ...typography.tabLabel,
+    marginTop: 2,
   },
 });
 

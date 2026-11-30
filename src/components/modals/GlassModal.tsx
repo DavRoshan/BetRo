@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
+import { radii, shadows, spacing } from '../../theme/tokens';
 
 interface GlassModalProps {
   visible: boolean;
@@ -17,7 +18,7 @@ interface GlassModalProps {
 }
 
 /**
- * Reusable centered frosted Liquid Glass dialog modal.
+ * Spec GlassModal / Dialog: glass recipe, radius 28.
  */
 export const GlassModal: React.FC<GlassModalProps> = ({
   visible,
@@ -25,7 +26,7 @@ export const GlassModal: React.FC<GlassModalProps> = ({
   children,
   cardStyle,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
 
   return (
     <Modal
@@ -40,9 +41,15 @@ export const GlassModal: React.FC<GlassModalProps> = ({
             <View
               style={[
                 styles.card,
+                shadows.glass,
                 {
-                  backgroundColor: colors.glassStrong,
-                  borderColor: colors.glassBorder,
+                  backgroundColor: reduceTransparency
+                    ? colors.backgroundElevated
+                    : colors.glassFillStrong,
+                  borderTopColor: colors.glassBorderLight,
+                  borderLeftColor: colors.glassBorderLight,
+                  borderRightColor: colors.glassBorderDim,
+                  borderBottomColor: colors.glassBorderDim,
                 },
                 cardStyle,
               ]}
@@ -61,12 +68,13 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 24,
+    padding: spacing.lg,
   },
   card: {
     width: '100%',
-    borderRadius: 28,
-    padding: 24,
+    maxWidth: 420,
+    borderRadius: radii.modal,
+    padding: spacing.lg,
     borderWidth: 1,
   },
 });

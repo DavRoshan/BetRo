@@ -11,7 +11,7 @@ interface SkeletonBoxProps {
 }
 
 /**
- * Shimmering Liquid Glass placeholder block.
+ * Shimmering glass placeholder respecting reduceMotion and reduceTransparency.
  */
 export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
   width = '100%',
@@ -19,21 +19,24 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
   borderRadius = radii.sm,
   style,
 }) => {
-  const { colors, reduceMotion } = useTheme();
+  const { colors, reduceMotion, reduceTransparency } = useTheme();
   const pulse = useRef(new Animated.Value(0.45)).current;
 
   useEffect(() => {
-    if (reduceMotion) {return;}
+    if (reduceMotion) {
+      pulse.setValue(0.6);
+      return;
+    }
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, {
           toValue: 0.9,
-          duration: 900,
+          duration: 850,
           useNativeDriver: true,
         }),
         Animated.timing(pulse, {
           toValue: 0.45,
-          duration: 900,
+          duration: 850,
           useNativeDriver: true,
         }),
       ])
@@ -49,7 +52,9 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
           width,
           height,
           borderRadius,
-          backgroundColor: colors.glassFillStrong,
+          backgroundColor: reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFillStrong,
           opacity: pulse,
         },
         style,
@@ -58,43 +63,52 @@ export const SkeletonBox: React.FC<SkeletonBoxProps> = ({
   );
 };
 
-export const SkeletonCard: React.FC = () => (
-  <View style={styles.cardWrap}>
-    <SkeletonBox width={160} height={160} borderRadius={radii.artwork} />
-    <SkeletonBox width={128} height={14} borderRadius={radii.thumb} style={styles.mtSm} />
-    <SkeletonBox width={88} height={12} borderRadius={radii.thumb} style={styles.mtXs} />
+export const SkeletonList: React.FC<{ count?: number }> = ({ count = 5 }) => (
+  <View style={styles.list}>
+    {Array.from({ length: count }).map((_, index) => (
+      <View key={index} style={styles.row}>
+        <SkeletonBox width={56} height={56} borderRadius={radii.thumbnail} />
+        <View style={styles.rowText}>
+          <SkeletonBox width="68%" height={16} borderRadius={radii.thumbnail} />
+          <SkeletonBox width="44%" height={12} borderRadius={radii.thumbnail} />
+        </View>
+      </View>
+    ))}
   </View>
 );
 
-export const SkeletonSongRow: React.FC = () => (
-  <View style={styles.rowWrap}>
-    <SkeletonBox width={56} height={56} borderRadius={radii.thumb} />
-    <View style={styles.rowMeta}>
-      <SkeletonBox width="68%" height={16} borderRadius={radii.thumb} />
-      <SkeletonBox width="42%" height={12} borderRadius={radii.thumb} style={styles.mtXs} />
-    </View>
+export const SkeletonCardRow: React.FC<{ count?: number }> = ({ count = 3 }) => (
+  <View style={styles.cardRow}>
+    {Array.from({ length: count }).map((_, index) => (
+      <View key={index} style={styles.cardItem}>
+        <SkeletonBox width={160} height={160} borderRadius={radii.artwork} />
+        <SkeletonBox width={132} height={14} borderRadius={radii.thumbnail} />
+        <SkeletonBox width={96} height={12} borderRadius={radii.thumbnail} />
+      </View>
+    ))}
   </View>
 );
 
 const styles = StyleSheet.create({
-  cardWrap: {
-    width: 160,
-    marginRight: spacing.cardGap,
+  list: {
+    gap: spacing.cardGap,
   },
-  rowWrap: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.screenPadding,
+    gap: spacing.cardGap,
   },
-  rowMeta: {
+  rowText: {
     flex: 1,
-    marginLeft: spacing.md,
+    gap: spacing.sm,
   },
-  mtSm: {
-    marginTop: spacing.sm,
+  cardRow: {
+    flexDirection: 'row',
+    gap: spacing.cardGap,
   },
-  mtXs: {
-    marginTop: spacing.xs,
+  cardItem: {
+    gap: spacing.sm,
   },
 });
+
+export default SkeletonBox;

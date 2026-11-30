@@ -27,10 +27,10 @@ export const Header: React.FC<HeaderProps> = ({
       <View style={styles.left}>
         {showBack && (
           <IconGlassButton
-            onPress={onBack}
             icon={<ChevronLeft size={20} color={colors.textPrimary} />}
+            onPress={onBack}
+            accessibilityLabel="Back"
             style={styles.backButton}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
           />
         )}
         <View style={styles.titleWrap}>
@@ -58,7 +58,6 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
     paddingVertical: spacing.sm + 4,
-    backgroundColor: 'transparent',
   },
   left: {
     flexDirection: 'row',
@@ -66,7 +65,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   backButton: {
-    marginRight: spacing.md,
+    marginRight: spacing.cardGap,
   },
   titleWrap: {
     flex: 1,
@@ -76,7 +75,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     ...typography.caption,
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
   right: {
     flexDirection: 'row',

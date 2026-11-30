@@ -1,42 +1,33 @@
 import React from 'react';
-import {
-  StyleProp,
-  StyleSheet,
-  ViewStyle,
-  Insets,
-  GestureResponderEvent,
-  Text,
-} from 'react-native';
+import { StyleProp, StyleSheet, ViewStyle, Insets, GestureResponderEvent } from 'react-native';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { radii, shadows, spacing } from '../../theme/tokens';
 import WaterButton from './WaterButton';
 
 interface GlassButtonProps {
-  children?: React.ReactNode;
-  title?: string;
-  icon?: React.ReactNode;
+  children: React.ReactNode;
   onPress?: (event: GestureResponderEvent) => void;
   variant?: 'glass' | 'accent';
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   hitSlop?: Insets;
+  accessibilityLabel?: string;
 }
 
 /**
- * Secondary Liquid Glass pill button: height 44, horizontal padding 20,
- * glass fill, 1px gradient border, white 15px semibold text.
+ * Spec GlassButton (secondary): pill, glassFill, 1px gradient border,
+ * height 44, horizontal padding 20.
  */
 export const GlassButton: React.FC<GlassButtonProps> = ({
   children,
-  title,
-  icon,
   onPress,
   variant = 'glass',
   disabled = false,
   style,
   hitSlop,
+  accessibilityLabel,
 }) => {
-  const { colors } = useTheme();
+  const { colors, reduceTransparency } = useTheme();
   const isAccent = variant === 'accent';
 
   return (
@@ -44,50 +35,42 @@ export const GlassButton: React.FC<GlassButtonProps> = ({
       onPress={onPress}
       disabled={disabled}
       hitSlop={hitSlop}
-      glossy
+      glossy={!reduceTransparency}
       haptic
+      accessibilityLabel={accessibilityLabel}
       rippleColor={isAccent ? colors.waterRipple : undefined}
       style={[
         styles.base,
-        {
-          backgroundColor: isAccent ? colors.accent : colors.glassFill,
-          borderTopColor: isAccent ? colors.glassBorderLight : colors.glassBorderLight,
-          borderLeftColor: isAccent ? colors.glassBorderLight : colors.glassBorderLight,
-          borderRightColor: isAccent ? colors.primaryDark : colors.glassBorderDim,
-          borderBottomColor: isAccent ? colors.primaryDark : colors.glassBorderDim,
-        },
         isAccent ? shadows.accentGlow : shadows.glass,
-        disabled && styles.disabled,
+        {
+          backgroundColor: isAccent
+            ? colors.accent
+            : reduceTransparency
+            ? colors.backgroundElevated
+            : colors.glassFill,
+          borderTopColor: colors.glassBorderLight,
+          borderLeftColor: colors.glassBorderLight,
+          borderRightColor: isAccent ? colors.accent : colors.glassBorderDim,
+          borderBottomColor: isAccent ? colors.accent : colors.glassBorderDim,
+        },
         style,
       ]}
     >
-      {icon}
-      {title ? (
-        <Text style={[styles.label, { color: colors.textPrimary }]}>{title}</Text>
-      ) : (
-        children
-      )}
+      {children}
     </WaterButton>
   );
 };
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
-    minWidth: glassTokens.minTouchSize,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.sm,
     borderRadius: radii.pill,
     borderWidth: 1,
+    height: 44,
     paddingHorizontal: spacing.screenPadding,
-  },
-  label: {
-    ...typography.bodySemibold,
-  },
-  disabled: {
-    opacity: glassTokens.disabledOpacity,
+    gap: spacing.sm,
   },
 });
 

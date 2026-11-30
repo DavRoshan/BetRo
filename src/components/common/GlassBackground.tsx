@@ -9,25 +9,21 @@ interface GlassBackgroundProps {
 }
 
 /**
- * Full-screen Liquid Glass dark canvas (#08090D) with subtle ambient depth orbs.
+ * Full-screen dark Liquid Glass canvas (#08090D) with subtle ambient depth orbs.
  */
 export const GlassBackground: React.FC<GlassBackgroundProps> = ({ children, style }) => {
-  const { colors, reduceTransparency } = useTheme();
+  const { colors } = useTheme();
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }, style]}>
-      {!reduceTransparency && (
-        <>
-          <View
-            pointerEvents="none"
-            style={[styles.orbTopRight, { backgroundColor: colors.orbPrimary }]}
-          />
-          <View
-            pointerEvents="none"
-            style={[styles.orbBottomLeft, { backgroundColor: colors.orbSecondary }]}
-          />
-        </>
-      )}
+      <View
+        pointerEvents="none"
+        style={[styles.orbTopRight, { backgroundColor: colors.orbPrimary }]}
+      />
+      <View
+        pointerEvents="none"
+        style={[styles.orbBottomLeft, { backgroundColor: colors.orbSecondary }]}
+      />
       {children}
     </View>
   );
