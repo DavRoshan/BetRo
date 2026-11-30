@@ -250,12 +250,12 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
           pointerEvents="none"
           style={[
             styles.dropletRing,
+            styles.dropletOuterRing,
             {
               width: maxDim,
               height: maxDim,
               left: touchOrigin.x - maxDim / 2,
               top: touchOrigin.y - maxDim / 2,
-              backgroundColor: 'transparent',
               borderColor: colors.waterRippleEdge,
               opacity: ring2Opacity,
               transform: [{ scale: ring2Scale }],
@@ -291,6 +291,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     borderRadius: radii.pill,
     borderWidth: 1,
+  },
+  dropletOuterRing: {
+    backgroundColor: 'transparent',
   },
 });
 

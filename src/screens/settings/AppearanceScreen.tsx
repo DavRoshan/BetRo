@@ -199,10 +199,10 @@ export const AppearanceScreen = ({ navigation }: any) => {
                     haptic
                     style={[
                       styles.swatch,
+                      selected ? styles.swatchSelected : styles.swatchIdle,
                       {
                         backgroundColor: hex,
                         borderColor: selected ? colors.textPrimary : colors.glassBorderDim,
-                        borderWidth: selected ? 2.5 : 1,
                       },
                     ]}
                   >
@@ -548,6 +548,12 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: radii.pill,
+  },
+  swatchSelected: {
+    borderWidth: 2.5,
+  },
+  swatchIdle: {
+    borderWidth: 1,
   },
   hexRow: {
     flexDirection: 'row',

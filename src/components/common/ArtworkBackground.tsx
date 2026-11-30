@@ -118,10 +118,11 @@ export const ArtworkBackground: React.FC<ArtworkBackgroundProps> = ({
               style={[
                 appearance.fadeDirection === 'edges'
                   ? styles.edgeScrim
-                  : styles.bottomScrim,
+                  : isDark
+                  ? styles.bottomScrimDark
+                  : styles.bottomScrimLight,
                 {
                   backgroundColor: colors.background,
-                  opacity: isDark ? 0.78 : 0.85,
                 },
               ]}
             />
@@ -156,12 +157,21 @@ const styles = StyleSheet.create({
   backdropTint: {
     ...StyleSheet.absoluteFillObject,
   },
-  bottomScrim: {
+  bottomScrimDark: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     height: '48%',
+    opacity: 0.78,
+  },
+  bottomScrimLight: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    height: '48%',
+    opacity: 0.85,
   },
   edgeScrim: {
     ...StyleSheet.absoluteFillObject,
