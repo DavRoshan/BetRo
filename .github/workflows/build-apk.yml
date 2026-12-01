@@ -91,7 +91,7 @@ jobs:
         if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v')
         with:
           tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'v1.0.0' }}
-          name: "Rosh v1.0.0 Android APK"
+          name: "Rosh v1.0.0 (Build #${{ github.run_number }})"
           make_latest: true
           body: |
             ### 🎧 Rosh — 100% Offline Music Player (Apple Music Liquid Glass)

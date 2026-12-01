@@ -130,7 +130,8 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
             <View style={styles.buttonRow}>
               <PrimaryButton
                 title="Play"
-                icon={<Play size={18} color={colors.textPrimary} fill={colors.textPrimary} />}
+                inverted
+                icon={<Play size={18} color={colors.background} fill={colors.background} />}
                 onPress={() => albumSongs.length > 0 && handlePlaySong(albumSongs[0])}
                 style={styles.mainBtn}
               />

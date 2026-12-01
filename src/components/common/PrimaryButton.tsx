@@ -16,14 +16,15 @@ interface PrimaryButtonProps {
   icon?: React.ReactNode;
   onPress?: (event: GestureResponderEvent) => void;
   dynamicAccent?: string;
+  inverted?: boolean;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }
 
 /**
- * Spec PrimaryButton: pill, solid accent (or dynamicAccent), white bold text,
- * soft accent-colored glow, height 48.
+ * Spec PrimaryButton: pill, solid accent (or inverted high-contrast white/dark pill),
+ * bold text, soft glow, height 48.
  */
 export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   title,
@@ -31,12 +32,14 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
   icon,
   onPress,
   dynamicAccent,
+  inverted = false,
   disabled = false,
   style,
   accessibilityLabel,
 }) => {
   const { colors } = useTheme();
-  const fill = dynamicAccent || colors.accent;
+  const fill = inverted ? colors.textPrimary : dynamicAccent || colors.accent;
+  const labelColor = inverted ? colors.background : colors.textPrimary;
 
   return (
     <WaterButton
@@ -62,7 +65,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
     >
       {icon}
       {title ? (
-        <Text style={[styles.label, { color: colors.textPrimary }]}>{title}</Text>
+        <Text style={[styles.label, { color: labelColor }]}>{title}</Text>
       ) : (
         children
       )}

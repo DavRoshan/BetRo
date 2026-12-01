@@ -144,7 +144,8 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
               <View style={styles.actionRow}>
                 <PrimaryButton
                   title="Play"
-                  icon={<Play size={18} color={colors.textPrimary} fill={colors.textPrimary} />}
+                  inverted
+                  icon={<Play size={18} color={colors.background} fill={colors.background} />}
                   onPress={() => handlePlaySong(playlistSongs[0])}
                   style={styles.mainBtn}
                 />
