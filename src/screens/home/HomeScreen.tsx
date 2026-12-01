@@ -243,8 +243,8 @@ export const HomeScreen = ({ navigation }: any) => {
           </View>
         )}
 
-        {/* 3. Made For You (85% width, radius 28 featured cards) */}
-        <View style={styles.section}>
+        {/* 3. Made For You (Stitch Tall Featured Cards) */}
+        <StaggerReveal index={2} style={styles.section}>
           <SectionHeader title="Made For You" />
           <ScrollView
             horizontal
@@ -283,35 +283,57 @@ export const HomeScreen = ({ navigation }: any) => {
                   pointerEvents="none"
                   style={[styles.featuredScrim, { backgroundColor: colors.scrimMedium }]}
                 />
+                <View style={styles.featuredTopRow}>
+                  <View
+                    style={[
+                      styles.featuredTagPill,
+                      {
+                        backgroundColor: colors.glassFillStrong,
+                        borderColor: colors.glassBorderLight,
+                      },
+                    ]}
+                  >
+                    <View style={[styles.greetingDot, { backgroundColor: colors.accent }]} />
+                    <Text style={[styles.featuredEyebrow, { color: colors.textPrimary }]}>
+                      {card.eyebrow}
+                    </Text>
+                  </View>
+                </View>
                 <View style={styles.featuredContent}>
-                  <Text style={[styles.featuredEyebrow, { color: colors.accent }]}>
-                    {card.eyebrow}
-                  </Text>
-                  <Text style={[styles.featuredTitle, { color: colors.textPrimary }]}>
-                    {card.title}
-                  </Text>
-                  <Text style={[styles.featuredSubtitle, { color: colors.textSecondary }]}>
-                    {card.subtitle}
-                  </Text>
-                  <View style={styles.featuredActions}>
-                    <PrimaryButton
-                      title="Play"
-                      icon={<Play size={16} color={colors.textPrimary} fill={colors.textPrimary} />}
-                      onPress={card.onPlay}
-                      style={styles.featuredBtn}
-                    />
-                    <GlassButton onPress={card.onShuffle} style={styles.featuredBtn}>
-                      <Shuffle size={16} color={colors.textPrimary} />
-                      <Text style={[styles.glassBtnLabel, { color: colors.textPrimary }]}>
-                        Shuffle
+                  <View style={styles.featuredBottomRow}>
+                    <View style={styles.featuredMeta}>
+                      <Text style={[styles.featuredTitle, { color: colors.textPrimary }]}>
+                        {card.title}
                       </Text>
-                    </GlassButton>
+                      <Text
+                        style={[styles.featuredSubtitle, { color: colors.textSecondary }]}
+                        numberOfLines={1}
+                      >
+                        {card.subtitle}
+                      </Text>
+                    </View>
+                    <WaterButton
+                      onPress={card.onPlay}
+                      haptic
+                      accessibilityLabel={`Play ${card.title}`}
+                      style={[
+                        styles.featuredPlayCircle,
+                        shadows.accentGlow,
+                        { backgroundColor: colors.textPrimary },
+                      ]}
+                    >
+                      <Play
+                        size={22}
+                        color={colors.background}
+                        fill={colors.background}
+                      />
+                    </WaterButton>
                   </View>
                 </View>
               </WaterButton>
             ))}
           </ScrollView>
-        </View>
+        </StaggerReveal>
 
         {/* 4. Recently Added (Stitch 2-Column Grid) */}
         {recentlyAddedAlbums.length > 0 && (
@@ -457,13 +479,28 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   featuredCard: {
-    height: 220,
+    height: 300,
     borderRadius: radii.largeCard,
     borderWidth: 1,
     overflow: 'hidden',
     marginRight: spacing.cardGap,
     position: 'relative',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
+  },
+  featuredTopRow: {
+    padding: spacing.md,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  featuredTagPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 5,
+    borderRadius: radii.pill,
+    borderWidth: 1,
   },
   featuredArtwork: {
     ...StyleSheet.absoluteFillObject,
@@ -480,10 +517,26 @@ const styles = StyleSheet.create({
   },
   featuredContent: {
     padding: spacing.screenPadding,
-    gap: spacing.xs,
+  },
+  featuredBottomRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: spacing.cardGap,
+  },
+  featuredMeta: {
+    flex: 1,
+  },
+  featuredPlayCircle: {
+    width: 52,
+    height: 52,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   featuredEyebrow: {
     ...typography.caption,
+    fontSize: 10,
     fontWeight: '700',
     letterSpacing: 1,
   },
@@ -492,15 +545,7 @@ const styles = StyleSheet.create({
   },
   featuredSubtitle: {
     ...typography.body,
-    marginBottom: spacing.sm,
-  },
-  featuredActions: {
-    flexDirection: 'row',
-    gap: spacing.cardGap,
-  },
-  featuredBtn: {
-    flex: 1,
-    height: 44,
+    marginTop: 2,
   },
   glassBtnLabel: {
     ...typography.bodySemibold,

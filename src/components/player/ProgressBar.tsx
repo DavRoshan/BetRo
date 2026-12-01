@@ -290,6 +290,20 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
         <Text style={[styles.timeText, { color: colors.textSecondary }]}>
           {formatTime(displayPosition)}
         </Text>
+        <View
+          style={[
+            styles.hiResPill,
+            {
+              backgroundColor: colors.glassFill,
+              borderColor: colors.glassBorderDim,
+            },
+          ]}
+        >
+          <View style={[styles.hiResDot, { backgroundColor: colors.accent }]} />
+          <Text style={[styles.hiResText, { color: colors.textPrimary }]}>
+            {isWater ? 'AQUA FLUID 24B/96K' : 'HI-RES 24B/96K'}
+          </Text>
+        </View>
         <Text style={[styles.timeText, { color: colors.textSecondary }]}>
           -{formatTime(remaining)}
         </Text>
@@ -343,8 +357,29 @@ const styles = StyleSheet.create({
   },
   timeLabels: {
     flexDirection: 'row',
+    alignItems: 'center',
     justifyContent: 'space-between',
     marginTop: spacing.xs,
+  },
+  hiResPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  hiResDot: {
+    width: 5,
+    height: 5,
+    borderRadius: radii.pill,
+  },
+  hiResText: {
+    ...typography.caption,
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 0.6,
   },
   timeText: {
     ...typography.caption,

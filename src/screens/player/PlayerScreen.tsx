@@ -18,8 +18,6 @@ import {
   Radio,
   MoreHorizontal,
   Check,
-  Moon,
-  Sliders,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
@@ -267,31 +265,54 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   const renderBottomRow = () => (
     <View style={styles.bottomRow}>
-      <IconGlassButton
+      <WaterButton
         onPress={() => navigation.navigate('Lyrics')}
-        accessibilityLabel="Lyrics"
-        icon={<MessageSquareQuote size={20} color={colors.textPrimary} />}
-      />
-      <IconGlassButton
+        haptic
+        style={[
+          styles.bottomActionPill,
+          {
+            backgroundColor: colors.glassFill,
+            borderColor: colors.glassBorderDim,
+          },
+        ]}
+      >
+        <MessageSquareQuote size={18} color={colors.accent} />
+        <Text style={[styles.bottomActionLabel, { color: colors.textPrimary }]}>
+          Lyrics
+        </Text>
+      </WaterButton>
+      <WaterButton
         onPress={() => setOutputSheetVisible(true)}
-        accessibilityLabel="Audio Output"
-        icon={<Radio size={20} color={colors.textPrimary} />}
-      />
-      <IconGlassButton
-        onPress={() => navigation.navigate('Equalizer')}
-        accessibilityLabel="Equalizer"
-        icon={<Sliders size={20} color={colors.textPrimary} />}
-      />
-      <IconGlassButton
-        onPress={() => setSleepTimerVisible(true)}
-        accessibilityLabel="Sleep Timer"
-        icon={<Moon size={20} color={colors.textPrimary} />}
-      />
-      <IconGlassButton
+        haptic
+        style={[
+          styles.bottomActionPill,
+          {
+            backgroundColor: colors.glassFill,
+            borderColor: colors.glassBorderDim,
+          },
+        ]}
+      >
+        <Radio size={18} color={colors.textPrimary} />
+        <Text style={[styles.bottomActionLabel, { color: colors.textPrimary }]}>
+          Output
+        </Text>
+      </WaterButton>
+      <WaterButton
         onPress={() => navigation.navigate('Queue')}
-        accessibilityLabel="Queue"
-        icon={<ListMusic size={20} color={colors.textPrimary} />}
-      />
+        haptic
+        style={[
+          styles.bottomActionPill,
+          {
+            backgroundColor: colors.glassFill,
+            borderColor: colors.glassBorderDim,
+          },
+        ]}
+      >
+        <ListMusic size={18} color={colors.textPrimary} />
+        <Text style={[styles.bottomActionLabel, { color: colors.textPrimary }]}>
+          Queue
+        </Text>
+      </WaterButton>
     </View>
   );
 
@@ -884,9 +905,24 @@ const styles = StyleSheet.create({
   bottomRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-around',
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
     paddingTop: spacing.xs,
+    gap: spacing.sm,
+  },
+  bottomActionPill: {
+    flex: 1,
+    height: 44,
+    borderRadius: radii.md,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
+  bottomActionLabel: {
+    ...typography.caption,
+    fontWeight: '600',
   },
   sheetTitle: {
     ...typography.title,
