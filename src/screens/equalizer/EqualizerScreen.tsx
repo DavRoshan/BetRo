@@ -13,7 +13,7 @@ import {
 } from '../../store/slices/equalizerSlice';
 import equalizerService, { EQUALIZER_PRESETS } from '../../features/equalizer/equalizerService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import GlassCard from '../../components/common/GlassCard';
 import WaterButton from '../../components/common/WaterButton';
 
@@ -59,22 +59,20 @@ export const EqualizerScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <View style={{ paddingTop: insets.top }}>
-        <Header
-          title="Equalizer"
-          subtitle="5-Band DSP"
-          showBack
-          onBack={() => navigation.goBack()}
-          rightAction={
-            <Switch
-              value={enabled}
-              onValueChange={handleToggleEnabled}
-              trackColor={{ false: colors.glassFillStrong, true: colors.accent }}
-              thumbColor={colors.textPrimary}
-            />
-          }
-        />
-      </View>
+      <StitchTopBar
+        title="Equalizer"
+        showBack
+        onBack={() => navigation.goBack()}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+        rightExtra={
+          <Switch
+            value={enabled}
+            onValueChange={handleToggleEnabled}
+            trackColor={{ false: colors.glassFillStrong, true: colors.accent }}
+            thumbColor={colors.textPrimary}
+          />
+        }
+      />
 
       <ScrollView
         showsVerticalScrollIndicator={false}

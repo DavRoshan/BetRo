@@ -12,7 +12,7 @@ import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
 import IconGlassButton from '../../components/common/IconGlassButton';
@@ -82,9 +82,13 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={firstArtwork} style={styles.container}>
-      <View style={{ paddingTop: insets.top }}>
-        <Header title="" showBack onBack={() => navigation.goBack()} />
-      </View>
+      <StitchTopBar
+        title="Album Detail"
+        showBack
+        onBack={() => navigation.goBack()}
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
 
       <FlatList
         data={albumSongs}
@@ -123,9 +127,37 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
 
             <Text style={[styles.albumTitle, { color: colors.textPrimary }]}>{title}</Text>
             <Text style={[styles.albumArtist, { color: colors.accent }]}>{artistName}</Text>
-            <Text style={[styles.albumMeta, { color: colors.textSecondary }]}>
-              {albumSongs.length} {albumSongs.length === 1 ? 'song' : 'songs'} • {totalMinutes} min
-            </Text>
+            <View style={styles.metaBadgeRow}>
+              <Text style={[styles.albumMeta, { color: colors.textSecondary }]}>
+                Album • {albumSongs.length} {albumSongs.length === 1 ? 'track' : 'tracks'}
+              </Text>
+              <View
+                style={[
+                  styles.metaBadge,
+                  {
+                    backgroundColor: colors.glassFill,
+                    borderColor: colors.glassBorderDim,
+                  },
+                ]}
+              >
+                <Text style={[styles.metaBadgeText, { color: colors.textSecondary }]}>
+                  LOSSLESS
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.metaBadge,
+                  {
+                    backgroundColor: colors.glassFill,
+                    borderColor: colors.glassBorderDim,
+                  },
+                ]}
+              >
+                <Text style={[styles.metaBadgeText, { color: colors.textSecondary }]}>
+                  SPATIAL
+                </Text>
+              </View>
+            </View>
 
             <View style={styles.buttonRow}>
               <PrimaryButton
@@ -153,6 +185,15 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
                   />
                 }
               />
+            </View>
+
+            <View style={styles.tracksHeaderRow}>
+              <Text style={[styles.tracksHeaderLabel, { color: colors.textTertiary }]}>
+                TRACKS ({albumSongs.length})
+              </Text>
+              <Text style={[styles.tracksHeaderLabel, { color: colors.textTertiary }]}>
+                {totalMinutes} min
+              </Text>
             </View>
           </View>
         }
@@ -219,8 +260,9 @@ const styles = StyleSheet.create({
   },
   headerComponent: {
     alignItems: 'center',
+    paddingTop: spacing.md,
     paddingHorizontal: spacing.screenPadding,
-    paddingBottom: spacing.lg,
+    paddingBottom: spacing.sm,
   },
   artworkContainer: {
     width: 260,
@@ -244,10 +286,41 @@ const styles = StyleSheet.create({
     ...typography.headline,
     marginTop: spacing.xs,
   },
-  albumMeta: {
-    ...typography.caption,
+  metaBadgeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
     marginTop: spacing.xs,
     marginBottom: spacing.md,
+  },
+  albumMeta: {
+    ...typography.caption,
+  },
+  metaBadge: {
+    paddingHorizontal: spacing.xs + 2,
+    paddingVertical: 2,
+    borderRadius: radii.thumbnail,
+    borderWidth: 1,
+  },
+  metaBadgeText: {
+    fontSize: 9,
+    fontWeight: '700',
+    letterSpacing: 0.8,
+  },
+  tracksHeaderRow: {
+    width: '100%',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.lg,
+    marginBottom: spacing.xs,
+  },
+  tracksHeaderLabel: {
+    fontSize: 11,
+    fontWeight: '700',
+    letterSpacing: 1,
   },
   buttonRow: {
     flexDirection: 'row',

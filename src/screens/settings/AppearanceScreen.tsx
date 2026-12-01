@@ -8,7 +8,7 @@ import {
   TextInput,
 } from 'react-native';
 import { Image } from 'react-native';
-import { Play, Sparkles, RotateCcw, Check, Disc3 } from 'lucide-react-native';
+import { Play, Sparkles, RotateCcw, Check, Disc3, ChevronLeft } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { radii, spacing, typography } from '../../theme/tokens';
@@ -24,7 +24,8 @@ import {
 } from '../../store/slices/settingsSlice';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
+import IconGlassButton from '../../components/common/IconGlassButton';
 import GlassCard from '../../components/common/GlassCard';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
@@ -128,13 +129,28 @@ export const AppearanceScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <View style={{ paddingTop: insets.top }}>
-        <Header
-          title="Appearance"
-          subtitle="Live Liquid Glass Customization"
-          showBack
-          onBack={() => navigation.goBack()}
-        />
+      <StitchTopBar
+        title="Settings"
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => {}}
+      />
+
+      <View style={styles.subHeader}>
+        <View style={styles.subHeaderLeft}>
+          <IconGlassButton
+            icon={<ChevronLeft size={20} color={colors.textPrimary} />}
+            onPress={() => navigation.goBack()}
+            accessibilityLabel="Back"
+          />
+          <Text style={[styles.subHeaderTitle, { color: colors.textPrimary }]}>
+            Appearance
+          </Text>
+        </View>
+        <GlassButton onPress={handleReset} style={styles.subHeaderReset}>
+          <Text style={[styles.subHeaderResetText, { color: colors.textPrimary }]}>
+            Reset
+          </Text>
+        </GlassButton>
       </View>
 
       <ScrollView
@@ -590,6 +606,30 @@ export const AppearanceScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  subHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.sm,
+  },
+  subHeaderLeft: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  subHeaderTitle: {
+    ...typography.title,
+  },
+  subHeaderReset: {
+    height: 36,
+    paddingHorizontal: spacing.md,
+  },
+  subHeaderResetText: {
+    ...typography.caption,
+    fontWeight: '600',
   },
   scrollContent: {
     paddingHorizontal: spacing.screenPadding,

@@ -8,7 +8,7 @@ import { useAppDispatch, useAppSelector } from '../../store';
 import databaseService from '../../database/databaseService';
 import { addPlaylist } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import PlaylistCard from '../../components/cards/PlaylistCard';
 import EmptyState from '../../components/common/EmptyState';
@@ -29,21 +29,20 @@ export const PlaylistsScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <View style={{ paddingTop: insets.top }}>
-        <Header
-          title="Playlists"
-          subtitle={`${playlists.length} playlists`}
-          showBack={navigation.canGoBack()}
-          onBack={() => navigation.goBack()}
-          rightAction={
-            <IconGlassButton
-              onPress={() => setCreateModalVisible(true)}
-              accessibilityLabel="New playlist"
-              icon={<Plus size={20} color={colors.accent} />}
-            />
-          }
-        />
-      </View>
+      <StitchTopBar
+        title="Playlists"
+        showBack={navigation.canGoBack()}
+        onBack={() => navigation.goBack()}
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+        rightExtra={
+          <IconGlassButton
+            onPress={() => setCreateModalVisible(true)}
+            accessibilityLabel="New playlist"
+            icon={<Plus size={20} color={colors.accent} />}
+          />
+        }
+      />
 
       <FlatList
         data={playlists}

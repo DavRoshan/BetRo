@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { Animated, View, Text, StyleSheet, Image } from 'react-native';
-import { Music, MoreHorizontal, Heart } from 'lucide-react-native';
+import { Music, MoreHorizontal, Heart, Volume2 } from 'lucide-react-native';
 import { Song } from '../../types';
 import { useTheme } from '../../theme/useTheme';
 import { radii, spacing, typography } from '../../theme/tokens';
@@ -103,14 +103,15 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
       ]}
     >
       {trackNumber !== undefined && (
-        <Text
-          style={[
-            styles.trackNum,
-            { color: isActive ? colors.accent : colors.textTertiary },
-          ]}
-        >
-          {trackNumber}
-        </Text>
+        <View style={styles.trackNumSlot}>
+          {isActive ? (
+            <EqualizerIndicator active={isPlaying} color={colors.accent} />
+          ) : (
+            <Text style={[styles.trackNum, { color: colors.textTertiary }]}>
+              {trackNumber}
+            </Text>
+          )}
+        </View>
       )}
       <View
         style={[
@@ -136,17 +137,22 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
       </View>
 
       <View style={styles.infoContainer}>
-        <Text
-          style={[
-            styles.title,
-            { color: isActive ? colors.accent : colors.textPrimary },
-          ]}
-          numberOfLines={1}
-        >
-          {song.title}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text
+            style={[
+              styles.title,
+              { color: isActive ? colors.accent : colors.textPrimary },
+            ]}
+            numberOfLines={1}
+          >
+            {song.title}
+          </Text>
+          {isActive && (
+            <Volume2 size={14} color={colors.accent} style={styles.activeSpeaker} />
+          )}
+        </View>
         <Text style={[styles.artist, { color: colors.textSecondary }]} numberOfLines={1}>
-          {song.artist}
+          {isActive ? `${song.artist} • Active Track` : song.artist}
         </Text>
       </View>
 
@@ -195,11 +201,15 @@ const styles = StyleSheet.create({
   activeBorder: {
     borderWidth: 1,
   },
+  trackNumSlot: {
+    width: 24,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.xs,
+  },
   trackNum: {
     ...typography.caption,
-    width: 24,
     textAlign: 'center',
-    marginRight: spacing.xs,
     fontWeight: '600',
   },
   durationCol: {
@@ -245,8 +255,17 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
   title: {
     ...typography.headline,
+    flexShrink: 1,
+  },
+  activeSpeaker: {
+    flexShrink: 0,
   },
   artist: {
     ...typography.caption,

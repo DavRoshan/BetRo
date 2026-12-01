@@ -12,7 +12,7 @@ import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -77,9 +77,13 @@ export const FolderDetailScreen = ({ route, navigation }: any) => {
       artworkUri={firstArtwork || currentSong?.artworkUri}
       style={styles.container}
     >
-      <View style={{ paddingTop: insets.top }}>
-        <Header title="" showBack onBack={() => navigation.goBack()} />
-      </View>
+      <StitchTopBar
+        title="Folder"
+        showBack
+        onBack={() => navigation.goBack()}
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
 
       <FlatList
         data={folderSongs}

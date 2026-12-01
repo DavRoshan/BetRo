@@ -12,7 +12,7 @@ import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { removePlaylist, setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import Header from '../../components/common/Header';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
 import IconGlassButton from '../../components/common/IconGlassButton';
@@ -88,20 +88,20 @@ export const PlaylistDetailScreen = ({ route, navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={coverArt} style={styles.container}>
-      <View style={{ paddingTop: insets.top }}>
-        <Header
-          title=""
-          showBack
-          onBack={() => navigation.goBack()}
-          rightAction={
-            <IconGlassButton
-              onPress={handleDeletePlaylist}
-              accessibilityLabel="Delete playlist"
-              icon={<Trash2 size={20} color={colors.accent} />}
-            />
-          }
-        />
-      </View>
+      <StitchTopBar
+        title="Playlist"
+        showBack
+        onBack={() => navigation.goBack()}
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+        rightExtra={
+          <IconGlassButton
+            onPress={handleDeletePlaylist}
+            accessibilityLabel="Delete playlist"
+            icon={<Trash2 size={20} color={colors.accent} />}
+          />
+        }
+      />
 
       <FlatList
         data={playlistSongs}
