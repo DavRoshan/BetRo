@@ -183,11 +183,10 @@ export const WaterVolumeSlider: React.FC<WaterVolumeSliderProps> = ({
               <View
                 style={[
                   styles.solidFill,
-                  {
-                    width: `${percent}%`,
-                    backgroundColor: colors.accent,
-                    opacity: reduceTransparency ? 1 : 0.65,
-                  },
+                  reduceTransparency
+                    ? styles.solidFillOpaque
+                    : styles.solidFillTranslucent,
+                  { width: `${percent}%`, backgroundColor: colors.accent },
                 ]}
               />
             )}
@@ -279,6 +278,12 @@ const styles = StyleSheet.create({
   solidFill: {
     height: '100%',
     borderRadius: radii.pill,
+  },
+  solidFillOpaque: {
+    opacity: 1,
+  },
+  solidFillTranslucent: {
+    opacity: 0.65,
   },
   svgOverlay: {
     position: 'absolute',

@@ -8,10 +8,11 @@ import {
   Image,
   useWindowDimensions,
 } from 'react-native';
-import { Settings, Play, Shuffle, Disc3 } from 'lucide-react-native';
+import { Settings, Play, Shuffle, Disc3, BarChart2 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
+import { StaggerReveal } from '../../theme/motion';
 import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
@@ -151,22 +152,61 @@ export const HomeScreen = ({ navigation }: any) => {
         onScroll={scrollNav?.handleScroll}
         scrollEventThrottle={16}
       >
-        {/* 1. Large Title + Greeting + Settings IconGlassButton */}
-        <View style={styles.topHeader}>
+        {/* 1. Stitch Top Header + Greeting + Lossless Pill + Settings */}
+        <StaggerReveal index={0} style={styles.topHeader}>
           <View>
-            <Text style={[styles.greeting, { color: colors.textSecondary }]}>
-              {getGreeting()}
-            </Text>
+            <View style={styles.greetingRow}>
+              <View style={[styles.greetingDot, { backgroundColor: colors.accent }]} />
+              <Text style={[styles.greeting, { color: colors.textSecondary }]}>
+                {getGreeting().toUpperCase()}
+              </Text>
+            </View>
             <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>
               Home
             </Text>
           </View>
-          <IconGlassButton
-            onPress={() => navigation.navigate('SettingsTab')}
-            accessibilityLabel="Open Settings"
-            icon={<Settings size={20} color={colors.textPrimary} />}
+          <View style={styles.headerRight}>
+            <View
+              style={[
+                styles.losslessPill,
+                {
+                  backgroundColor: colors.glassFill,
+                  borderColor: colors.glassBorderLight,
+                },
+              ]}
+            >
+              <BarChart2 size={14} color={colors.textPrimary} />
+              <Text style={[styles.losslessText, { color: colors.textPrimary }]}>
+                Lossless
+              </Text>
+            </View>
+            <IconGlassButton
+              onPress={() => navigation.navigate('SettingsTab')}
+              accessibilityLabel="Open Settings"
+              icon={<Settings size={20} color={colors.textPrimary} />}
+            />
+          </View>
+        </StaggerReveal>
+
+        {/* Quick Action Pills: Infinity Station + Shuffle Favorites */}
+        <StaggerReveal index={1} style={styles.quickPillsRow}>
+          <PrimaryButton
+            title="Infinity Station"
+            icon={<Play size={16} color={colors.textPrimary} fill={colors.textPrimary} />}
+            onPress={() => {
+              if (songs.length > 0) {
+                handlePlaySong(songs[0], songs);
+              }
+            }}
+            style={styles.quickPillBtn}
           />
-        </View>
+          <GlassButton onPress={handleShuffleAll} style={styles.quickPillBtn}>
+            <Shuffle size={16} color={colors.textPrimary} />
+            <Text style={[styles.glassBtnLabel, { color: colors.textPrimary }]}>
+              Shuffle All
+            </Text>
+          </GlassButton>
+        </StaggerReveal>
 
         {/* 2. Recently Played */}
         {recentlyPlayedAlbums.length > 0 && (
@@ -354,9 +394,48 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
   },
+  greetingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  greetingDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.pill,
+  },
   greeting: {
     ...typography.caption,
-    marginBottom: 2,
+    letterSpacing: 0.8,
+    fontWeight: '600',
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  losslessPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: spacing.sm + 4,
+    height: 36,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+  },
+  losslessText: {
+    ...typography.caption,
+    fontWeight: '600',
+  },
+  quickPillsRow: {
+    flexDirection: 'row',
+    paddingHorizontal: spacing.screenPadding,
+    gap: spacing.cardGap,
+  },
+  quickPillBtn: {
+    flex: 1,
+    height: 44,
   },
   largeTitle: {
     ...typography.largeTitle,

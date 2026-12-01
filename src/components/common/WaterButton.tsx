@@ -159,15 +159,23 @@ export const WaterButton: React.FC<WaterButtonProps> = ({
       return;
     }
     Animated.parallel([
-      Animated.spring(scaleAnim, {
-        toValue: 1,
-        useNativeDriver: true,
-        tension: glassTokens.springTension,
-        friction: glassTokens.springFriction,
-      }),
+      Animated.sequence([
+        Animated.spring(scaleAnim, {
+          toValue: 1.025,
+          useNativeDriver: true,
+          tension: 280,
+          friction: 14,
+        }),
+        Animated.spring(scaleAnim, {
+          toValue: 1,
+          useNativeDriver: true,
+          tension: glassTokens.springTension,
+          friction: glassTokens.springFriction,
+        }),
+      ]),
       Animated.timing(opacityAnim, {
         toValue: 1,
-        duration: 140,
+        duration: 160,
         useNativeDriver: true,
       }),
     ]).start();

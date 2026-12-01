@@ -230,10 +230,10 @@ export const AppearanceScreen = ({ navigation }: any) => {
                   haptic
                   style={[
                     styles.stylePreviewCard,
+                    selected ? styles.styleCardSelected : styles.styleCardIdle,
                     {
                       backgroundColor: colors.glassFill,
                       borderColor: selected ? colors.accent : colors.glassBorderLight,
-                      borderWidth: selected ? 2 : 1,
                     },
                   ]}
                 >
@@ -760,6 +760,12 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     padding: spacing.md,
     gap: spacing.cardGap,
+  },
+  styleCardSelected: {
+    borderWidth: 2,
+  },
+  styleCardIdle: {
+    borderWidth: 1,
   },
   miniMock: {
     width: 60,

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;family=Outfit:wght@500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-primary-fixed": "#1b1c19", "surface-dim": "#131313", "on-background": "#e2e2e2", "surface-container": "#1f1f1f", "on-secondary-fixed": "#40000c", "on-tertiary-fixed": "#1a1b1f", "on-surface": "#e2e2e2", "surface-container-lowest": "#0e0e0e", "tertiary-fixed-dim": "#c7c6cb", "inverse-primary": "#5e5e5b", "secondary-fixed-dim": "#ffb3b6", "background": "#131313", "on-error": "#690005", "inverse-surface": "#e2e2e2", "secondary-fixed": "#ffdada", "primary-fixed-dim": "#c8c6c2", "on-tertiary-container": "#646469", "surface-variant": "#353535", "surface-container-highest": "#353535", "primary": "#ffffff", "primary-fixed": "#e4e2dd", "error-container": "#93000a", "error": "#ffb4ab", "outline": "#90918a", "surface": "#131313", "on-tertiary-fixed-variant": "#46464b", "surface-container-low": "#1b1b1b", "primary-container": "#e4e2dd", "tertiary-fixed": "#e3e2e7", "on-primary": "#30312e", "on-error-container": "#ffdad6", "tertiary-container": "#e3e2e7", "on-secondary-container": "#ffe6e6", "surface-tint": "#c8c6c2", "on-tertiary": "#2f3034", "secondary": "#ffb3b6", "on-secondary-fixed-variant": "#920028", "on-surface-variant": "#c7c7bf", "inverse-on-surface": "#303030", "on-primary-fixed-variant": "#474744", "surface-bright": "#393939", "on-primary-container": "#656461", "surface-container-high": "#2a2a2a", "on-secondary": "#68001a", "tertiary": "#ffffff", "outline-variant": "#464742", "secondary-container": "#d5003f" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "margin": "1rem", "space-xs": "0.25rem", "space-sm": "0.5rem", "space-xl": "2rem", "gutter": "1rem", "space-md": "1rem", "gutter-desktop": "1.5rem", "margin-tablet": "2rem", "margin-desktop": "3rem", "space-lg": "1.5rem", "space-2xl": "3rem" }, "fontFamily": { "body-sm": ["Manrope"], "headline-xl-mobile": ["Outfit"], "headline-sm": ["Outfit"], "label-md": ["Manrope"], "body-md": ["Manrope"], "label-lg": ["Manrope"], "display-hero": ["Outfit"], "body-lg": ["Manrope"], "headline-xl": ["Outfit"], "label-xs": ["Manrope"], "display-hero-mobile": ["Outfit"], "headline-lg": ["Outfit"] }, "fontSize": { "body-sm": ["13px", { "lineHeight": "18px", "letterSpacing": "0.005em", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600" }], "body-md": ["15px", { "lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400" }], "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "600" }], "display-hero": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "700" }], "body-lg": ["17px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "400" }], "headline-xl": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }], "label-xs": ["10px", { "lineHeight": "12px", "letterSpacing": "0.06em", "fontWeight": "700" }], "display-hero-mobile": ["38px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }], "headline-lg": ["24px", { "lineHeight": "32px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } };</script><style>@layer base{html,body{width:100vw;min-height:100vh;margin:0;padding:0;background-color:#131313;color:#e2e2e2;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface text-on-surface antialiased selection:bg-secondary-container selection:text-white flex flex-col min-h-screen relative"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/70 backdrop-blur-2xl"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><span class="w-2.5 h-2.5 rounded-full bg-secondary-container shadow-[0_0_12px_rgba(213,0,63,0.8)]"></span><h1 class="font-headline-sm text-headline-sm text-primary tracking-tight">Settings</h1></div><div class="flex items-center gap-space-xs"><button class="w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary transition-colors active:scale-95"><span class="material-symbols-outlined text-[22px]">cast</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-[0_2px_10px_rgba(0,0,0,0.5)]"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex flex-col relative w-full pt-16 pb-44 bg-surface min-h-screen"><div class="flex flex-col w-full px-margin pb-12 gap-space-lg text-on-surface">
+<!-- Header Navigation -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-space-sm">
+<button aria-label="Go Back" class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary active:scale-95 transition-transform shadow-md" type="button">
+<span class="material-symbols-outlined text-[22px]">chevron_left</span>
+</button>
+<span class="font-headline-sm text-headline-sm text-primary tracking-tight">Appearance</span>
+</div>
+<button class="px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-md text-label-md active:scale-95 transition-all" id="resetDefaultsBtn" type="button">
+      Reset
+    </button>
+</div>
+<!-- Live Mini Stage Preview Card -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between px-1">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Live Canvas Feedback</span>
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse shadow-sm"></span>
+<span class="font-label-xs text-label-xs text-secondary">Acoustic Sync</span>
+</div>
+</div>
+<!-- Dynamic Target Container -->
+<div class="relative w-full rounded-2xl overflow-hidden p-space-md transition-all duration-300 shadow-xl bg-surface-container-low min-h-[190px] flex flex-col justify-between" id="livePreviewContainer">
+<!-- Reactive Ambient Blur Backing -->
+<div class="absolute inset-0 bg-cover bg-center scale-110 blur-2xl opacity-40 transition-all duration-500 pointer-events-none" data-alt="An ethereal acoustic gradient artwork with abstract geometric sound ripples, subtle crimson streaks, ambient deep obsidian depths, ultra clean modern rendering." id="ambientBackdrop" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDp9kjkxRs7FRzDiEt47iVzj0tEYFYKAaWiQnaIHpFnJ6CdcWqGF0GH-sVQJCTDt9yr-7RGsa-8rqlI2JWjkWOsrqz16IS_c6mWSuALvembqCipYW2TDPb0xMc-E4zVgT2mPCrCngwMizJlmRxKkT-d9OYQqS_91qo9oWMET4-q8SApfsFz727PYPki98uEEpghHvKvKKTv_WAXwuWzg4Fly3ifu_xt9IaFlPCVB6I')"></div>
+<!-- Preview Header & Style Tag -->
+<div class="relative z-10 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">music_note</span>
+<span class="font-label-xs text-label-xs text-primary px-2.5 py-1 rounded-full bg-surface-container-highest uppercase" id="previewStyleBadge">Liquid Glass Classic</span>
+</div>
+<span class="material-symbols-outlined text-primary text-[20px]">airplay</span>
+</div>
+<!-- Preview Middle: Album / Vinyl Display -->
+<div class="relative z-10 flex items-center gap-3 my-2">
+<div class="relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 shadow-lg bg-surface-container-high transition-all duration-300" id="previewArtWrapper">
+<img class="w-full h-full object-cover transition-transform duration-700" data-alt="Close up album art showing dynamic acoustic waves with deep contrast lighting and modern neon magenta hues against obsidian texture." id="previewArtImage" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDNJgIeutRvhVGcm9Jhrfff9ecCDBwgyn8sslVuivVB5IYcJGtkslUiP3pTXpg-Bb3PNVp8c8jwAfzmfDHvA7rrM0k5dZ1EHzSeSjS8oZi8LAJizE1R2CXxpUlUSUk1V1rSDZ1Pk2OOFRq0_SaYToxTahS_NWblfRjwBTDoe7DgEPf2JH_6zwhH3Soi9L5Hban0l0OJCGc0bXY1sQqEUUkBd4E5L107FNFzf3Jbk0Y"/>
+<!-- Vinyl Spindle (Hidden on Classic/Full Art) -->
+<div class="absolute inset-0 m-auto w-4 h-4 rounded-full bg-surface-container-lowest hidden items-center justify-center" id="vinylCenterSpindle">
+<div class="w-1.5 h-1.5 rounded-full bg-primary"></div>
+</div>
+</div>
+<div class="flex flex-col min-w-0 flex-1">
+<span class="font-body-md text-body-md text-primary font-semibold truncate">Reflections in Glass</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Acoustic Architect • Lossless</span>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-label-xs text-label-xs text-on-surface-variant px-1.5 py-0.5 rounded bg-surface-container">Dolby Atmos</span>
+<span class="font-label-xs text-label-xs text-primary-fixed-dim" id="previewThemeBadge">Dark Stage</span>
+</div>
+</div>
+</div>
+<!-- Preview Scrubber & Dynamic Wave -->
+<div class="relative z-10 flex flex-col gap-1.5">
+<div class="relative w-full h-2 rounded-full bg-surface-variant overflow-hidden cursor-pointer" id="previewScrubberTrack">
+<!-- Flow Line or Sine Wave representation -->
+<div class="h-full w-3/5 rounded-full bg-secondary-container transition-all duration-300 relative" id="previewProgressBar">
+<div class="absolute inset-0 opacity-40 bg-primary animate-pulse" id="waterSineWaveOverlay"></div>
+</div>
+</div>
+<div class="flex justify-between font-label-xs text-label-xs text-on-surface-variant">
+<span>02:14</span>
+<span>-01:42</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 1: Now Playing Style Archetypes -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 px-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">view_carousel</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Now Playing Style</h2>
+</div>
+<!-- Archetype Selector Cards -->
+<div aria-label="Now Playing Card Archetype" class="grid grid-cols-1 gap-space-sm" role="radiogroup">
+<!-- Option 1: Liquid Glass Classic -->
+<button class="style-card-btn group relative flex items-center justify-between p-space-md rounded-2xl bg-surface-container hover:bg-surface-container-high transition-all text-left shadow-sm" data-style="classic" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[24px]">layers</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-primary">Liquid Glass Classic</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Frosted acoustic capsule with centered optic art</span>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center flex-shrink-0 transition-colors">
+<span class="material-symbols-outlined text-primary text-[16px] checkmark-icon">check</span>
+</div>
+</button>
+<!-- Option 2: Full Art Fade -->
+<button class="style-card-btn group relative flex items-center justify-between p-space-md rounded-2xl bg-surface-container hover:bg-surface-container-high transition-all text-left shadow-sm" data-style="fade" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[24px]">wallpaper</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-primary">Full Art Fade</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Edge-to-edge album visual dissolving to obsidian</span>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center flex-shrink-0 transition-colors">
+<span class="material-symbols-outlined text-primary text-[16px] checkmark-icon hidden">check</span>
+</div>
+</button>
+<!-- Option 3: Vinyl Disc -->
+<button class="style-card-btn group relative flex items-center justify-between p-space-md rounded-2xl bg-surface-container hover:bg-surface-container-high transition-all text-left shadow-sm" data-style="vinyl" type="button">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0 shadow-inner">
+<span class="material-symbols-outlined text-[24px]">album</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-primary">Vinyl Disc</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Spinning grooved record and precision audio tonearm</span>
+</div>
+</div>
+<div class="radio-indicator w-6 h-6 rounded-full bg-surface-variant flex items-center justify-center flex-shrink-0 transition-colors">
+<span class="material-symbols-outlined text-primary text-[16px] checkmark-icon hidden">check</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Section 2: Theme Stage Mode -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 px-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">palette</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Theme Appearance</h2>
+</div>
+<!-- 3-Segment Control -->
+<div class="p-1 rounded-2xl bg-surface-container flex items-center gap-1 shadow-inner" role="tablist">
+<button class="theme-tab-btn flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all bg-surface-bright text-primary font-label-md text-label-md shadow-sm" data-theme="dark" type="button">
+<span class="material-symbols-outlined text-[16px]">dark_mode</span>
+<span>AMOLED</span>
+</button>
+<button class="theme-tab-btn flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-on-surface-variant hover:text-primary font-label-md text-label-md" data-theme="milk" type="button">
+<span class="material-symbols-outlined text-[16px]">light_mode</span>
+<span>Milk White</span>
+</button>
+<button class="theme-tab-btn flex-1 py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition-all text-on-surface-variant hover:text-primary font-label-md text-label-md" data-theme="auto" type="button">
+<span class="material-symbols-outlined text-[16px]">brightness_auto</span>
+<span>System</span>
+</button>
+</div>
+</div>
+<!-- Section 3: Sonic Resonance & Accent Color -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-secondary">colorize</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Accent Tone</h2>
+</div>
+<span class="font-label-xs text-label-xs text-secondary uppercase font-semibold" id="activeAccentLabel">Apple Crimson</span>
+</div>
+<div class="p-space-md rounded-2xl bg-surface-container flex flex-col gap-space-md shadow-sm">
+<!-- Swatches -->
+<div class="flex items-center justify-between gap-2 overflow-x-auto py-1">
+<!-- Swatch 1: Crimson (Active Default) -->
+<button class="accent-swatch group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90 bg-secondary-container shadow-md" data-color="#FA2D55" data-name="Apple Crimson" type="button">
+<span class="material-symbols-outlined text-primary text-[20px] swatch-check">check</span>
+</button>
+<!-- Swatch 2: Sapphire -->
+<button class="accent-swatch group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90 bg-blue-600 shadow-md" data-color="#2D72FA" data-name="Sapphire Blue" type="button">
+<span class="material-symbols-outlined text-primary text-[20px] swatch-check hidden">check</span>
+</button>
+<!-- Swatch 3: Purple -->
+<button class="accent-swatch group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90 bg-purple-600 shadow-md" data-color="#9333EA" data-name="Neon Violet" type="button">
+<span class="material-symbols-outlined text-primary text-[20px] swatch-check hidden">check</span>
+</button>
+<!-- Swatch 4: Emerald -->
+<button class="accent-swatch group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90 bg-emerald-500 shadow-md" data-color="#10B981" data-name="Emerald Flow" type="button">
+<span class="material-symbols-outlined text-primary text-[20px] swatch-check hidden">check</span>
+</button>
+<!-- Swatch 5: Dynamic Ambient -->
+<button class="accent-swatch group relative w-11 h-11 rounded-full flex items-center justify-center transition-transform active:scale-90 bg-gradient-to-tr from-secondary-container via-purple-500 to-blue-500 shadow-md" data-color="dynamic" data-name="Dynamic Sync" type="button">
+<span class="material-symbols-outlined text-primary text-[18px]">auto_awesome</span>
+</button>
+</div>
+<!-- Fluid Hue Slider -->
+<div class="flex flex-col gap-space-xs pt-1">
+<div class="flex justify-between font-label-xs text-label-xs text-on-surface-variant">
+<span>Continuous Custom Hue</span>
+<span id="hueDegreesValue">350°</span>
+</div>
+<input class="w-full h-2 rounded-full appearance-none bg-surface-container-highest cursor-pointer accent-secondary-container" id="hueSlider" max="360" min="0" type="range" value="350"/>
+</div>
+</div>
+</div>
+<!-- Section 4: Water Flow Scrubber & Haptic Drops -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 px-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">waves</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Acoustic Fluidity</h2>
+</div>
+<div class="rounded-2xl bg-surface-container p-space-md flex flex-col gap-space-md shadow-sm">
+<!-- Water Flow Sine Progress Bar Toggle -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col pr-space-md min-w-0">
+<span class="font-label-lg text-label-lg text-primary">Water Flow Scrubber</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Sine wave oscillation dynamics across active track scrub</span>
+</div>
+<!-- Toggle Pill -->
+<button aria-checked="true" class="w-[50px] h-[30px] rounded-full bg-secondary-container p-1 flex items-center justify-end transition-colors shadow-inner" id="waterFlowToggle" role="switch" type="button">
+<div class="w-[22px] h-[22px] rounded-full bg-primary shadow-sm"></div>
+</button>
+</div>
+<!-- Water Drop Ripple Intensity -->
+<div class="flex flex-col gap-space-xs pt-2">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-primary">Water-Drop Tap Intensity</span>
+<span class="font-label-xs text-label-xs text-secondary uppercase font-semibold" id="rippleIntensityBadge">Normal</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Fluid ripple expansion radius upon audio cell interaction</span>
+<!-- Intensity 3-Button Tier -->
+<div class="grid grid-cols-3 gap-2 mt-2" role="group">
+<button class="intensity-btn py-2 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-primary font-label-md text-label-md transition-all" data-intensity="subtle" type="button">
+            Subtle
+          </button>
+<button class="intensity-btn py-2 rounded-xl bg-surface-bright text-primary font-label-md text-label-md transition-all shadow-sm" data-intensity="normal" type="button">
+            Normal
+          </button>
+<button class="intensity-btn py-2 rounded-xl bg-surface-container-high text-on-surface-variant hover:text-primary font-label-md text-label-md transition-all" data-intensity="strong" type="button">
+            Strong
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Section 5: Glass Intensity & Optics -->
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-2 px-1">
+<span class="material-symbols-outlined text-[18px] text-secondary">blur_on</span>
+<h2 class="font-headline-sm text-headline-sm text-primary">Optic Glass Physics</h2>
+</div>
+<div class="rounded-2xl bg-surface-container p-space-md flex flex-col gap-space-md shadow-sm">
+<!-- Glass Blur Intensity Slider -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-lg text-label-lg text-primary">Refractive Blur Depth</span>
+<span class="font-label-xs text-label-xs text-primary-fixed-dim" id="blurDepthValue">28 px</span>
+</div>
+<input class="w-full h-2 rounded-full appearance-none bg-surface-container-highest cursor-pointer accent-secondary-container" id="blurSlider" max="48" min="8" type="range" value="28"/>
+<div class="flex justify-between font-label-xs text-label-xs text-on-surface-variant mt-1">
+<span>8px (Light Frost)</span>
+<span>48px (Deep Void)</span>
+</div>
+</div>
+<!-- Reduce Transparency Toggle -->
+<div class="flex items-center justify-between pt-2">
+<div class="flex flex-col pr-space-md min-w-0">
+<span class="font-label-lg text-label-lg text-primary">Solid Black Ground</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Disable dynamic artwork bleed to maximize AMOLED battery longevity</span>
+</div>
+<button aria-checked="false" class="w-[50px] h-[30px] rounded-full bg-surface-container-highest p-1 flex items-center justify-start transition-colors shadow-inner" id="transparencyToggle" role="switch" type="button">
+<div class="w-[22px] h-[22px] rounded-full bg-on-surface-variant shadow-sm"></div>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+  (function() {
+    // Interactive Elements Selection
+    const livePreviewContainer = document.getElementById('livePreviewContainer');
+    const ambientBackdrop = document.getElementById('ambientBackdrop');
+    const previewStyleBadge = document.getElementById('previewStyleBadge');
+    const previewArtWrapper = document.getElementById('previewArtWrapper');
+    const previewArtImage = document.getElementById('previewArtImage');
+    const vinylCenterSpindle = document.getElementById('vinylCenterSpindle');
+    const previewProgressBar = document.getElementById('previewProgressBar');
+    const waterSineWaveOverlay = document.getElementById('waterSineWaveOverlay');
+    const previewThemeBadge = document.getElementById('previewThemeBadge');
+    
+    // Style Archetypes Buttons
+    const styleButtons = document.querySelectorAll('.style-card-btn');
+    styleButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const style = btn.getAttribute('data-style');
+        
+        // Update selection UI
+        styleButtons.forEach(b => {
+          const check = b.querySelector('.checkmark-icon');
+          if (check) check.classList.add('hidden');
+          b.classList.remove('bg-surface-container-high');
+        });
+        const currentCheck = btn.querySelector('.checkmark-icon');
+        if (currentCheck) currentCheck.classList.remove('hidden');
+        btn.classList.add('bg-surface-container-high');
+
+        // Apply style to live preview
+        if (style === 'classic') {
+          previewStyleBadge.textContent = 'Liquid Glass Classic';
+          previewArtWrapper.className = 'relative w-14 h-14 rounded-xl overflow-hidden flex-shrink-0 shadow-lg bg-surface-container-high transition-all duration-300';
+          previewArtImage.classList.remove('rounded-full', 'animate-spin');
+          previewArtImage.style.animationDuration = '';
+          vinylCenterSpindle.classList.add('hidden');
+          vinylCenterSpindle.classList.remove('flex');
+          livePreviewContainer.classList.remove('p-0');
+          livePreviewContainer.classList.add('p-space-md');
+        } else if (style === 'fade') {
+          previewStyleBadge.textContent = 'Full Art Fade';
+          previewArtWrapper.className = 'relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 shadow-md bg-surface-container-high transition-all duration-300';
+          previewArtImage.classList.remove('rounded-full', 'animate-spin');
+          vinylCenterSpindle.classList.add('hidden');
+          vinylCenterSpindle.classList.remove('flex');
+          livePreviewContainer.classList.add('p-space-md');
+        } else if (style === 'vinyl') {
+          previewStyleBadge.textContent = 'Vinyl Disc';
+          previewArtWrapper.className = 'relative w-14 h-14 rounded-full overflow-hidden flex-shrink-0 shadow-xl bg-surface-container-lowest transition-all duration-300';
+          previewArtImage.classList.add('rounded-full', 'animate-spin');
+          previewArtImage.style.animationDuration = '8s';
+          vinylCenterSpindle.classList.remove('hidden');
+          vinylCenterSpindle.classList.add('flex');
+        }
+      });
+    });
+
+    // Theme Mode Selection
+    const themeTabs = document.querySelectorAll('.theme-tab-btn');
+    themeTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        themeTabs.forEach(t => {
+          t.classList.remove('bg-surface-bright', 'text-primary', 'shadow-sm');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.classList.add('bg-surface-bright', 'text-primary', 'shadow-sm');
+        tab.classList.remove('text-on-surface-variant');
+
+        const theme = tab.getAttribute('data-theme');
+        if (theme === 'milk') {
+          previewThemeBadge.textContent = 'Milk White Light';
+          livePreviewContainer.classList.remove('bg-surface-container-low', 'bg-black');
+          livePreviewContainer.classList.add('bg-surface-variant');
+        } else if (theme === 'dark') {
+          previewThemeBadge.textContent = 'AMOLED Void';
+          livePreviewContainer.classList.remove('bg-surface-variant');
+          livePreviewContainer.classList.add('bg-surface-container-low');
+        } else {
+          previewThemeBadge.textContent = 'System Adaptive';
+          livePreviewContainer.classList.remove('bg-surface-variant');
+          livePreviewContainer.classList.add('bg-surface-container-low');
+        }
+      });
+    });
+
+    // Accent Color Swatches
+    const swatches = document.querySelectorAll('.accent-swatch');
+    const activeAccentLabel = document.getElementById('activeAccentLabel');
+    swatches.forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        swatches.forEach(s => {
+          const chk = s.querySelector('.swatch-check');
+          if (chk) chk.classList.add('hidden');
+        });
+        const currentChk = swatch.querySelector('.swatch-check');
+        if (currentChk) currentChk.classList.remove('hidden');
+
+        const color = swatch.getAttribute('data-color');
+        const name = swatch.getAttribute('data-name');
+        activeAccentLabel.textContent = name;
+
+        if (color === 'dynamic') {
+          previewProgressBar.style.backgroundColor = '#9333EA';
+        } else {
+          previewProgressBar.style.backgroundColor = color;
+        }
+      });
+    });
+
+    // Continuous Hue Slider
+    const hueSlider = document.getElementById('hueSlider');
+    const hueDegreesValue = document.getElementById('hueDegreesValue');
+    if (hueSlider) {
+      hueSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        hueDegreesValue.textContent = val + '°';
+        previewProgressBar.style.backgroundColor = 'hsl(' + val + ', 85%, 55%)';
+        activeAccentLabel.textContent = 'Hue ' + val + '°';
+      });
+    }
+
+    // Water Flow Toggle
+    const waterFlowToggle = document.getElementById('waterFlowToggle');
+    let waterFlowActive = true;
+    if (waterFlowToggle) {
+      waterFlowToggle.addEventListener('click', () => {
+        waterFlowActive = !waterFlowActive;
+        waterFlowToggle.setAttribute('aria-checked', waterFlowActive.toString());
+        if (waterFlowActive) {
+          waterFlowToggle.className = 'w-[50px] h-[30px] rounded-full bg-secondary-container p-1 flex items-center justify-end transition-colors shadow-inner';
+          waterSineWaveOverlay.classList.remove('hidden');
+        } else {
+          waterFlowToggle.className = 'w-[50px] h-[30px] rounded-full bg-surface-container-highest p-1 flex items-center justify-start transition-colors shadow-inner';
+          waterSineWaveOverlay.classList.add('hidden');
+        }
+      });
+    }
+
+    // Water Drop Intensity Buttons
+    const intensityBtns = document.querySelectorAll('.intensity-btn');
+    const rippleIntensityBadge = document.getElementById('rippleIntensityBadge');
+    intensityBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        intensityBtns.forEach(b => {
+          b.classList.remove('bg-surface-bright', 'text-primary', 'shadow-sm');
+          b.classList.add('bg-surface-container-high', 'text-on-surface-variant');
+        });
+        btn.classList.add('bg-surface-bright', 'text-primary', 'shadow-sm');
+        btn.classList.remove('bg-surface-container-high', 'text-on-surface-variant');
+
+        const intensity = btn.getAttribute('data-intensity');
+        rippleIntensityBadge.textContent = intensity;
+      });
+    });
+
+    // Blur Intensity Slider
+    const blurSlider = document.getElementById('blurSlider');
+    const blurDepthValue = document.getElementById('blurDepthValue');
+    if (blurSlider) {
+      blurSlider.addEventListener('input', (e) => {
+        const val = e.target.value;
+        blurDepthValue.textContent = val + ' px';
+        if (ambientBackdrop) {
+          ambientBackdrop.style.filter = 'blur(' + val + 'px)';
+        }
+      });
+    }
+
+    // Reduce Transparency / Solid Black Toggle
+    const transparencyToggle = document.getElementById('transparencyToggle');
+    let transparencyReduced = false;
+    if (transparencyToggle) {
+      transparencyToggle.addEventListener('click', () => {
+        transparencyReduced = !transparencyReduced;
+        transparencyToggle.setAttribute('aria-checked', transparencyReduced.toString());
+        if (transparencyReduced) {
+          transparencyToggle.className = 'w-[50px] h-[30px] rounded-full bg-secondary-container p-1 flex items-center justify-end transition-colors shadow-inner';
+          ambientBackdrop.style.opacity = '0';
+          livePreviewContainer.classList.add('bg-surface-container-lowest');
+        } else {
+          transparencyToggle.className = 'w-[50px] h-[30px] rounded-full bg-surface-container-highest p-1 flex items-center justify-start transition-colors shadow-inner';
+          ambientBackdrop.style.opacity = '0.4';
+          livePreviewContainer.classList.remove('bg-surface-container-lowest');
+        }
+      });
+    }
+
+    // Reset Defaults Action
+    const resetDefaultsBtn = document.getElementById('resetDefaultsBtn');
+    if (resetDefaultsBtn) {
+      resetDefaultsBtn.addEventListener('click', () => {
+        // Trigger classic card
+        if (styleButtons[0]) styleButtons[0].click();
+        // Trigger AMOLED tab
+        if (themeTabs[0]) themeTabs[0].click();
+        // Trigger Crimson swatch
+        if (swatches[0]) swatches[0].click();
+        // Reset Sliders
+        if (hueSlider) { hueSlider.value = 350; hueDegreesValue.textContent = '350°'; }
+        if (blurSlider) { blurSlider.value = 28; blurDepthValue.textContent = '28 px'; if (ambientBackdrop) ambientBackdrop.style.filter = 'blur(28px)'; }
+        if (transparencyReduced && transparencyToggle) transparencyToggle.click();
+        if (!waterFlowActive && waterFlowToggle) waterFlowToggle.click();
+      });
+    }
+  })();
+</script></main><div class="fixed bottom-0 w-full z-50 pb-safe pointer-events-none px-margin"><div class="pointer-events-auto flex flex-col gap-2 max-w-md mx-auto mb-2"><aside class="w-full h-[60px] rounded-full bg-white/[0.08] backdrop-blur-2xl shadow-[0_16px_40px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.25)] px-3 flex items-center justify-between relative overflow-hidden active:scale-[0.99] transition-transform"><div class="absolute bottom-0 left-0 right-0 h-[2px] bg-white/10"><div class="h-full w-2/5 bg-secondary-container shadow-[0_0_8px_rgba(213,0,63,0.9)]"></div></div><div class="flex items-center gap-3 overflow-hidden pr-2"><div class="w-11 h-11 rounded-full bg-surface-container-high flex-shrink-0 flex items-center justify-center relative overflow-hidden shadow-[inset_0_1px_1px_rgba(255,255,255,0.2)]"><span class="material-symbols-outlined text-on-surface-variant text-[22px]">album</span><div class="absolute inset-0 rounded-full border border-white/10 pointer-events-none"></div></div><div class="flex flex-col min-w-0"><span class="font-label-lg text-label-lg text-primary truncate tracking-tight">Starboy</span><span class="font-body-sm text-body-sm text-on-surface-variant truncate">The Weeknd • Daft Punk</span></div></div><div class="flex items-center gap-1 flex-shrink-0"><button class="w-11 h-11 flex items-center justify-center text-primary rounded-full hover:bg-white/10 active:scale-95 transition-all"><span class="material-symbols-outlined text-[24px]">play_arrow</span></button><button class="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-primary rounded-full hover:bg-white/10 active:scale-95 transition-all"><span class="material-symbols-outlined text-[22px]">skip_next</span></button></div></aside><nav class="w-full h-[66px] rounded-full bg-white/[0.08] backdrop-blur-2xl shadow-[0_20px_50px_rgba(0,0,0,0.7),inset_0_1px_0_rgba(255,255,255,0.22)] px-2 flex items-center justify-around relative" data-active-classes="text-primary bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]"><a class="flex-1 h-12 rounded-full flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" data-path="home" href="#"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label-xs text-label-xs mt-0.5">Home</span></a><a class="flex-1 h-12 rounded-full flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" data-path="search" href="#"><span class="material-symbols-outlined text-[20px]">search</span><span class="font-label-xs text-label-xs mt-0.5">Search</span></a><a class="flex-1 h-12 rounded-full flex flex-col items-center justify-center text-on-surface-variant hover:text-primary transition-all duration-200" data-path="library" href="#"><span class="material-symbols-outlined text-[20px]">library_music</span><span class="font-label-xs text-label-xs mt-0.5">Library</span></a><a aria-current="page" class="flex-1 h-12 rounded-full flex flex-col items-center justify-center transition-all duration-200 text-primary bg-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">tune</span><span class="font-label-xs text-label-xs mt-0.5">Settings</span></a></nav></div></div></body></html>

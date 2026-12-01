@@ -221,10 +221,12 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
               <View
                 style={[
                   styles.solidFill,
+                  reduceTransparency
+                    ? styles.solidFillOpaque
+                    : styles.solidFillTranslucent,
                   {
                     width: `${progressPercent}%`,
                     backgroundColor: colors.accent,
-                    opacity: reduceTransparency ? 1 : 0.68,
                   },
                 ]}
               />
@@ -319,6 +321,12 @@ const styles = StyleSheet.create({
   solidFill: {
     height: '100%',
     borderRadius: radii.pill,
+  },
+  solidFillOpaque: {
+    opacity: 1,
+  },
+  solidFillTranslucent: {
+    opacity: 0.68,
   },
   svgOverlay: {
     position: 'absolute',

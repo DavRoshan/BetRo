@@ -30,6 +30,10 @@ import {
   setRepeatModeAction,
   setShuffle,
 } from '../../store/slices/playerSlice';
+import {
+  NowPlayingStyleMode,
+  updateAppearance,
+} from '../../store/slices/settingsSlice';
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import audioService from '../../features/audio/audioService';
 import databaseService from '../../database/databaseService';
@@ -37,6 +41,7 @@ import ArtworkBackground from '../../components/common/ArtworkBackground';
 import GlassCard from '../../components/common/GlassCard';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
+import SegmentedGlass from '../../components/common/SegmentedGlass';
 import ProgressBar from '../../components/player/ProgressBar';
 import PlayerControls from '../../components/player/PlayerControls';
 import WaterVolumeSlider from '../../components/player/WaterVolumeSlider';
@@ -384,7 +389,7 @@ export const PlayerScreen = ({ navigation }: any) => {
           },
         ]}
       >
-        {/* Top Bar / Drag Handle */}
+        {/* Top Bar / Drag Handle + Stitch Style Switcher */}
         {styleMode === 'fullArtFade' ? (
           <View {...dismissResponder.panHandlers} style={styles.fullArtTopBar}>
             <IconGlassButton
@@ -403,6 +408,24 @@ export const PlayerScreen = ({ navigation }: any) => {
             <View style={[styles.dragHandle, { backgroundColor: colors.textTertiary }]} />
           </View>
         )}
+
+        <View style={styles.styleSwitcherWrap}>
+          <SegmentedGlass<NowPlayingStyleMode>
+            options={[
+              { key: 'classic', label: 'Classic' },
+              { key: 'fullArtFade', label: 'Full Art' },
+              { key: 'vinylDisc', label: 'Vinyl 33⅓' },
+            ]}
+            selectedKey={styleMode}
+            onSelect={nextStyle => {
+              dispatch(updateAppearance({ nowPlayingStyle: nextStyle }));
+              databaseService.setSetting(
+                'appearance',
+                JSON.stringify({ ...appearance, nowPlayingStyle: nextStyle })
+              );
+            }}
+          />
+        </View>
 
         {/* Center Visual: Classic / Full Art Fade / Vinyl Disc */}
         {styleMode === 'fullArtFade' ? (
@@ -707,6 +730,11 @@ const styles = StyleSheet.create({
     width: 40,
     height: 5,
     borderRadius: radii.pill,
+  },
+  styleSwitcherWrap: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingTop: spacing.xs,
+    paddingBottom: spacing.xs,
   },
   fullArtTopBar: {
     flexDirection: 'row',

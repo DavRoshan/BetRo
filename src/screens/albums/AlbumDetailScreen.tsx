@@ -17,6 +17,7 @@ import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import SongItemCard from '../../components/cards/SongItemCard';
+import { StaggerReveal } from '../../theme/motion';
 import SongOptionsModal from '../../components/modals/SongOptionsModal';
 import AddToPlaylistModal from '../../components/modals/AddToPlaylistModal';
 import CreatePlaylistModal from '../../components/modals/CreatePlaylistModal';
@@ -154,18 +155,21 @@ export const AlbumDetailScreen = ({ route, navigation }: any) => {
             </View>
           </View>
         }
-        renderItem={({ item }) => (
-          <SongItemCard
-            song={item}
-            isActive={currentSong?.id === item.id}
-            isPlaying={isPlaying}
-            onPress={() => handlePlaySong(item)}
-            onFavoritePress={() => handleToggleFavorite(item)}
-            onOptionsPress={() => {
-              setSelectedSong(item);
-              setOptionsModalVisible(true);
-            }}
-          />
+        renderItem={({ item, index }) => (
+          <StaggerReveal index={index}>
+            <SongItemCard
+              song={item}
+              trackNumber={index + 1}
+              isActive={currentSong?.id === item.id}
+              isPlaying={isPlaying}
+              onPress={() => handlePlaySong(item)}
+              onFavoritePress={() => handleToggleFavorite(item)}
+              onOptionsPress={() => {
+                setSelectedSong(item);
+                setOptionsModalVisible(true);
+              }}
+            />
+          </StaggerReveal>
         )}
       />
 

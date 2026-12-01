@@ -8,6 +8,7 @@ import WaterButton from '../common/WaterButton';
 
 interface SongItemCardProps {
   song: Song;
+  trackNumber?: number;
   isActive?: boolean;
   isPlaying?: boolean;
   onPress: () => void;
@@ -72,6 +73,7 @@ const EqualizerIndicator: React.FC<{ active: boolean; color: string }> = ({
  */
 export const SongItemCard: React.FC<SongItemCardProps> = ({
   song,
+  trackNumber,
   isActive = false,
   isPlaying = false,
   onPress,
@@ -94,10 +96,22 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
         isActive && {
           backgroundColor: reduceTransparency
             ? colors.backgroundElevated
-            : colors.glassFill,
+            : colors.glassFillStrong,
+          borderColor: colors.glassBorderLight,
+          borderWidth: 1,
         },
       ]}
     >
+      {trackNumber !== undefined && (
+        <Text
+          style={[
+            styles.trackNum,
+            { color: isActive ? colors.accent : colors.textTertiary },
+          ]}
+        >
+          {trackNumber}
+        </Text>
+      )}
       <View
         style={[
           styles.artworkContainer,
@@ -132,9 +146,13 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
           {song.title}
         </Text>
         <Text style={[styles.artist, { color: colors.textSecondary }]} numberOfLines={1}>
-          {song.artist} • {formatDuration(song.duration)}
+          {song.artist}
         </Text>
       </View>
+
+      <Text style={[styles.durationCol, { color: colors.textTertiary }]}>
+        {formatDuration(song.duration)}
+      </Text>
 
       {onFavoritePress && (
         <WaterButton
@@ -173,6 +191,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
+  },
+  trackNum: {
+    ...typography.caption,
+    width: 24,
+    textAlign: 'center',
+    marginRight: spacing.xs,
+    fontWeight: '600',
+  },
+  durationCol: {
+    ...typography.caption,
+    marginRight: spacing.xs,
   },
   artworkContainer: {
     width: 56,
