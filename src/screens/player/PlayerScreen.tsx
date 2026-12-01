@@ -19,6 +19,7 @@ import {
   MoreHorizontal,
   Check,
 } from 'lucide-react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
@@ -364,7 +365,7 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong.artworkUri} style={styles.container}>
-      {/* Style 2 Full Art Fade Background Layer */}
+      {/* Style 2 Full Art Fade Background Layer (smooth SVG gradient, zero hard seams) */}
       {styleMode === 'fullArtFade' && (
         <View
           pointerEvents="none"
@@ -380,24 +381,24 @@ export const PlayerScreen = ({ navigation }: any) => {
               resizeMode="cover"
             />
           ) : null}
-          <View
-            style={[
-              styles.fullArtTopScrim,
-              {
-                backgroundColor: colors.background,
-                opacity: appearance.fadeStrength * 0.45,
-              },
-            ]}
-          />
-          <View
-            style={[
-              styles.fullArtBottomFade,
-              {
-                backgroundColor: colors.background,
-                opacity: Math.max(0.75, appearance.fadeStrength),
-              },
-            ]}
-          />
+          <Svg
+            width="100%"
+            height="100%"
+            style={StyleSheet.absoluteFillObject}
+            preserveAspectRatio="none"
+          >
+            <Defs>
+              <LinearGradient id="fullArtFadeGrad" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor={colors.background} stopOpacity="0.55" />
+                <Stop offset="0.22" stopColor={colors.background} stopOpacity="0" />
+                <Stop offset="0.46" stopColor={colors.background} stopOpacity="0" />
+                <Stop offset="0.72" stopColor={colors.background} stopOpacity="0.88" />
+                <Stop offset="0.84" stopColor={colors.background} stopOpacity="1" />
+                <Stop offset="1" stopColor={colors.background} stopOpacity="1" />
+              </LinearGradient>
+            </Defs>
+            <Rect x="0" y="0" width="100%" height="100%" fill="url(#fullArtFadeGrad)" />
+          </Svg>
         </View>
       )}
 
@@ -764,23 +765,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
   },
   fullArtImage: {
-    ...StyleSheet.absoluteFillObject,
-    width: '100%',
-    height: '72%',
-  },
-  fullArtTopScrim: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
-    height: '32%',
-  },
-  fullArtBottomFade: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '58%',
+    height: '82%',
   },
   fullArtSwipeSpacer: {
     flex: 1,
