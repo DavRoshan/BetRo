@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
 import { glassTokens, palette, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { StaggerReveal } from '../../theme/motion';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -169,9 +170,15 @@ export const SearchScreen = ({ navigation }: any) => {
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       {/* 1. Large title "Search" + 2. Pinned SearchBar */}
-      <View style={[styles.pinnedHeader, { paddingTop: insets.top + spacing.md }]}>
+      <StaggerReveal index={0} style={[styles.pinnedHeader, { paddingTop: insets.top + spacing.md }]}>
+        <View style={styles.eyebrowRow}>
+          <View style={[styles.eyebrowDot, { backgroundColor: colors.accent }]} />
+          <Text style={[styles.eyebrowText, { color: colors.textSecondary }]}>
+            DISCOVER
+          </Text>
+        </View>
         <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Search</Text>
-      </View>
+      </StaggerReveal>
       <SearchBar
         value={query}
         onChangeText={setQuery}
@@ -440,6 +447,22 @@ const styles = StyleSheet.create({
   pinnedHeader: {
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.xs,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  eyebrowDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.pill,
+  },
+  eyebrowText: {
+    ...typography.caption,
+    letterSpacing: 0.8,
+    fontWeight: '600',
   },
   largeTitle: {
     ...typography.largeTitle,

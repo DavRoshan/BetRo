@@ -313,68 +313,68 @@ export const HomeScreen = ({ navigation }: any) => {
           </ScrollView>
         </View>
 
-        {/* 4. Recently Added */}
+        {/* 4. Recently Added (Stitch 2-Column Grid) */}
         {recentlyAddedAlbums.length > 0 && (
-          <View style={styles.section}>
+          <StaggerReveal index={4} style={styles.section}>
             <SectionHeader
               title="Recently Added"
               actionText="See All"
-              onActionPress={() => navigation.navigate('LibraryTab')}
+              onActionPress={() =>
+                navigation.navigate('LibraryTab', { initialSegment: 'albums' })
+              }
             />
-            <FlatList
-              horizontal
-              data={recentlyAddedAlbums}
-              keyExtractor={item => `ra-${item.id}`}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalList}
-              renderItem={({ item }) => (
-                <AlbumCard
-                  album={item}
-                  onPress={() =>
-                    navigation.navigate('AlbumDetail', {
-                      albumId: item.id,
-                      title: item.title,
-                    })
-                  }
-                  onPlayPress={async () => {
-                    const albumSongs = await databaseService.getSongsByAlbum(item.title);
-                    if (albumSongs.length > 0) {
-                      handlePlaySong(albumSongs[0], albumSongs);
+            <View style={styles.recentGrid}>
+              {recentlyAddedAlbums.slice(0, 4).map(item => (
+                <View key={`ra-${item.id}`} style={styles.recentGridCell}>
+                  <AlbumCard
+                    album={item}
+                    size={Math.floor(
+                      (width - spacing.screenPadding * 2 - spacing.cardGap) / 2
+                    )}
+                    noMargin
+                    onPress={() =>
+                      navigation.navigate('AlbumDetail', {
+                        albumId: item.id,
+                        title: item.title,
+                      })
                     }
-                  }}
-                />
-              )}
-            />
-          </View>
+                    onPlayPress={async () => {
+                      const albumSongs = await databaseService.getSongsByAlbum(
+                        item.title
+                      );
+                      if (albumSongs.length > 0) {
+                        handlePlaySong(albumSongs[0], albumSongs);
+                      }
+                    }}
+                  />
+                </View>
+              ))}
+            </View>
+          </StaggerReveal>
         )}
 
-        {/* 5. Favorite Playlists */}
+        {/* 5. Favorite Playlists (Stitch Wide Cards) */}
         {playlists.length > 0 && (
-          <View style={styles.section}>
+          <StaggerReveal index={5} style={styles.section}>
             <SectionHeader
               title="Favorite Playlists"
-              actionText="See All"
+              actionText="Explore"
               onActionPress={() => navigation.navigate('Playlists')}
             />
-            <FlatList
-              horizontal
-              data={playlists}
-              keyExtractor={item => `pl-${item.id}`}
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalList}
-              renderItem={({ item }) => (
-                <PlaylistCard
-                  playlist={item}
-                  onPress={() =>
-                    navigation.navigate('PlaylistDetail', {
-                      playlistId: item.id,
-                      name: item.name,
-                    })
-                  }
-                />
-              )}
-            />
-          </View>
+            {playlists.slice(0, 4).map(item => (
+              <PlaylistCard
+                key={`pl-${item.id}`}
+                playlist={item}
+                variant="row"
+                onPress={() =>
+                  navigation.navigate('PlaylistDetail', {
+                    playlistId: item.id,
+                    name: item.name,
+                  })
+                }
+              />
+            ))}
+          </StaggerReveal>
         )}
       </ScrollView>
     </ArtworkBackground>
@@ -445,6 +445,16 @@ const styles = StyleSheet.create({
   },
   horizontalList: {
     paddingHorizontal: spacing.screenPadding,
+  },
+  recentGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    paddingHorizontal: spacing.screenPadding,
+    justifyContent: 'space-between',
+    gap: spacing.cardGap,
+  },
+  recentGridCell: {
+    marginBottom: spacing.xs,
   },
   featuredCard: {
     height: 220,

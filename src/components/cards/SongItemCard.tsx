@@ -93,12 +93,12 @@ export const SongItemCard: React.FC<SongItemCardProps> = ({
       onPress={onPress}
       style={[
         styles.container,
+        isActive && styles.activeBorder,
         isActive && {
           backgroundColor: reduceTransparency
             ? colors.backgroundElevated
             : colors.glassFillStrong,
           borderColor: colors.glassBorderLight,
-          borderWidth: 1,
         },
       ]}
     >
@@ -191,6 +191,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.screenPadding,
     paddingVertical: spacing.sm,
     borderRadius: radii.md,
+  },
+  activeBorder: {
+    borderWidth: 1,
   },
   trackNum: {
     ...typography.caption,

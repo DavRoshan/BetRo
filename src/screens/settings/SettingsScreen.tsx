@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
 import { palette, radii, spacing, typography } from '../../theme/tokens';
+import { StaggerReveal } from '../../theme/motion';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setAutoScanOnStart,
@@ -169,7 +170,15 @@ export const SettingsScreen = ({ navigation }: any) => {
           },
         ]}
       >
-        <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Settings</Text>
+        <StaggerReveal index={0}>
+          <View style={styles.eyebrowRow}>
+            <View style={[styles.eyebrowDot, { backgroundColor: colors.accent }]} />
+            <Text style={[styles.eyebrowText, { color: colors.textSecondary }]}>
+              PREFERENCES
+            </Text>
+          </View>
+          <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Settings</Text>
+        </StaggerReveal>
 
         {/* Audio Quality */}
         <View style={styles.group}>
@@ -384,6 +393,22 @@ const styles = StyleSheet.create({
   },
   largeTitle: {
     ...typography.largeTitle,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  eyebrowDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.pill,
+  },
+  eyebrowText: {
+    ...typography.caption,
+    letterSpacing: 0.8,
+    fontWeight: '600',
   },
   group: {
     gap: spacing.sm,

@@ -23,6 +23,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
 import { radii, shadows, spacing, typography } from '../../theme/tokens';
+import { StaggerReveal } from '../../theme/motion';
 import { useAppDispatch, useAppSelector } from '../../store';
 import { Song } from '../../types';
 import audioService from '../../features/audio/audioService';
@@ -282,8 +283,16 @@ export const LibraryScreen = ({ route, navigation }: any) => {
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
       {/* 1. Large Title "Library" with sort & filter IconGlassButtons */}
-      <View style={[styles.headerRow, { paddingTop: insets.top + spacing.md }]}>
-        <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Library</Text>
+      <StaggerReveal index={0} style={[styles.headerRow, { paddingTop: insets.top + spacing.md }]}>
+        <View>
+          <View style={styles.eyebrowRow}>
+            <View style={[styles.eyebrowDot, { backgroundColor: colors.accent }]} />
+            <Text style={[styles.eyebrowText, { color: colors.textSecondary }]}>
+              OFFLINE COLLECTION
+            </Text>
+          </View>
+          <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>Library</Text>
+        </View>
         <View style={styles.headerActions}>
           <IconGlassButton
             onPress={handleOpenSortSheet}
@@ -308,7 +317,7 @@ export const LibraryScreen = ({ route, navigation }: any) => {
             }
           />
         </View>
-      </View>
+      </StaggerReveal>
 
       {/* 2. SegmentedGlass */}
       <View style={styles.segmentWrap}>
@@ -581,6 +590,22 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
     paddingBottom: spacing.sm,
+  },
+  eyebrowRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  eyebrowDot: {
+    width: 6,
+    height: 6,
+    borderRadius: radii.pill,
+  },
+  eyebrowText: {
+    ...typography.caption,
+    letterSpacing: 0.8,
+    fontWeight: '600',
   },
   largeTitle: {
     ...typography.largeTitle,
