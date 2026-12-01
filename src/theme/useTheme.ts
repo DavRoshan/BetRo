@@ -19,7 +19,7 @@ const DYNAMIC_PALETTE = [
 
 const deriveDynamicAccent = (seed?: string): string => {
   if (!seed) {
-    return '#FA2D55';
+    return '#C8FA1E';
   }
   let hash = 0;
   for (let i = 0; i < seed.length; i += 1) {
@@ -81,7 +81,7 @@ export const useTheme = (): {
 
   const activeAccent = appearance.dynamicAccentEnabled
     ? deriveDynamicAccent(currentSong?.album || currentSong?.title)
-    : appearance.accentColor || '#FA2D55';
+    : appearance.accentColor || '#C8FA1E';
 
   const resolvedColors = useMemo(
     () => buildThemeColors(isDark, activeAccent, reduceTransparency),

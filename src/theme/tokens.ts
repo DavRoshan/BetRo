@@ -2,24 +2,24 @@
  * Apple Music Liquid Glass Design Tokens (Single Source of Truth)
  */
 export const palette = {
-  background: '#08090D',
-  backgroundElevated: '#11131A',
-  glassFill: 'rgba(255,255,255,0.07)',
-  glassFillStrong: 'rgba(255,255,255,0.14)',
-  glassDock: 'rgba(17,19,26,0.90)',
-  glassBorderLight: 'rgba(255,255,255,0.13)',
+  background: '#0D1107',
+  backgroundElevated: '#151B0B',
+  glassFill: 'rgba(255,255,255,0.06)',
+  glassFillStrong: 'rgba(255,255,255,0.13)',
+  glassDock: 'rgba(20,25,11,0.92)',
+  glassBorderLight: 'rgba(255,255,255,0.16)',
   glassBorderDim: 'rgba(255,255,255,0.06)',
   textPrimary: '#FFFFFF',
-  textSecondary: '#A1A1AA',
-  textTertiary: 'rgba(255,255,255,0.38)',
-  accent: '#FA2D55',
-  accentGlow: 'rgba(250,45,85,0.35)',
-  accentSoft: 'rgba(250,45,85,0.16)',
+  textSecondary: '#A8B09A',
+  textTertiary: 'rgba(255,255,255,0.42)',
+  accent: '#C8FA1E',
+  accentGlow: 'rgba(200,250,30,0.36)',
+  accentSoft: 'rgba(200,250,30,0.16)',
 
   // Scrims & overlays for text contrast over blurred artwork
-  scrimLight: 'rgba(8,9,13,0.42)',
-  scrimMedium: 'rgba(8,9,13,0.70)',
-  scrimDark: 'rgba(8,9,13,0.92)',
+  scrimLight: 'rgba(13,17,7,0.42)',
+  scrimMedium: 'rgba(13,17,7,0.72)',
+  scrimDark: 'rgba(13,17,7,0.94)',
   overlay: 'rgba(0,0,0,0.68)',
   shadow: '#000000',
 

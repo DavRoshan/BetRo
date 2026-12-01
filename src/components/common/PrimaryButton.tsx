@@ -39,7 +39,7 @@ export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
 }) => {
   const { colors } = useTheme();
   const fill = inverted ? colors.textPrimary : dynamicAccent || colors.accent;
-  const labelColor = inverted ? colors.background : colors.textPrimary;
+  const labelColor = inverted ? colors.background : colors.onAccent;
 
   return (
     <WaterButton

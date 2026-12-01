@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Home, Search, Library, Settings } from 'lucide-react-native';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
-import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { glassTokens, radii, shadows, spacing } from '../../theme/tokens';
 import WaterButton from '../../components/common/WaterButton';
 
 const TAB_META: Record<string, { label: string; Icon: any }> = {
@@ -31,50 +31,12 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
   const bottomMargin = isFullBar
     ? Math.max(insets.bottom, 0)
     : Math.max(insets.bottom, 4) + spacing.navBarBottomOffset;
-  const [barWidth, setBarWidth] = useState(0);
 
-  const indicatorX = useRef(new Animated.Value(0)).current;
-  const indicatorStretch = useRef(new Animated.Value(1)).current;
   const tabFocusAnims = useRef(
     state.routes.map((_, idx) => new Animated.Value(idx === state.index ? 1 : 0))
   ).current;
 
-  const tabCount = state.routes.length || 4;
-  const innerPadding = 6;
-  const innerWidth = Math.max(0, barWidth - innerPadding * 2);
-  const pillWidth = innerWidth / tabCount;
-
   useEffect(() => {
-    if (pillWidth > 0) {
-      const targetX = state.index * pillWidth;
-      if (reduceMotion) {
-        indicatorX.setValue(targetX);
-        indicatorStretch.setValue(1);
-      } else {
-        Animated.parallel([
-          Animated.spring(indicatorX, {
-            toValue: targetX,
-            useNativeDriver: true,
-            tension: glassTokens.springTension,
-            friction: glassTokens.springFriction,
-          }),
-          Animated.sequence([
-            Animated.timing(indicatorStretch, {
-              toValue: 1.1,
-              duration: 120,
-              useNativeDriver: true,
-            }),
-            Animated.spring(indicatorStretch, {
-              toValue: 1,
-              useNativeDriver: true,
-              tension: glassTokens.springTension,
-              friction: 14,
-            }),
-          ]),
-        ]).start();
-      }
-    }
-
     tabFocusAnims.forEach((anim, idx) => {
       const target = idx === state.index ? 1 : 0;
       if (reduceMotion) {
@@ -88,7 +50,7 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
         }).start();
       }
     });
-  }, [state.index, pillWidth, reduceMotion, indicatorX, indicatorStretch, tabFocusAnims]);
+  }, [state.index, reduceMotion, tabFocusAnims]);
 
   const navBg =
     reduceTransparency || appearance.navBarColorMode === 'solid'
@@ -107,7 +69,6 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
       ]}
     >
       <View
-        onLayout={e => setBarWidth(e.nativeEvent.layout.width)}
         style={[
           styles.outerBar,
           isFullBar && styles.outerBarFull,
@@ -128,27 +89,6 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
           />
         )}
 
-        {pillWidth > 0 && (
-          <Animated.View
-            pointerEvents="none"
-            style={[
-              styles.slidingPill,
-              {
-                width: pillWidth,
-                backgroundColor: colors.glassFillStrong,
-                borderTopColor: colors.glassBorderLight,
-                borderLeftColor: colors.glassBorderLight,
-                borderRightColor: colors.glassBorderDim,
-                borderBottomColor: colors.glassBorderDim,
-                transform: [
-                  { translateX: indicatorX },
-                  { scaleX: indicatorStretch },
-                ],
-              },
-            ]}
-          />
-        )}
-
         {state.routes.map((route, index) => {
           const isFocused = state.index === index;
           const meta = TAB_META[route.name] || { label: route.name, Icon: Home };
@@ -159,12 +99,6 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
             ? focusAnim.interpolate({
                 inputRange: [0, 1],
                 outputRange: [1, 1.08],
-              })
-            : 1;
-          const labelOpacity = focusAnim
-            ? focusAnim.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0.72, 1],
               })
             : 1;
 
@@ -184,33 +118,36 @@ export const GlassNavigationBar: React.FC<BottomTabBarProps> = ({
             <WaterButton
               key={route.key}
               onPress={onPress}
-              scaleTo={0.96}
+              scaleTo={0.94}
               haptic
               accessibilityLabel={meta.label}
               style={styles.tabItem}
             >
-              <Animated.View style={{ transform: [{ scale: iconScale }] }}>
+              <Animated.View
+                style={[
+                  styles.circleSlot,
+                  isFocused
+                    ? [
+                        shadows.accentGlow,
+                        {
+                          backgroundColor: colors.accent,
+                          shadowColor: colors.accent,
+                          borderColor: colors.accent,
+                        },
+                      ]
+                    : {
+                        backgroundColor: colors.glassFill,
+                        borderColor: colors.glassBorderDim,
+                      },
+                  { transform: [{ scale: iconScale }] },
+                ]}
+              >
                 <Icon
                   size={21}
-                  color={isFocused ? colors.textPrimary : colors.textSecondary}
-                  fill={isFocused ? colors.accentSoft : 'transparent'}
-                  strokeWidth={isFocused ? 2.2 : 1.8}
+                  color={isFocused ? colors.onAccent : colors.textSecondary}
+                  strokeWidth={isFocused ? 2.3 : 1.8}
                 />
               </Animated.View>
-              {appearance.navBarShowLabels && (
-                <Animated.Text
-                  style={[
-                    styles.tabLabel,
-                    {
-                      opacity: labelOpacity,
-                      color: isFocused ? colors.textPrimary : colors.textSecondary,
-                    },
-                  ]}
-                  numberOfLines={1}
-                >
-                  {meta.label}
-                </Animated.Text>
-              )}
             </WaterButton>
           );
         })}
@@ -257,14 +194,6 @@ const styles = StyleSheet.create({
     height: '44%',
     opacity: 0.45,
   },
-  slidingPill: {
-    position: 'absolute',
-    top: 6,
-    bottom: 6,
-    left: 6,
-    borderRadius: radii.pill,
-    borderWidth: 1,
-  },
   tabItem: {
     flex: 1,
     height: 54,
@@ -272,9 +201,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radii.pill,
   },
-  tabLabel: {
-    ...typography.tabLabel,
-    marginTop: 2,
+  circleSlot: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

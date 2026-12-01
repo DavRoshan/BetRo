@@ -57,6 +57,7 @@ const NOW_PLAYING_STYLES: {
 ];
 
 const ACCENT_SWATCHES = [
+  '#C8FA1E',
   '#FA2D55',
   '#0A84FF',
   '#BF5AF2',

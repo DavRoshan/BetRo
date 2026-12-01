@@ -1,5 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Image, View, Text, StyleSheet } from 'react-native';
+import { Headphones, ChevronsRight } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import databaseService from '../../database/databaseService';
@@ -16,12 +18,23 @@ import {
   updateAppearance,
 } from '../../store/slices/settingsSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import WaterButton from '../../components/common/WaterButton';
 
 const APP_LOGO = require('../../../Appicon.png');
 
 export const SplashScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
   const { colors, reduceTransparency } = useTheme();
+  const insets = useSafeAreaInsets();
+  const navigatedRef = useRef(false);
+
+  const handleEnterApp = () => {
+    if (navigatedRef.current) {
+      return;
+    }
+    navigatedRef.current = true;
+    navigation.replace('MainTabs');
+  };
 
   useEffect(() => {
     let isMounted = true;
@@ -75,10 +88,13 @@ export const SplashScreen = ({ navigation }: any) => {
       } catch (err) {
         console.warn('Init app error:', err);
       } finally {
-        if (isMounted) {
+        if (isMounted && !navigatedRef.current) {
           timerId = setTimeout(() => {
-            navigation.replace('MainTabs');
-          }, 1200);
+            if (!navigatedRef.current) {
+              navigatedRef.current = true;
+              navigation.replace('MainTabs');
+            }
+          }, 1400);
         }
       }
     };
@@ -95,15 +111,74 @@ export const SplashScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground style={styles.container}>
-      <View style={styles.logoContainer}>
+      <View style={[styles.topBrand, { paddingTop: insets.top + spacing.lg }]}>
+        <Text style={[styles.brandName, { color: colors.accent }]}>Rosh</Text>
+      </View>
+
+      <View style={styles.heroWrap}>
         <View
           style={[
-            styles.iconCircle,
-            shadows.accentGlow,
+            styles.heroGlow,
+            { backgroundColor: colors.accentSoft },
+          ]}
+        />
+        <View style={styles.waveRow}>
+          <View style={styles.waveBars}>
+            {[10, 18, 26, 16, 8].map((h, i) => (
+              <View
+                key={`wl-${i}`}
+                style={[styles.waveBar, { height: h, backgroundColor: colors.textTertiary }]}
+              />
+            ))}
+          </View>
+          <View
+            style={[
+              styles.iconCircle,
+              shadows.accentGlow,
+              {
+                shadowColor: colors.accent,
+                backgroundColor: reduceTransparency
+                  ? colors.backgroundElevated
+                  : colors.glassFillStrong,
+                borderTopColor: colors.accent,
+                borderLeftColor: colors.glassBorderLight,
+                borderRightColor: colors.glassBorderDim,
+                borderBottomColor: colors.glassBorderDim,
+              },
+            ]}
+          >
+            <Image source={APP_LOGO} style={styles.logoImage} resizeMode="cover" />
+          </View>
+          <View style={styles.waveBars}>
+            {[8, 16, 26, 18, 10].map((h, i) => (
+              <View
+                key={`wr-${i}`}
+                style={[styles.waveBar, { height: h, backgroundColor: colors.textTertiary }]}
+              />
+            ))}
+          </View>
+        </View>
+      </View>
+
+      <View style={[styles.bottomSection, { paddingBottom: insets.bottom + spacing.lg }]}>
+        <Text style={[styles.heroHeadline, { color: colors.textPrimary }]}>
+          Start Your{'\n'}Sonic Journey
+        </Text>
+        <Text style={[styles.heroSubtitle, { color: colors.textSecondary }]}>
+          Dive into your offline music — lossless tracks, custom playlists, and pure sound.
+        </Text>
+
+        <WaterButton
+          onPress={handleEnterApp}
+          haptic
+          accessibilityLabel="Turn on your music"
+          style={[
+            styles.ctaPill,
+            shadows.glass,
             {
               backgroundColor: reduceTransparency
                 ? colors.backgroundElevated
-                : colors.glassFill,
+                : colors.glassFillStrong,
               borderTopColor: colors.glassBorderLight,
               borderLeftColor: colors.glassBorderLight,
               borderRightColor: colors.glassBorderDim,
@@ -111,17 +186,30 @@ export const SplashScreen = ({ navigation }: any) => {
             },
           ]}
         >
-          <Image source={APP_LOGO} style={styles.logoImage} resizeMode="cover" />
-        </View>
-        <Text style={[styles.appName, { color: colors.textPrimary }]}>Rosh</Text>
-        <Text style={[styles.tagline, { color: colors.textSecondary }]}>
-          Feel every beat.
-        </Text>
-      </View>
-      <View style={styles.footer}>
-        <Text style={[styles.footerText, { color: colors.textTertiary }]}>
-          YOUR MUSIC. YOUR DEVICE. YOUR EXPERIENCE.
-        </Text>
+          <View
+            style={[
+              styles.ctaLeadingCircle,
+              shadows.accentGlow,
+              { backgroundColor: colors.accent, shadowColor: colors.accent },
+            ]}
+          >
+            <ChevronsRight size={20} color={colors.onAccent} strokeWidth={2.5} />
+          </View>
+          <Text style={[styles.ctaText, { color: colors.textPrimary }]}>
+            Turn on your music
+          </Text>
+          <View
+            style={[
+              styles.ctaTrailingCircle,
+              {
+                backgroundColor: colors.glassFill,
+                borderColor: colors.glassBorderDim,
+              },
+            ]}
+          >
+            <Headphones size={18} color={colors.textPrimary} />
+          </View>
+        </WaterButton>
       </View>
     </ArtworkBackground>
   );
@@ -130,42 +218,93 @@ export const SplashScreen = ({ navigation }: any) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.screenPadding,
+  },
+  topBrand: {
+    alignItems: 'center',
+  },
+  brandName: {
+    ...typography.title,
+    letterSpacing: 0.6,
+  },
+  heroWrap: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: spacing.lg,
   },
-  logoContainer: {
+  heroGlow: {
+    position: 'absolute',
+    width: 240,
+    height: 240,
+    borderRadius: radii.pill,
+  },
+  waveRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: spacing.md,
+  },
+  waveBars: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  waveBar: {
+    width: 3,
+    borderRadius: radii.pill,
   },
   iconCircle: {
-    width: 112,
-    height: 112,
+    width: 148,
+    height: 148,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 2,
     overflow: 'hidden',
-    marginBottom: spacing.lg,
   },
   logoImage: {
     width: '100%',
     height: '100%',
   },
-  appName: {
+  bottomSection: {
+    gap: spacing.md,
+  },
+  heroHeadline: {
     ...typography.largeTitle,
-    letterSpacing: 2,
-    marginBottom: spacing.xs,
+    fontSize: 36,
+    lineHeight: 42,
   },
-  tagline: {
-    ...typography.headline,
+  heroSubtitle: {
+    ...typography.body,
+    lineHeight: 22,
   },
-  footer: {
-    position: 'absolute',
-    bottom: spacing.xxl,
+  ctaPill: {
+    height: 62,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xs + 2,
+    marginTop: spacing.sm,
   },
-  footerText: {
-    ...typography.caption,
-    letterSpacing: 1,
+  ctaLeadingCircle: {
+    width: 50,
+    height: 50,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ctaText: {
+    ...typography.bodySemibold,
+  },
+  ctaTrailingCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });
 

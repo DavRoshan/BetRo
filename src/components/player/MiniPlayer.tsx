@@ -127,12 +127,15 @@ export const MiniPlayer: React.FC<MiniPlayerProps> = ({ onPress }) => {
               onPress={handleTogglePlay}
               haptic
               accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
-              style={styles.iconAction}
+              style={[
+                styles.playCircleAction,
+                { backgroundColor: colors.accent },
+              ]}
             >
               {isPlaying ? (
-                <Pause size={20} color={colors.textPrimary} fill={colors.textPrimary} />
+                <Pause size={18} color={colors.onAccent} fill={colors.onAccent} />
               ) : (
-                <Play size={20} color={colors.textPrimary} fill={colors.textPrimary} />
+                <Play size={18} color={colors.onAccent} fill={colors.onAccent} />
               )}
             </WaterButton>
 
@@ -227,6 +230,13 @@ const styles = StyleSheet.create({
   iconAction: {
     width: 44,
     height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radii.pill,
+  },
+  playCircleAction: {
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,

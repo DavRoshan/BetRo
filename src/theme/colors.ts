@@ -24,6 +24,7 @@ export interface ThemeColors {
   glassSpecular: string;
 
   accent: string;
+  onAccent: string;
   accentGlow: string;
   accentSoft: string;
   primary: string;
@@ -72,44 +73,60 @@ export interface ThemeColors {
 const hexToRgba = (hex: string, alpha: number): string => {
   const clean = hex.replace('#', '');
   if (clean.length !== 6) {
-    return `rgba(250,45,85,${alpha})`;
+    return `rgba(200,250,30,${alpha})`;
   }
   const r = parseInt(clean.slice(0, 2), 16);
   const g = parseInt(clean.slice(2, 4), 16);
   const b = parseInt(clean.slice(4, 6), 16);
   if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
-    return `rgba(250,45,85,${alpha})`;
+    return `rgba(200,250,30,${alpha})`;
   }
   return `rgba(${r},${g},${b},${alpha})`;
 };
 
+const getOnAccentColor = (hex: string): string => {
+  const clean = hex.replace('#', '');
+  if (clean.length !== 6) {
+    return '#0B0E05';
+  }
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) {
+    return '#0B0E05';
+  }
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.62 ? '#0B0E05' : '#FFFFFF';
+};
+
 /**
- * AMOLED Black Dark Theme (#000000 true black canvas, #0A0A0C elevated)
+ * Olive-Obsidian Dark Theme (#0D1107 canvas, #151B0B elevated, #C8FA1E lime accent)
  */
 export const darkColors: ThemeColors = {
-  background: '#000000',
-  backgroundElevated: '#0A0A0C',
-  secondaryBackground: '#0A0A0C',
-  surface: 'rgba(255,255,255,0.08)',
-  surfaceElevated: 'rgba(255,255,255,0.14)',
-  surfaceHighlight: 'rgba(255,255,255,0.14)',
-  card: 'rgba(255,255,255,0.08)',
-  cardBorder: 'rgba(255,255,255,0.22)',
-  solidSurface: '#0A0A0C',
+  background: '#0D1107',
+  backgroundElevated: '#151B0B',
+  secondaryBackground: '#151B0B',
+  surface: 'rgba(255,255,255,0.06)',
+  surfaceElevated: 'rgba(255,255,255,0.12)',
+  surfaceHighlight: 'rgba(255,255,255,0.12)',
+  card: 'rgba(255,255,255,0.06)',
+  cardBorder: 'rgba(255,255,255,0.16)',
+  solidSurface: '#151B0B',
 
-  glassFill: 'rgba(255,255,255,0.08)',
-  glassFillStrong: 'rgba(255,255,255,0.14)',
-  glassDock: 'rgba(14,14,18,0.88)',
-  glassBorderLight: 'rgba(255,255,255,0.22)',
+  glassFill: 'rgba(255,255,255,0.06)',
+  glassFillStrong: 'rgba(255,255,255,0.13)',
+  glassDock: 'rgba(20,25,11,0.92)',
+  glassBorderLight: 'rgba(255,255,255,0.18)',
   glassBorderDim: 'rgba(255,255,255,0.06)',
-  glassBackground: 'rgba(255,255,255,0.08)',
-  glassStrong: 'rgba(18,18,22,0.92)',
-  glassBorder: 'rgba(255,255,255,0.22)',
-  glassBorderTop: 'rgba(255,255,255,0.22)',
+  glassBackground: 'rgba(255,255,255,0.06)',
+  glassStrong: 'rgba(22,28,12,0.94)',
+  glassBorder: 'rgba(255,255,255,0.18)',
+  glassBorderTop: 'rgba(255,255,255,0.18)',
   glassBorderBottom: 'rgba(255,255,255,0.06)',
-  glassSpecular: 'rgba(255,255,255,0.22)',
+  glassSpecular: 'rgba(255,255,255,0.18)',
 
   accent: palette.accent,
+  onAccent: '#0B0E05',
   accentGlow: palette.accentGlow,
   accentSoft: palette.accentSoft,
   primary: palette.accent,
@@ -182,6 +199,7 @@ export const lightColors: ThemeColors = {
   glassSpecular: 'rgba(255,255,255,0.95)',
 
   accent: palette.accent,
+  onAccent: '#0B0E05',
   accentGlow: palette.accentGlow,
   accentSoft: 'rgba(250,45,85,0.14)',
   primary: palette.accent,
@@ -234,11 +252,13 @@ export const buildThemeColors = (
 ): ThemeColors => {
   const base = isDark ? darkColors : lightColors;
   const accentSoft = hexToRgba(accentHex, isDark ? 0.16 : 0.14);
-  const accentGlow = hexToRgba(accentHex, isDark ? 0.34 : 0.2);
+  const accentGlow = hexToRgba(accentHex, isDark ? 0.36 : 0.22);
+  const onAccent = getOnAccentColor(accentHex);
 
   return {
     ...base,
     accent: accentHex,
+    onAccent,
     accentSoft,
     accentGlow,
     primary: accentHex,
@@ -249,8 +269,9 @@ export const buildThemeColors = (
     secondaryGlow: accentSoft,
     playerProgressActive: accentHex,
     activeTabIcon: accentHex,
-    waterRipple: isDark ? base.waterRipple : hexToRgba(accentHex, 0.22),
-    waterRippleEdge: isDark ? base.waterRippleEdge : hexToRgba(accentHex, 0.42),
+    orbPrimary: hexToRgba(accentHex, isDark ? 0.12 : 0.08),
+    waterRipple: hexToRgba(accentHex, 0.22),
+    waterRippleEdge: hexToRgba(accentHex, 0.42),
     ...(reduceTransparency
       ? {
           glassFill: base.backgroundElevated,

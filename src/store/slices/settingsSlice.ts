@@ -41,7 +41,7 @@ export interface AppearanceSettings {
 
 export const DEFAULT_APPEARANCE: AppearanceSettings = {
   nowPlayingStyle: 'classic',
-  accentColor: '#FA2D55',
+  accentColor: '#C8FA1E',
   dynamicAccentEnabled: false,
   buttonStyle: 'filled',
   navBarColorMode: 'glass',

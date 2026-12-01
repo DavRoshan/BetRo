@@ -8,7 +8,14 @@ import {
   Image,
   useWindowDimensions,
 } from 'react-native';
-import { Settings, Play, Shuffle, Disc3, BarChart2 } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Bell,
+  Disc3,
+  Music,
+  Play,
+  Sliders,
+} from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { useScrollNav } from '../../theme/scrollNavContext';
@@ -20,14 +27,24 @@ import audioService from '../../features/audio/audioService';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
-import StitchTopBar from '../../components/common/StitchTopBar';
 import IconGlassButton from '../../components/common/IconGlassButton';
-import PrimaryButton from '../../components/common/PrimaryButton';
-import GlassButton from '../../components/common/GlassButton';
 import SectionHeader from '../../components/common/SectionHeader';
 import AlbumCard from '../../components/cards/AlbumCard';
 import PlaylistCard from '../../components/cards/PlaylistCard';
 import WaterButton from '../../components/common/WaterButton';
+
+const APP_AVATAR = require('../../../Appicon.png');
+
+type CategoryKey = 'all' | 'favorites' | 'recent' | 'albums' | 'artists' | 'playlists';
+
+const CATEGORIES: { key: CategoryKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'favorites', label: 'Favorites' },
+  { key: 'recent', label: 'Recent' },
+  { key: 'albums', label: 'Albums' },
+  { key: 'artists', label: 'Artists' },
+  { key: 'playlists', label: 'Playlists' },
+];
 
 const getGreeting = (): string => {
   const hr = new Date().getHours();
@@ -52,6 +69,7 @@ export const HomeScreen = ({ navigation }: any) => {
   const playlists = useAppSelector(state => state.playlists.playlists);
   const currentSong = useAppSelector(state => state.player.currentSong);
   const [recentAlbumTitles, setRecentAlbumTitles] = useState<string[]>([]);
+  const [activeCategory, setActiveCategory] = useState<CategoryKey>('all');
 
   useEffect(() => {
     databaseService
@@ -64,8 +82,6 @@ export const HomeScreen = ({ navigation }: any) => {
       })
       .catch(() => {});
   }, [currentSong?.id]);
-
-  const featuredWidth = Math.min(width * 0.85, 360);
 
   const handlePlaySong = useCallback(
     async (song: Song, songList: Song[]) => {
@@ -139,87 +155,262 @@ export const HomeScreen = ({ navigation }: any) => {
     ];
   }, [songs, albums, currentSong, handlePlaySong, handleShuffleAll]);
 
+  const popularSongs = useMemo(() => {
+    if (activeCategory === 'favorites') {
+      const favs = songs.filter(s => s.isFavorite);
+      return favs.length > 0 ? favs.slice(0, 12) : songs.slice(0, 12);
+    }
+    if (activeCategory === 'recent') {
+      return [...songs].reverse().slice(0, 12);
+    }
+    return songs.slice(0, 12);
+  }, [songs, activeCategory]);
+
+  const handleCategoryPress = (key: CategoryKey) => {
+    if (key === 'albums') {
+      navigation.navigate('LibraryTab', { initialSegment: 'albums' });
+      return;
+    }
+    if (key === 'artists') {
+      navigation.navigate('LibraryTab', { initialSegment: 'artists' });
+      return;
+    }
+    if (key === 'playlists') {
+      navigation.navigate('Playlists');
+      return;
+    }
+    setActiveCategory(key);
+  };
+
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
-      <StitchTopBar
-        title="Home"
-        onQueuePress={() => navigation.navigate('Queue')}
-        onAppearancePress={() => navigation.navigate('Appearance')}
-      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: spacing.md,
+            paddingTop: insets.top + spacing.md,
             paddingBottom: insets.bottom + spacing.floatingBottomClearance,
           },
         ]}
         onScroll={scrollNav?.handleScroll}
         scrollEventThrottle={16}
       >
-        {/* 1. Stitch Top Header + Greeting + Lossless Pill + Settings */}
+        {/* 1. TuneHive-style Profile Avatar + Greeting + Bell / Appearance */}
         <StaggerReveal index={0} style={styles.topHeader}>
-          <View>
-            <View style={styles.greetingRow}>
-              <View style={[styles.greetingDot, { backgroundColor: colors.accent }]} />
-              <Text style={[styles.greeting, { color: colors.textSecondary }]}>
-                {getGreeting().toUpperCase()}
-              </Text>
-            </View>
-            <Text style={[styles.largeTitle, { color: colors.textPrimary }]}>
-              Home
-            </Text>
-          </View>
-          <View style={styles.headerRight}>
+          <View style={styles.profileLeft}>
             <View
               style={[
-                styles.losslessPill,
+                styles.avatarWrap,
                 {
+                  borderColor: colors.accent,
                   backgroundColor: colors.glassFill,
-                  borderColor: colors.glassBorderLight,
                 },
               ]}
             >
-              <BarChart2 size={14} color={colors.textPrimary} />
-              <Text style={[styles.losslessText, { color: colors.textPrimary }]}>
-                Lossless
+              <Image
+                source={currentSong?.artworkUri ? { uri: currentSong.artworkUri } : APP_AVATAR}
+                style={styles.avatarImg}
+              />
+            </View>
+            <View>
+              <Text style={[styles.greeting, { color: colors.textSecondary }]}>
+                {getGreeting()}!
+              </Text>
+              <Text style={[styles.userName, { color: colors.textPrimary }]}>
+                Rosh Listener
               </Text>
             </View>
+          </View>
+          <View style={styles.headerRight}>
             <IconGlassButton
-              onPress={() => navigation.navigate('SettingsTab')}
-              accessibilityLabel="Open Settings"
-              icon={<Settings size={20} color={colors.textPrimary} />}
+              onPress={() => navigation.navigate('Queue')}
+              accessibilityLabel="Open Queue"
+              icon={<Bell size={19} color={colors.textPrimary} />}
+            />
+            <IconGlassButton
+              onPress={() => navigation.navigate('Appearance')}
+              accessibilityLabel="Appearance Customization"
+              icon={<Sliders size={19} color={colors.textPrimary} />}
             />
           </View>
         </StaggerReveal>
 
-        {/* Quick Action Pills: Infinity Station + Shuffle Favorites */}
-        <StaggerReveal index={1} style={styles.quickPillsRow}>
-          <PrimaryButton
-            title="Infinity Station"
-            icon={<Play size={16} color={colors.textPrimary} fill={colors.textPrimary} />}
-            onPress={() => {
-              if (songs.length > 0) {
-                handlePlaySong(songs[0], songs);
-              }
-            }}
-            style={styles.quickPillBtn}
-          />
-          <GlassButton onPress={handleShuffleAll} style={styles.quickPillBtn}>
-            <Shuffle size={16} color={colors.textPrimary} />
-            <Text style={[styles.glassBtnLabel, { color: colors.textPrimary }]}>
-              Shuffle All
-            </Text>
-          </GlassButton>
+        {/* 2. Select Categories */}
+        <StaggerReveal index={1} style={styles.section}>
+          <Text style={[styles.sectionTitleOnly, { color: colors.textPrimary }]}>
+            Select Categories
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoryRow}
+          >
+            {CATEGORIES.map(cat => {
+              const selected = activeCategory === cat.key;
+              return (
+                <WaterButton
+                  key={cat.key}
+                  onPress={() => handleCategoryPress(cat.key)}
+                  haptic
+                  style={[
+                    styles.categoryChip,
+                    selected
+                      ? {
+                          backgroundColor: colors.accent,
+                          borderColor: colors.accent,
+                        }
+                      : {
+                          backgroundColor: colors.glassFill,
+                          borderColor: colors.glassBorderLight,
+                        },
+                  ]}
+                >
+                  <Text
+                    style={[
+                      styles.categoryChipText,
+                      { color: selected ? colors.onAccent : colors.textPrimary },
+                    ]}
+                  >
+                    {cat.label}
+                  </Text>
+                </WaterButton>
+              );
+            })}
+          </ScrollView>
         </StaggerReveal>
 
-        {/* 2. Recently Played */}
+        {/* 3. Popular Songs */}
+        {popularSongs.length > 0 && (
+          <StaggerReveal index={2} style={styles.section}>
+            <SectionHeader
+              title="Popular Songs"
+              actionText="See all"
+              onActionPress={() =>
+                navigation.navigate('LibraryTab', { initialSegment: 'songs' })
+              }
+            />
+            <FlatList
+              horizontal
+              data={popularSongs}
+              keyExtractor={item => `pop-${item.id}`}
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.horizontalList}
+              renderItem={({ item }) => (
+                <WaterButton
+                  onPress={() => handlePlaySong(item, popularSongs)}
+                  haptic
+                  style={styles.popularCard}
+                >
+                  <View
+                    style={[
+                      styles.popularArtBox,
+                      shadows.card,
+                      {
+                        backgroundColor: reduceTransparency
+                          ? colors.backgroundElevated
+                          : colors.glassFill,
+                        borderColor: colors.glassBorderDim,
+                      },
+                    ]}
+                  >
+                    {item.artworkUri ? (
+                      <Image source={{ uri: item.artworkUri }} style={styles.popularArt} />
+                    ) : (
+                      <View style={styles.popularPlaceholder}>
+                        <Music size={34} color={colors.accent} />
+                      </View>
+                    )}
+                  </View>
+                  <View style={styles.popularTitleRow}>
+                    <View style={[styles.limeBar, { backgroundColor: colors.accent }]} />
+                    <Text
+                      style={[styles.popularTitle, { color: colors.textPrimary }]}
+                      numberOfLines={1}
+                    >
+                      {item.title}
+                    </Text>
+                  </View>
+                  <Text
+                    style={[styles.popularArtist, { color: colors.textSecondary }]}
+                    numberOfLines={1}
+                  >
+                    {item.artist}
+                  </Text>
+                </WaterButton>
+              )}
+            />
+          </StaggerReveal>
+        )}
+
+        {/* 4. New Collection */}
+        <StaggerReveal index={3} style={styles.section}>
+          <SectionHeader
+            title="New Collection"
+            actionText="Shuffle"
+            onActionPress={handleShuffleAll}
+          />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.horizontalList}
+            decelerationRate="fast"
+          >
+            {featuredCollections.map(card => (
+              <WaterButton
+                key={card.id}
+                onPress={card.onPlay}
+                style={[
+                  styles.collectionCard,
+                  shadows.artwork,
+                  {
+                    width: Math.min(width * 0.72, 280),
+                    backgroundColor: reduceTransparency
+                      ? colors.backgroundElevated
+                      : colors.glassFill,
+                    borderTopColor: colors.glassBorderLight,
+                    borderLeftColor: colors.glassBorderLight,
+                    borderRightColor: colors.glassBorderDim,
+                    borderBottomColor: colors.glassBorderDim,
+                  },
+                ]}
+              >
+                {card.artworkUri ? (
+                  <Image source={{ uri: card.artworkUri }} style={styles.featuredArtwork} />
+                ) : (
+                  <View style={[styles.featuredPlaceholder, { backgroundColor: colors.accentSoft }]}>
+                    <Disc3 size={56} color={colors.accent} />
+                  </View>
+                )}
+                <View
+                  pointerEvents="none"
+                  style={[styles.featuredScrim, { backgroundColor: colors.scrimMedium }]}
+                />
+                <View style={styles.collectionContent}>
+                  <Text style={[styles.collectionTitle, { color: colors.textPrimary }]}>
+                    {card.title}
+                  </Text>
+                  <Text
+                    style={[styles.collectionSubtitle, { color: colors.textSecondary }]}
+                    numberOfLines={1}
+                  >
+                    {card.subtitle}
+                  </Text>
+                  <View style={styles.collectionArrowRow}>
+                    <ArrowRight size={20} color={colors.accent} />
+                  </View>
+                </View>
+              </WaterButton>
+            ))}
+          </ScrollView>
+        </StaggerReveal>
+
+        {/* 5. Recently Played */}
         {recentlyPlayedAlbums.length > 0 && (
           <View style={styles.section}>
             <SectionHeader
               title="Recently Played"
-              actionText="See All"
+              actionText="See all"
               onActionPress={() => navigation.navigate('LibraryTab')}
             />
             <FlatList
@@ -249,104 +440,12 @@ export const HomeScreen = ({ navigation }: any) => {
           </View>
         )}
 
-        {/* 3. Made For You (Stitch Tall Featured Cards) */}
-        <StaggerReveal index={2} style={styles.section}>
-          <SectionHeader title="Made For You" />
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.horizontalList}
-            decelerationRate="fast"
-            snapToInterval={featuredWidth + spacing.cardGap}
-          >
-            {featuredCollections.map(card => (
-              <WaterButton
-                key={card.id}
-                onPress={card.onPlay}
-                style={[
-                  styles.featuredCard,
-                  shadows.artwork,
-                  {
-                    width: featuredWidth,
-                    backgroundColor: reduceTransparency
-                      ? colors.backgroundElevated
-                      : colors.glassFill,
-                    borderTopColor: colors.glassBorderLight,
-                    borderLeftColor: colors.glassBorderLight,
-                    borderRightColor: colors.glassBorderDim,
-                    borderBottomColor: colors.glassBorderDim,
-                  },
-                ]}
-              >
-                {card.artworkUri ? (
-                  <Image source={{ uri: card.artworkUri }} style={styles.featuredArtwork} />
-                ) : (
-                  <View style={[styles.featuredPlaceholder, { backgroundColor: colors.accentSoft }]}>
-                    <Disc3 size={64} color={colors.accent} />
-                  </View>
-                )}
-                <View
-                  pointerEvents="none"
-                  style={[styles.featuredScrim, { backgroundColor: colors.scrimMedium }]}
-                />
-                <View style={styles.featuredTopRow}>
-                  <View
-                    style={[
-                      styles.featuredTagPill,
-                      {
-                        backgroundColor: colors.glassFillStrong,
-                        borderColor: colors.glassBorderLight,
-                      },
-                    ]}
-                  >
-                    <View style={[styles.greetingDot, { backgroundColor: colors.accent }]} />
-                    <Text style={[styles.featuredEyebrow, { color: colors.textPrimary }]}>
-                      {card.eyebrow}
-                    </Text>
-                  </View>
-                </View>
-                <View style={styles.featuredContent}>
-                  <View style={styles.featuredBottomRow}>
-                    <View style={styles.featuredMeta}>
-                      <Text style={[styles.featuredTitle, { color: colors.textPrimary }]}>
-                        {card.title}
-                      </Text>
-                      <Text
-                        style={[styles.featuredSubtitle, { color: colors.textSecondary }]}
-                        numberOfLines={1}
-                      >
-                        {card.subtitle}
-                      </Text>
-                    </View>
-                    <WaterButton
-                      onPress={card.onPlay}
-                      haptic
-                      accessibilityLabel={`Play ${card.title}`}
-                      style={[
-                        styles.featuredPlayCircle,
-                        shadows.accentGlow,
-                        { backgroundColor: colors.textPrimary },
-                      ]}
-                    >
-                      <Play
-                        size={22}
-                        color={colors.background}
-                        fill={colors.background}
-                      />
-                    </WaterButton>
-                  </View>
-                </View>
-              </WaterButton>
-            ))}
-          </ScrollView>
-        </StaggerReveal>
-
-        {/* 4. Recently Added (Stitch 2-Column Grid) */}
+        {/* 6. Recently Added */}
         {recentlyAddedAlbums.length > 0 && (
           <StaggerReveal index={4} style={styles.section}>
             <SectionHeader
               title="Recently Added"
-              actionText="See All"
+              actionText="See all"
               onActionPress={() =>
                 navigation.navigate('LibraryTab', { initialSegment: 'albums' })
               }
@@ -381,7 +480,7 @@ export const HomeScreen = ({ navigation }: any) => {
           </StaggerReveal>
         )}
 
-        {/* 5. Favorite Playlists (Stitch Wide Cards) */}
+        {/* 7. Favorite Playlists */}
         {playlists.length > 0 && (
           <StaggerReveal index={5} style={styles.section}>
             <SectionHeader
@@ -422,51 +521,116 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.screenPadding,
   },
-  greetingRow: {
+  profileLeft: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    marginBottom: 2,
+    gap: spacing.sm + 4,
+    flex: 1,
   },
-  greetingDot: {
-    width: 6,
-    height: 6,
+  avatarWrap: {
+    width: 46,
+    height: 46,
     borderRadius: radii.pill,
+    borderWidth: 1.5,
+    overflow: 'hidden',
+  },
+  avatarImg: {
+    width: '100%',
+    height: '100%',
   },
   greeting: {
     ...typography.caption,
-    letterSpacing: 0.8,
-    fontWeight: '600',
+  },
+  userName: {
+    ...typography.headline,
   },
   headerRight: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
   },
-  losslessPill: {
+  sectionTitleOnly: {
+    ...typography.title,
+    paddingHorizontal: spacing.screenPadding,
+  },
+  categoryRow: {
+    paddingHorizontal: spacing.screenPadding,
+    gap: spacing.sm,
+  },
+  categoryChip: {
+    paddingHorizontal: spacing.md + 4,
+    height: 38,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  categoryChipText: {
+    ...typography.body,
+    fontWeight: '600',
+  },
+  popularCard: {
+    width: 144,
+    marginRight: spacing.cardGap,
+  },
+  popularArtBox: {
+    width: 144,
+    height: 144,
+    borderRadius: radii.artwork,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginBottom: spacing.sm,
+  },
+  popularArt: {
+    width: '100%',
+    height: '100%',
+  },
+  popularPlaceholder: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  popularTitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingHorizontal: spacing.sm + 4,
-    height: 36,
+  },
+  limeBar: {
+    width: 3,
+    height: 14,
     borderRadius: radii.pill,
-    borderWidth: 1,
   },
-  losslessText: {
-    ...typography.caption,
-    fontWeight: '600',
-  },
-  quickPillsRow: {
-    flexDirection: 'row',
-    paddingHorizontal: spacing.screenPadding,
-    gap: spacing.cardGap,
-  },
-  quickPillBtn: {
+  popularTitle: {
+    ...typography.bodySemibold,
     flex: 1,
-    height: 44,
   },
-  largeTitle: {
-    ...typography.largeTitle,
+  popularArtist: {
+    ...typography.caption,
+    marginTop: 2,
+    paddingLeft: 9,
+  },
+  collectionCard: {
+    height: 152,
+    borderRadius: radii.card,
+    borderWidth: 1,
+    overflow: 'hidden',
+    marginRight: spacing.cardGap,
+    position: 'relative',
+    justifyContent: 'flex-end',
+  },
+  collectionContent: {
+    padding: spacing.md,
+    gap: 4,
+  },
+  collectionTitle: {
+    ...typography.title,
+  },
+  collectionSubtitle: {
+    ...typography.caption,
+  },
+  collectionArrowRow: {
+    marginTop: spacing.xs,
   },
   section: {
     gap: spacing.sm,

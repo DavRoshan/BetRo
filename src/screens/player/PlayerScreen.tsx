@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import {
   ChevronDown,
+  ChevronLeft,
   ListMusic,
   Heart,
   Music,
@@ -18,8 +19,15 @@ import {
   Radio,
   MoreHorizontal,
   Check,
+  Play,
+  Pause,
+  SkipBack,
+  SkipForward,
+  Shuffle,
+  Repeat,
+  Repeat1,
 } from 'lucide-react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
 import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
@@ -81,26 +89,11 @@ export const PlayerScreen = ({ navigation }: any) => {
   const busyRef = useRef(false);
 
   const styleMode = appearance.nowPlayingStyle || 'classic';
-  const artworkSize = Math.min(width * 0.78, height * 0.36, 310);
   const discSize = Math.min(width * 0.74, height * 0.36, 290);
 
-  const artworkScale = useRef(new Animated.Value(isPlaying ? 1 : 0.88)).current;
   const spinAnim = useRef(new Animated.Value(0)).current;
   const tonearmAnim = useRef(new Animated.Value(isPlaying ? 1 : 0)).current;
   const parallaxX = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (reduceMotion) {
-      artworkScale.setValue(isPlaying ? 1 : 0.88);
-      return;
-    }
-    Animated.spring(artworkScale, {
-      toValue: isPlaying ? 1 : 0.88,
-      useNativeDriver: true,
-      tension: glassTokens.springTension,
-      friction: glassTokens.springFriction,
-    }).start();
-  }, [isPlaying, reduceMotion, artworkScale]);
 
   useEffect(() => {
     if (reduceMotion || styleMode !== 'vinylDisc' || !isPlaying) {
@@ -365,8 +358,8 @@ export const PlayerScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong.artworkUri} style={styles.container}>
-      {/* Style 2 Full Art Fade Background Layer (smooth SVG gradient, zero hard seams) */}
-      {styleMode === 'fullArtFade' && (
+      {/* Style 1 (Classic Radial) & Style 2 (Full Art Fade) Top Artwork Backdrop */}
+      {(styleMode === 'classic' || styleMode === 'fullArtFade') && (
         <View
           pointerEvents="none"
           style={StyleSheet.absoluteFillObject}
@@ -375,7 +368,7 @@ export const PlayerScreen = ({ navigation }: any) => {
             <Animated.Image
               source={{ uri: currentSong.artworkUri }}
               style={[
-                styles.fullArtImage,
+                styleMode === 'classic' ? styles.classicTopArt : styles.fullArtImage,
                 { transform: [{ translateX: parallaxX }] },
               ]}
               resizeMode="cover"
@@ -389,11 +382,23 @@ export const PlayerScreen = ({ navigation }: any) => {
           >
             <Defs>
               <LinearGradient id="fullArtFadeGrad" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor={colors.background} stopOpacity="0.55" />
-                <Stop offset="0.22" stopColor={colors.background} stopOpacity="0" />
-                <Stop offset="0.46" stopColor={colors.background} stopOpacity="0" />
-                <Stop offset="0.72" stopColor={colors.background} stopOpacity="0.88" />
-                <Stop offset="0.84" stopColor={colors.background} stopOpacity="1" />
+                <Stop offset="0" stopColor={colors.background} stopOpacity="0.45" />
+                <Stop offset="0.18" stopColor={colors.background} stopOpacity="0" />
+                <Stop
+                  offset={styleMode === 'classic' ? '0.32' : '0.46'}
+                  stopColor={colors.background}
+                  stopOpacity="0"
+                />
+                <Stop
+                  offset={styleMode === 'classic' ? '0.52' : '0.72'}
+                  stopColor={colors.background}
+                  stopOpacity="0.92"
+                />
+                <Stop
+                  offset={styleMode === 'classic' ? '0.60' : '0.84'}
+                  stopColor={colors.background}
+                  stopOpacity="1"
+                />
                 <Stop offset="1" stopColor={colors.background} stopOpacity="1" />
               </LinearGradient>
             </Defs>
@@ -412,12 +417,18 @@ export const PlayerScreen = ({ navigation }: any) => {
         ]}
       >
         {/* Top Bar / Drag Handle + Stitch Style Switcher */}
-        {styleMode === 'fullArtFade' ? (
+        {styleMode === 'classic' || styleMode === 'fullArtFade' ? (
           <View {...dismissResponder.panHandlers} style={styles.fullArtTopBar}>
             <IconGlassButton
               onPress={() => navigation.goBack()}
               accessibilityLabel="Dismiss Now Playing"
-              icon={<ChevronDown size={20} color={colors.textPrimary} />}
+              icon={
+                styleMode === 'classic' ? (
+                  <ChevronLeft size={20} color={colors.textPrimary} />
+                ) : (
+                  <ChevronDown size={20} color={colors.textPrimary} />
+                )
+              }
             />
             <IconGlassButton
               onPress={() => setOptionsModalVisible(true)}
@@ -528,72 +539,165 @@ export const PlayerScreen = ({ navigation }: any) => {
             </View>
           </View>
         ) : (
-          <View style={styles.artworkSection}>
-            <Animated.View
-              style={[
-                styles.artworkFrame,
-                shadows.artwork,
-                {
-                  width: artworkSize,
-                  height: artworkSize,
-                  borderRadius: appearance.artworkRadius,
-                  backgroundColor: reduceTransparency
-                    ? colors.backgroundElevated
-                    : colors.glassFill,
-                  borderTopColor: colors.glassBorderLight,
-                  borderLeftColor: colors.glassBorderLight,
-                  borderRightColor: colors.glassBorderDim,
-                  borderBottomColor: colors.glassBorderDim,
-                  transform: [{ scale: artworkScale }],
-                },
-              ]}
-            >
-              {currentSong.artworkUri ? (
-                <Image
-                  source={{ uri: currentSong.artworkUri }}
-                  style={styles.artworkImage}
-                  resizeMode="contain"
-                />
-              ) : (
-                <View style={styles.placeholderArtwork}>
-                  <Music size={72} color={colors.textSecondary} />
-                </View>
-              )}
-            </Animated.View>
-          </View>
+          <View
+            {...horizontalSwipeResponder.panHandlers}
+            style={styles.classicTopSpacer}
+          />
         )}
 
         {/* Meta + Controls */}
         {styleMode === 'classic' ? (
-          <>
-            {renderMetaRow(false)}
-            <View style={styles.panelHost}>
-              <GlassCard noPadding style={styles.controlsPanel}>
-                <ProgressBar
-                  position={position}
-                  duration={duration}
-                  isPlaying={isPlaying}
-                  onSeek={handleSeek}
-                />
-                <PlayerControls
-                  isPlaying={isPlaying}
-                  isShuffle={isShuffle}
-                  repeatMode={repeatMode}
-                  onPlayPause={handlePlayPause}
-                  onNext={handleNext}
-                  onPrevious={handlePrevious}
-                  onToggleShuffle={handleToggleShuffle}
-                  onCycleRepeat={handleCycleRepeat}
-                />
-                <WaterVolumeSlider
-                  volume={volume}
-                  isPlaying={isPlaying}
-                  onChangeVolume={handleVolumeChange}
-                />
-                {renderBottomRow()}
-              </GlassCard>
+          <View style={styles.radialStage}>
+            <View style={styles.radialTitleWrap}>
+              <Text style={[styles.radialTitle, { color: colors.textPrimary }]} numberOfLines={1}>
+                {currentSong.title}
+              </Text>
+              <Text style={[styles.radialArtist, { color: colors.textSecondary }]} numberOfLines={1}>
+                {currentSong.artist}
+              </Text>
             </View>
-          </>
+
+            {/* Curved SVG Progress Arc */}
+            {(() => {
+              const arcW = Math.min(width - 40, 320);
+              const arcH = 56;
+              const startX = 12;
+              const endX = arcW - 12;
+              const midX = arcW / 2;
+              const baseY = 46;
+              const ctrlY = -10;
+              const progress = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
+              const t = progress;
+              const dotX = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * midX + t * t * endX;
+              const dotY = (1 - t) * (1 - t) * baseY + 2 * (1 - t) * t * ctrlY + t * t * baseY;
+              const formatSec = (s: number) => {
+                const m = Math.floor(s / 60);
+                const r = Math.floor(s % 60);
+                return `${m}:${r < 10 ? '0' : ''}${r}`;
+              };
+              return (
+                <View
+                  style={styles.arcWrap}
+                  onStartShouldSetResponder={() => true}
+                  onResponderRelease={e => {
+                    const ratio = Math.min(1, Math.max(0, e.nativeEvent.locationX / arcW));
+                    handleSeek(ratio * duration);
+                  }}
+                >
+                  <Svg width={arcW} height={arcH}>
+                    <Path
+                      d={`M ${startX} ${baseY} Q ${midX} ${ctrlY} ${endX} ${baseY}`}
+                      stroke={colors.glassBorderLight}
+                      strokeWidth={2.5}
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                    <Path
+                      d={`M ${startX} ${baseY} Q ${(startX + dotX) / 2} ${Math.min(baseY, dotY - 12)} ${dotX} ${dotY}`}
+                      stroke={colors.accent}
+                      strokeWidth={3}
+                      fill="none"
+                      strokeLinecap="round"
+                    />
+                    <Circle cx={dotX} cy={dotY} r={6} fill={colors.textPrimary} />
+                  </Svg>
+                  <View style={styles.arcMetaCenter}>
+                    <WaterButton
+                      onPress={handleToggleFavorite}
+                      haptic
+                      accessibilityLabel="Toggle favorite"
+                      style={styles.arcHeartBtn}
+                    >
+                      <Heart
+                        size={18}
+                        color={currentSong.isFavorite ? colors.accent : colors.textSecondary}
+                        fill={currentSong.isFavorite ? colors.accent : 'transparent'}
+                      />
+                    </WaterButton>
+                    <Text style={[styles.arcTimeText, { color: colors.textSecondary }]}>
+                      {formatSec(position)} / {formatSec(duration)}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })()}
+
+            {/* Radial Shuffle / Repeat + Glowing Lime Play Orb */}
+            <View style={styles.radialControlsRow}>
+              <IconGlassButton
+                onPress={handleToggleShuffle}
+                active={isShuffle}
+                accessibilityLabel="Shuffle"
+                icon={
+                  <Shuffle
+                    size={18}
+                    color={isShuffle ? colors.accent : colors.textSecondary}
+                  />
+                }
+              />
+              <WaterButton
+                onPress={handlePrevious}
+                haptic
+                accessibilityLabel="Previous track"
+                style={styles.radialSkipBtn}
+              >
+                <SkipBack size={24} color={colors.textPrimary} fill={colors.textPrimary} />
+              </WaterButton>
+
+              <View
+                style={[
+                  styles.orbOuterRing,
+                  {
+                    borderColor: colors.accentSoft,
+                    backgroundColor: colors.accentSoft,
+                  },
+                ]}
+              >
+                <WaterButton
+                  onPress={handlePlayPause}
+                  haptic
+                  accessibilityLabel={isPlaying ? 'Pause' : 'Play'}
+                  style={[
+                    styles.limePlayOrb,
+                    shadows.accentGlow,
+                    { backgroundColor: colors.accent, shadowColor: colors.accent },
+                  ]}
+                >
+                  {isPlaying ? (
+                    <Pause size={28} color={colors.onAccent} fill={colors.onAccent} />
+                  ) : (
+                    <Play size={28} color={colors.onAccent} fill={colors.onAccent} />
+                  )}
+                </WaterButton>
+              </View>
+
+              <WaterButton
+                onPress={handleNext}
+                haptic
+                accessibilityLabel="Next track"
+                style={styles.radialSkipBtn}
+              >
+                <SkipForward size={24} color={colors.textPrimary} fill={colors.textPrimary} />
+              </WaterButton>
+              <IconGlassButton
+                onPress={handleCycleRepeat}
+                active={repeatMode !== 'off'}
+                accessibilityLabel="Repeat mode"
+                icon={
+                  repeatMode === 'one' ? (
+                    <Repeat1 size={18} color={colors.accent} />
+                  ) : (
+                    <Repeat
+                      size={18}
+                      color={repeatMode !== 'off' ? colors.accent : colors.textSecondary}
+                    />
+                  )
+                }
+              />
+            </View>
+
+            {renderBottomRow()}
+          </View>
         ) : styleMode === 'vinylDisc' ? (
           <>
             {renderMetaRow(true)}
@@ -770,6 +874,81 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: '82%',
+  },
+  classicTopArt: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: '62%',
+  },
+  classicTopSpacer: {
+    flex: 1,
+  },
+  radialStage: {
+    paddingHorizontal: spacing.screenPadding,
+    paddingBottom: spacing.xs,
+    gap: spacing.md,
+  },
+  radialTitleWrap: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  radialTitle: {
+    ...typography.title,
+    textAlign: 'center',
+  },
+  radialArtist: {
+    ...typography.body,
+    textAlign: 'center',
+  },
+  arcWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arcMetaCenter: {
+    alignItems: 'center',
+    marginTop: -spacing.sm,
+    gap: 4,
+  },
+  arcHeartBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  arcTimeText: {
+    ...typography.caption,
+    fontVariant: ['tabular-nums'],
+  },
+  radialControlsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.xs,
+  },
+  radialSkipBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  orbOuterRing: {
+    width: 92,
+    height: 92,
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  limePlayOrb: {
+    width: 72,
+    height: 72,
+    borderRadius: radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   fullArtSwipeSpacer: {
     flex: 1,
