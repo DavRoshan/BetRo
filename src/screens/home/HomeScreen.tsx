@@ -20,6 +20,7 @@ import audioService from '../../features/audio/audioService';
 import { setCurrentSong, setIsPlaying, setQueue, setShuffle } from '../../store/slices/playerSlice';
 import databaseService from '../../database/databaseService';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import PrimaryButton from '../../components/common/PrimaryButton';
 import GlassButton from '../../components/common/GlassButton';
@@ -140,12 +141,17 @@ export const HomeScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
+      <StitchTopBar
+        title="Home"
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + spacing.md,
+            paddingTop: spacing.md,
             paddingBottom: insets.bottom + spacing.floatingBottomClearance,
           },
         ]}

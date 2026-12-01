@@ -41,6 +41,7 @@ import {
 import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playerSlice';
 import { setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import IconGlassButton from '../../components/common/IconGlassButton';
 import SegmentedGlass, { SegmentOption } from '../../components/common/SegmentedGlass';
 import SongItemCard from '../../components/cards/SongItemCard';
@@ -282,8 +283,13 @@ export const LibraryScreen = ({ route, navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
+      <StitchTopBar
+        title="Library"
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
       {/* 1. Large Title "Library" with sort & filter IconGlassButtons */}
-      <StaggerReveal index={0} style={[styles.headerRow, { paddingTop: insets.top + spacing.md }]}>
+      <StaggerReveal index={0} style={[styles.headerRow, { paddingTop: spacing.md }]}>
         <View>
           <View style={styles.eyebrowRow}>
             <View style={[styles.eyebrowDot, { backgroundColor: colors.accent }]} />

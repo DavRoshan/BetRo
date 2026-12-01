@@ -21,6 +21,7 @@ import { setCurrentSong, setIsPlaying, setQueue } from '../../store/slices/playe
 import { toggleSongFavoriteInState } from '../../store/slices/librarySlice';
 import { addPlaylist, setPlaylists } from '../../store/slices/playlistSlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import WaterButton from '../../components/common/WaterButton';
 import SearchBar from '../../components/common/SearchBar';
 import SectionHeader from '../../components/common/SectionHeader';
@@ -169,8 +170,13 @@ export const SearchScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
+      <StitchTopBar
+        title="Search"
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
       {/* 1. Large title "Search" + 2. Pinned SearchBar */}
-      <StaggerReveal index={0} style={[styles.pinnedHeader, { paddingTop: insets.top + spacing.md }]}>
+      <StaggerReveal index={0} style={[styles.pinnedHeader, { paddingTop: spacing.md }]}>
         <View style={styles.eyebrowRow}>
           <View style={[styles.eyebrowDot, { backgroundColor: colors.accent }]} />
           <Text style={[styles.eyebrowText, { color: colors.textSecondary }]}>

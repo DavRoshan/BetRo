@@ -31,6 +31,7 @@ import { FileImporterService } from '../../features/musicScanner/fileImporterSer
 import databaseService from '../../database/databaseService';
 import { setLibraryData, setScanning } from '../../store/slices/librarySlice';
 import ArtworkBackground from '../../components/common/ArtworkBackground';
+import StitchTopBar from '../../components/common/StitchTopBar';
 import GlassCard from '../../components/common/GlassCard';
 import GlassModal from '../../components/modals/GlassModal';
 import PrimaryButton from '../../components/common/PrimaryButton';
@@ -158,6 +159,11 @@ export const SettingsScreen = ({ navigation }: any) => {
 
   return (
     <ArtworkBackground artworkUri={currentSong?.artworkUri} style={styles.container}>
+      <StitchTopBar
+        title="Settings"
+        onQueuePress={() => navigation.navigate('Queue')}
+        onAppearancePress={() => navigation.navigate('Appearance')}
+      />
       <ScrollView
         showsVerticalScrollIndicator={false}
         onScroll={scrollNav?.handleScroll}
@@ -165,7 +171,7 @@ export const SettingsScreen = ({ navigation }: any) => {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + spacing.md,
+            paddingTop: spacing.md,
             paddingBottom: insets.bottom + spacing.floatingBottomClearance,
           },
         ]}
