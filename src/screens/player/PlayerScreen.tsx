@@ -30,7 +30,7 @@ import {
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../theme/useTheme';
-import { glassTokens, radii, shadows, spacing, typography } from '../../theme/tokens';
+import { radii, shadows, spacing, typography } from '../../theme/tokens';
 import { useAppDispatch, useAppSelector } from '../../store';
 import {
   setIsPlaying,
@@ -68,7 +68,7 @@ import WaterButton from '../../components/common/WaterButton';
  */
 export const PlayerScreen = ({ navigation }: any) => {
   const dispatch = useAppDispatch();
-  const { colors, reduceMotion, reduceTransparency, appearance } = useTheme();
+  const { colors, reduceMotion, appearance } = useTheme();
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 

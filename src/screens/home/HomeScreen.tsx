@@ -13,7 +13,6 @@ import {
   Bell,
   Disc3,
   Music,
-  Play,
   Sliders,
 } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -305,7 +304,7 @@ export const HomeScreen = ({ navigation }: any) => {
                   <View
                     style={[
                       styles.popularArtBox,
-                      shadows.card,
+                      shadows.glass,
                       {
                         backgroundColor: reduceTransparency
                           ? colors.backgroundElevated
