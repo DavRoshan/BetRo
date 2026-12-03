@@ -557,17 +557,18 @@ export const PlayerScreen = ({ navigation }: any) => {
               </Text>
             </View>
 
-            {/* Curved SVG Progress Arc */}
+            {/* Curved SVG Progress Arc (exact de Casteljau sub-curve) */}
             {(() => {
               const arcW = Math.min(width - 40, 320);
-              const arcH = 56;
-              const startX = 12;
-              const endX = arcW - 12;
+              const arcH = 64;
+              const startX = 14;
+              const endX = arcW - 14;
               const midX = arcW / 2;
-              const baseY = 46;
-              const ctrlY = -10;
-              const progress = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
-              const t = progress;
+              const baseY = 52;
+              const ctrlY = -4;
+              const t = duration > 0 ? Math.min(1, Math.max(0, position / duration)) : 0;
+              const subCtrlX = (1 - t) * startX + t * midX;
+              const subCtrlY = (1 - t) * baseY + t * ctrlY;
               const dotX = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * midX + t * t * endX;
               const dotY = (1 - t) * (1 - t) * baseY + 2 * (1 - t) * t * ctrlY + t * t * baseY;
               const formatSec = (s: number) => {
@@ -575,30 +576,37 @@ export const PlayerScreen = ({ navigation }: any) => {
                 const r = Math.floor(s % 60);
                 return `${m}:${r < 10 ? '0' : ''}${r}`;
               };
+              const seekFromX = (x: number) => {
+                const clamped = Math.min(endX, Math.max(startX, x));
+                const ratio = (clamped - startX) / (endX - startX);
+                handleSeek(ratio * duration);
+              };
               return (
                 <View
                   style={styles.arcWrap}
                   onStartShouldSetResponder={() => true}
-                  onResponderRelease={e => {
-                    const ratio = Math.min(1, Math.max(0, e.nativeEvent.locationX / arcW));
-                    handleSeek(ratio * duration);
-                  }}
+                  onMoveShouldSetResponder={() => true}
+                  onResponderMove={e => seekFromX(e.nativeEvent.locationX)}
+                  onResponderRelease={e => seekFromX(e.nativeEvent.locationX)}
                 >
                   <Svg width={arcW} height={arcH}>
                     <Path
                       d={`M ${startX} ${baseY} Q ${midX} ${ctrlY} ${endX} ${baseY}`}
                       stroke={colors.glassBorderLight}
-                      strokeWidth={2.5}
-                      fill="none"
-                      strokeLinecap="round"
-                    />
-                    <Path
-                      d={`M ${startX} ${baseY} Q ${(startX + dotX) / 2} ${Math.min(baseY, dotY - 12)} ${dotX} ${dotY}`}
-                      stroke={colors.accent}
                       strokeWidth={3}
                       fill="none"
                       strokeLinecap="round"
                     />
+                    {t > 0.005 && (
+                      <Path
+                        d={`M ${startX} ${baseY} Q ${subCtrlX} ${subCtrlY} ${dotX} ${dotY}`}
+                        stroke={colors.accent}
+                        strokeWidth={3.5}
+                        fill="none"
+                        strokeLinecap="round"
+                      />
+                    )}
+                    <Circle cx={dotX} cy={dotY} r={10} fill={colors.accentSoft} />
                     <Circle cx={dotX} cy={dotY} r={6} fill={colors.textPrimary} />
                   </Svg>
                   <View style={styles.arcMetaCenter}>
